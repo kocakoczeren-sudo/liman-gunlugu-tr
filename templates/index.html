@@ -5,6 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Liman Günlüğü TR · {{ tarih }}</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+<style>
+  #map { height: 400px; width: 100%; border-radius: 12px; }
+  .leaflet-container { font-family: inherit; }
+  .ship-marker { background: transparent; border: none; }
+  .ship-marker.tanker { color: #0E7C86; }
+  .ship-marker.cargo { color: #14633A; }
+  .ship-marker.other { color: #6A1B9A; }
+  .ship-marker.berthed { filter: drop-shadow(0 0 2px #14633A); }
+  .ship-marker.anchored { filter: drop-shadow(0 0 2px #7A4B00); }
+  .ship-marker.underway { filter: drop-shadow(0 0 2px #0E7C86); }
+  .ship-popup { min-width: 200px; }
+  .ship-popup h4 { margin: 0 0 8px; font-size: 14px; color: #0B2545; }
+  .ship-popup .row { display: flex; justify-content: space-between; margin: 4px 0; font-size: 12px; }
+  .ship-popup .label { color: #4A5B6D; }
+  .ship-popup .value { font-weight: 600; color: #0B2545; }
+  .legend-control { background: white; padding: 10px 12px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); font-size: 12px; line-height: 1.8; }
+  .legend-control .item { display: flex; align-items: center; gap: 6px; }
+  .legend-control .dot { width: 10px; height: 10px; border-radius: 50%; }
+</style>
 </head>
 <body>
 <!-- MOBILE MENU TOGGLE -->
@@ -99,13 +119,7 @@
     <span class="legend-item"><span class="legend-dot anchored"></span>Demirde</span>
     <span class="legend-item"><span class="legend-dot underway"></span>Seyirde</span>
   </div>
-  <div class="map" id="map">
-    <div class="map-placeholder">
-      <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-      <p>Harita yükleniyor… (OpenStreetMap + AIS verisi entegrasyonu bekliyor)</p>
-      <small>Demo modunda statik görüntü · Gerçek AIS için aisstream.io / MarineTraffic API gerekir</small>
-    </div>
-  </div>
+  <div class="map" id="map"></div>
 </section>
 
 <!-- HABERLER - 3 farklı öncelik -->
@@ -382,6 +396,115 @@ if (navToggle) {
 }
 
 console.log('Liman Günlüğü TR yüklendi ✓');
+
+/* =========================
+   LEAFLET MAP INITIALIZATION
+   ========================= */
+(function() {
+  const mapEl = document.getElementById('map');
+  if (!mapEl || !window.L) return;
+
+  // Gemiler verisini template'den al (data attribute ile)
+  const shipsData = {{ gemi_listesi | tojson }};
+
+  // Türkiye merkezli başlangıç
+  const map = L.map('map', {
+    center: [39.0, 35.0],
+    zoom: 6,
+    zoomControl: true,
+    scrollWheelZoom: true
+  });
+
+  // OpenStreetMap tile layer
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    maxZoom: 18
+  }).addTo(map);
+
+  // Tip renkleri
+  const typeColors = {
+    tanker: '#0E7C86',
+    cargo: '#14633A',
+    other: '#6A1B9A'
+  };
+
+  // Durum ikonları (SVG marker)
+  function createShipIcon(type, status) {
+    const color = typeColors[type] || '#0E7C86';
+    const statusClass = status || '';
+    const svg = `
+      <svg class="ship-marker ${type} ${statusClass}" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 18.5V6a2 2 0 0 0-1.18-1.82l-6.5-2.5a2 2 0 0 0-1.64 0l-6.5 2.5A2 2 0 0 0 2 6v12.5a2 2 0 0 0 1.18 1.82l6.5 2.5a2 2 0 0 0 1.64 0l6.5-2.5A2 2 0 0 0 22 18.5z"/>
+        <path d="M6 14h12M12 10v8"/>
+      </svg>
+    `;
+    return L.divIcon({
+      className: 'ship-icon',
+      html: svg,
+      iconSize: [28, 28],
+      iconAnchor: [14, 14],
+      popupAnchor: [0, -14]
+    });
+  }
+
+  // Gemileri haritaya ekle
+  let added = 0;
+  shipsData.forEach(ship => {
+    // Lat/lon varsa kullan, yoksa konum string'inden tahmin et
+    let lat = ship.lat || ship.latitude;
+    let lon = ship.lon || ship.longitude;
+
+    // Eğer lat/lon yoksa, konum string'inden kabaca tahmin et
+    if ((!lat || !lon) && ship.konum) {
+      const loc = ship.konum.toLowerCase();
+      if (loc.includes('istanbul') || loc.includes('boğaz') || loc.includes('marmara') || loc.includes('ambarlı') || loc.includes('kumport') || loc.includes('haydarpaşa') || loc.includes('yenikapı')) {
+        lat = 41.0 + (Math.random() - 0.5) * 0.3; lon = 29.0 + (Math.random() - 0.5) * 0.3;
+      } else if (loc.includes('izmir') || loc.includes('alıağa') || loc.includes('ege') || loc.includes('körfez')) {
+        lat = 38.4 + (Math.random() - 0.5) * 0.2; lon = 26.8 + (Math.random() - 0.5) * 0.2;
+      } else if (loc.includes('mersin') || loc.includes('iskenderun') || loc.includes('akdeniz') || loc.includes('mip') || loc.includes('petkim') || loc.includes('tuzla')) {
+        lat = 36.8 + (Math.random() - 0.5) * 0.2; lon = 34.8 + (Math.random() - 0.5) * 0.2;
+      } else if (loc.includes('samsun') || loc.includes('karadeniz')) {
+        lat = 41.3 + (Math.random() - 0.5) * 0.1; lon = 36.3 + (Math.random() - 0.5) * 0.1;
+      } else if (loc.includes('tekirdağ') || loc.includes('marmara ereğlisi') || loc.includes('pendik')) {
+        lat = 40.9 + (Math.random() - 0.5) * 0.1; lon = 27.5 + (Math.random() - 0.5) * 0.1;
+      }
+    }
+
+    if (lat && lon) {
+      const marker = L.marker([parseFloat(lat), parseFloat(lon)], {
+        icon: createShipIcon(ship.tip_class, ship.durum_class)
+      });
+
+      const popupContent = `
+        <div class="ship-popup">
+          <h4>${ship.ad}</h4>
+          <div class="row"><span class="label">Tip:</span> <span class="value">${ship.tip}</span></div>
+          <div class="row"><span class="label">Durum:</span> <span class="value">${ship.durum}</span></div>
+          <div class="row"><span class="label">Konum:</span> <span class="value">${ship.konum}</span></div>
+          <div class="row"><span class="label">Hedef:</span> <span class="value">${ship.hedef}</span></div>
+          <div class="row"><span class="label">AIS:</span> <span class="value">${ship.ais}</span></div>
+          <div class="row"><span class="label">Boy:</span> <span class="value">${ship.boy} m</span></div>
+        </div>
+      `;
+      marker.bindPopup(popupContent);
+      marker.addTo(map);
+      added++;
+    }
+  });
+
+  console.log(`Haritaya ${added} gemi eklendi`);
+
+  // Eğer hiç gemi eklenmedeyse, varsayılan görünüm
+  if (added === 0) {
+    map.setView([39.0, 35.0], 6);
+  }
+
+  // Global erişim için
+  window.limanMap = map;
+})();
 </script>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 </body>
 </html>

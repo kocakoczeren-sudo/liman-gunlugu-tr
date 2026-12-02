@@ -533,7 +533,9 @@ def fetch_vesselfinder_ships():
                     "konum": konum,
                     "hedef": destination or "—",
                     "ais": ais_msg,
-                    "boy": str(int(float(length))) if length and str(length).replace('.','').isdigit() else "—"
+                    "boy": str(int(float(length))) if length and str(length).replace('.','').isdigit() else "—",
+                    "lat": lat,
+                    "lon": lon
                 })
 
             if ships:
@@ -559,14 +561,14 @@ def fetch_vesselfinder_ships():
 def get_dummy_ships():
     """Demo gemi listesi (API başarısız olursa fallback)."""
     return [
-        {"ad": "MAERSK ESSEX", "tip": "Konteyner", "tip_class": "cargo", "durum": "Rıhtımda", "durum_class": "berthed", "konum": "Ambarlı Limanı - Kumport", "hedef": "Gebze → Aliağa", "ais": "Moored at Kumport berth 12", "boy": "366"},
-        {"ad": "CMA CGM ZHENG HE", "tip": "Konteyner", "tip_class": "cargo", "durum": "Rıhtımda", "durum_class": "berthed", "konum": "Mersin Uluslararası Liman (MIP)", "hedef": "İskenderun → Port Said", "ais": "Loading at MIP berth 4", "boy": "399"},
-        {"ad": "MT GOLAR BEAR", "tip": "LNG Tanker", "tip_class": "tanker", "durum": "Demirde", "durum_class": "anchored", "konum": "İzmir Körfezi - Aliağa", "hedef": "Aliağa LNG Terminali", "ais": "At anchor waiting for berth", "boy": "294"},
-        {"ad": "BOSPHORUS EXPRESS", "tip": "Ro-Ro", "tip_class": "cargo", "durum": "Seyirde", "durum_class": "underway", "konum": "Marmara Denizi - Boğaz giriş", "hedef": "Haydarpaşa → Trieste", "ais": "Northbound 12.4 kn", "boy": "186"},
-        {"ad": "BULK PATRIOT", "tip": "Bulk Carrier", "tip_class": "cargo", "durum": "Demirde", "durum_class": "anchored", "konum": "İskenderun Körfezi", "hedef": "İskenderun → Rotterdam", "ais": "Waiting for loading orders", "boy": "229"},
-        {"ad": "TURKIYE MARMARA", "tip": "Yolcu/Feribot", "tip_class": "other", "durum": "Rıhtımda", "durum_class": "berthed", "konum": "Yenikapı İskelesi", "hedef": "Yenikapı ↔ Bandırma", "ais": "Docked at Yenikapi", "boy": "160"},
-        {"ad": "SEA ROAD 1", "tip": "Ro-Ro", "tip_class": "cargo", "durum": "Seyirde", "durum_class": "underway", "konum": "Tekirdağ - Marmara Ereğlisi", "hedef": "Tekirdağ → Pendik", "ais": "Eastbound 14.2 kn", "boy": "179"},
-        {"ad": "CRYSTAL STAR", "tip": "Kimya Tanker", "tip_class": "tanker", "durum": "Rıhtımda", "durum_class": "berthed", "konum": "Tuzla - Petkim Limanı", "hedef": "Tuzla → Antwerpen", "ais": "Discharging at Petkim", "boy": "183"},
+        {"ad": "MAERSK ESSEX", "tip": "Konteyner", "tip_class": "cargo", "durum": "Rıhtımda", "durum_class": "berthed", "konum": "Ambarlı Limanı - Kumport", "hedef": "Gebze → Aliağa", "ais": "Moored at Kumport berth 12", "boy": "366", "lat": "40.95", "lon": "28.95"},
+        {"ad": "CMA CGM ZHENG HE", "tip": "Konteyner", "tip_class": "cargo", "durum": "Rıhtımda", "durum_class": "berthed", "konum": "Mersin Uluslararası Liman (MIP)", "hedef": "İskenderun → Port Said", "ais": "Loading at MIP berth 4", "boy": "399", "lat": "36.78", "lon": "34.62"},
+        {"ad": "MT GOLAR BEAR", "tip": "LNG Tanker", "tip_class": "tanker", "durum": "Demirde", "durum_class": "anchored", "konum": "İzmir Körfezi - Aliağa", "hedef": "Aliağa LNG Terminali", "ais": "At anchor waiting for berth", "boy": "294", "lat": "38.50", "lon": "26.90"},
+        {"ad": "BOSPHORUS EXPRESS", "tip": "Ro-Ro", "tip_class": "cargo", "durum": "Seyirde", "durum_class": "underway", "konum": "Marmara Denizi - Boğaz giriş", "hedef": "Haydarpaşa → Trieste", "ais": "Northbound 12.4 kn", "boy": "186", "lat": "40.90", "lon": "29.10"},
+        {"ad": "BULK PATRIOT", "tip": "Bulk Carrier", "tip_class": "cargo", "durum": "Demirde", "durum_class": "anchored", "konum": "İskenderun Körfezi", "hedef": "İskenderun → Rotterdam", "ais": "Waiting for loading orders", "boy": "229", "lat": "36.58", "lon": "35.90"},
+        {"ad": "TURKIYE MARMARA", "tip": "Yolcu/Feribot", "tip_class": "other", "durum": "Rıhtımda", "durum_class": "berthed", "konum": "Yenikapı İskelesi", "hedef": "Yenikapı ↔ Bandırma", "ais": "Docked at Yenikapi", "boy": "160", "lat": "41.00", "lon": "28.95"},
+        {"ad": "SEA ROAD 1", "tip": "Ro-Ro", "tip_class": "cargo", "durum": "Seyirde", "durum_class": "underway", "konum": "Tekirdağ - Marmara Ereğlisi", "hedef": "Tekirdağ → Pendik", "ais": "Eastbound 14.2 kn", "boy": "179", "lat": "40.98", "lon": "27.50"},
+        {"ad": "CRYSTAL STAR", "tip": "Kimya Tanker", "tip_class": "tanker", "durum": "Rıhtımda", "durum_class": "berthed", "konum": "Tuzla - Petkim Limanı", "hedef": "Tuzla → Antwerpen", "ais": "Discharging at Petkim", "boy": "183", "lat": "40.82", "lon": "29.35"},
     ]
 
 
