@@ -45,7 +45,7 @@
 <section id="durum" class="grid" aria-label="Liman durumu">
   <article class="card status-card" data-modal="hava-modal">
     <div class="status-icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 2a2 2 0 0 0-2 2v2a2 2 0 0 0 4 0V4a2 2 0 0 0-2-2zm0 18a2 2 0 0 0-2 2v2a2 2 0 0 0 4 0v-2a2 2 0 0 0-2-2zm-9-5a2 2 0 0 1 2-2h2a2 2 0 0 1 0 4h-2a2 2 0 0 1-2-2zm18 0a2 2 0 0 1 2-2h2a2 2 0 0 1 0 4h-2a2 2 0 0 1-2-2zM5.05 5.05a2 2 0 0 1 2.83-2.83l1.41 1.41a2 2 0 0 1-2.83 2.83l-1.41-1.41zm12.73 12.73a2 2 0 0 1 2.83-2.83l1.41 1.41a2 2 0 0 1-2.83 2.83l-1.41-1.41zm2.83-14.14a2 2 0 0 1 0 2.83l-1.41 1.41a2 2 0 0 1-2.83-2.83l1.41-1.41zM5.05 19.95a2 2 0 0 1 0-2.83l1.41-1.41a2 2 0 0 1 2.83 2.83l-1.41 1.41z" fill="currentColor"/></svg>
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/><circle cx="12" cy="12" r="4"/><path d="M12 8v4l2 2"/></svg>
     </div>
     <div class="status-content">
       <span class="lbl">{{ hava.baslik }}</span>
@@ -58,7 +58,7 @@
 
   <article class="card status-card" data-modal="bogaz-modal">
     <div class="status-icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z" fill="currentColor"/></svg>
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12s5-4 10-4 10 4 10 4"/><path d="M4 16s5 4 10 4 10-4 10-4"/><path d="M12 4v16"/><path d="M8 12h8"/></svg>
     </div>
     <div class="status-content">
       <span class="lbl">{{ bogaz.baslik }}</span>
@@ -69,22 +69,22 @@
     <span class="click-hint" aria-hidden="true">Detay için tıklayın</span>
   </article>
 
-  <article class="card status-card" data-modal="grev-modal">
+  <article class="card status-card" data-modal="gumruk-modal">
     <div class="status-icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>
     </div>
     <div class="status-content">
-      <span class="lbl">{{ grev.baslik }}</span>
-      <span class="val">{{ grev.ozet }}</span>
-      <span class="pill {{ grev.seviye_class }}">{{ grev.seviye }}</span>
-      <span class="src">{{ grev.detay }}</span>
+      <span class="lbl">{{ gumruk.baslik }}</span>
+      <span class="val">{{ gumruk.ozet }}</span>
+      <span class="pill {{ gumruk.seviye_class }}">{{ gumruk.seviye }}</span>
+      <span class="src">{{ gumruk.detay }}</span>
     </div>
     <span class="click-hint" aria-hidden="true">Detay için tıklayın</span>
   </article>
 
   <article class="card status-card" data-modal="gemiler-modal">
     <div class="status-icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="24" height="24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" fill="currentColor"/></svg>
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 18.5V6a2 2 0 0 0-1.18-1.82l-6.5-2.5a2 2 0 0 0-1.64 0l-6.5 2.5A2 2 0 0 0 2 6v12.5a2 2 0 0 0 1.18 1.82l6.5 2.5a2 2 0 0 0 1.64 0l6.5-2.5A2 2 0 0 0 22 18.5z"/><path d="M6 14h12M12 10v8"/></svg>
     </div>
     <div class="status-content">
       <span class="lbl">{{ gemiler.baslik }}</span>
@@ -226,7 +226,7 @@
     <button class="modal-close" aria-label="Kapat">×</button>
     <div class="modal-header">
       <div class="modal-icon" style="--icon-color: var(--acc);">
-        <svg viewBox="0 0 24 24" width="28" height="28"><path d="M12 2a2 2 0 0 0-2 2v2a2 2 0 0 0 4 0V4a2 2 0 0 0-2-2zm0 18a2 2 0 0 0-2 2v2a2 2 0 0 0 4 0v-2a2 2 0 0 0-2-2zm-9-5a2 2 0 0 1 2-2h2a2 2 0 0 1 0 4h-2a2 2 0 0 1-2-2zm18 0a2 2 0 0 1 2-2h2a2 2 0 0 1 0 4h-2a2 2 0 0 1-2-2zM5.05 5.05a2 2 0 0 1 2.83-2.83l1.41 1.41a2 2 0 0 1-2.83 2.83l-1.41-1.41zm12.73 12.73a2 2 0 0 1 2.83-2.83l1.41 1.41a2 2 0 0 1-2.83 2.83l-1.41-1.41zm2.83-14.14a2 2 0 0 1 0 2.83l-1.41 1.41a2 2 0 0 1-2.83-2.83l1.41-1.41zM5.05 19.95a2 2 0 0 1 0-2.83l1.41-1.41a2 2 0 0 1 2.83 2.83l-1.41 1.41z" fill="currentColor"/></svg>
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/><circle cx="12" cy="12" r="4"/><path d="M12 8v4l2 2"/></svg>
       </div>
       <div>
         <h2 id="hava-modal-title">{{ hava.baslik }}</h2>
@@ -248,10 +248,10 @@
     <button class="modal-close" aria-label="Kapat">×</button>
     <div class="modal-header">
       <div class="modal-icon" style="--icon-color: var(--ok);">
-        <svg viewBox="0 0 24 24" width="28" height="28"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z" fill="currentColor"/></svg>
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12s5-4 10-4 10 4 10 4"/><path d="M4 16s5 4 10 4 10-4 10-4"/><path d="M12 4v16"/><path d="M8 12h8"/></svg>
       </div>
       <div>
-        <h2 id="bogaz-modal-title">{{ bogaz.baslik }}</h2>
+        <h2 id="bogaz-modal-title">{{ bogaz.baslik }}</span>
         <span class="pill {{ bogaz.seviye_class }} modal-badge">{{ bogaz.seviye }}</span>
       </div>
     </div>
@@ -264,24 +264,24 @@
   </div>
 </div>
 
-<div id="grev-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="grev-modal-title">
+<div id="gumruk-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="gumruk-modal-title">
   <div class="modal-backdrop" tabindex="-1"></div>
   <div class="modal-content">
     <button class="modal-close" aria-label="Kapat">×</button>
     <div class="modal-header">
       <div class="modal-icon" style="--icon-color: var(--w);">
-        <svg viewBox="0 0 24 24" width="28" height="28"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>
       </div>
       <div>
-        <h2 id="grev-modal-title">{{ grev.baslik }}</h2>
-        <span class="pill {{ grev.seviye_class }} modal-badge">{{ grev.seviye }}</span>
+        <h2 id="gumruk-modal-title">{{ gumruk.baslik }}</h2>
+        <span class="pill {{ gumruk.seviye_class }} modal-badge">{{ gumruk.seviye }}</span>
       </div>
     </div>
     <div class="modal-body">
-      <div class="modal-main-value">{{ grev.ozet }}</div>
-      <div class="modal-detail">{{ grev.detay }}</div>
-      <div class="modal-source">Kaynak: İSG/İşkur resmi duyuruları</div>
-      <div class="modal-note">Limân ve terminal işçiliğinde planlı grev, lokavt veya iş durması takibi.</div>
+      <div class="modal-main-value">{{ gumruk.ozet }}</div>
+      <div class="modal-detail">{{ gumruk.detay }}</div>
+      <div class="modal-source">Kaynak: Ticaret Bakanlığı · Gümrük Genel Müdürlüğü · Resmi Gazete</div>
+      <div class="modal-note">Kapıkule, Habur, Gürbulak, Sarp, Kapıköy, İpsala, Dereköy, Hamzabeyli, Aziziye, Çıldır, Türkgözü, Posof, Sarıkamış, Akyaka, Dilucu, Şahmuratlı, Esendere, Öğüzlük, Söğütlü, Yeşilköy, Yeşiltepe, Arhavi, Hopa, Kemalpaşa, Aralik, İpekyolu, Kapıköy, Sarp, Türkgözü, Posof, Çıldır, Akyaka, Dilucu, Esendere, Öğüzlük, Söğütlü, Yeşilköy, Yeşiltepe, Arhavi, Hopa, Kemalpaşa, Aralik, İpekyolu sınır kapıları ve liman gümrükleri.</div>
     </div>
   </div>
 </div>
@@ -292,7 +292,7 @@
     <button class="modal-close" aria-label="Kapat">×</button>
     <div class="modal-header">
       <div class="modal-icon" style="--icon-color: var(--i);">
-        <svg viewBox="0 0 24 24" width="28" height="28"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" fill="currentColor"/></svg>
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 18.5V6a2 2 0 0 0-1.18-1.82l-6.5-2.5a2 2 0 0 0-1.64 0l-6.5 2.5A2 2 0 0 0 2 6v12.5a2 2 0 0 0 1.18 1.82l6.5 2.5a2 2 0 0 0 1.64 0l6.5-2.5A2 2 0 0 0 22 18.5z"/><path d="M6 14h12M12 10v8"/></svg>
       </div>
       <div>
         <h2 id="gemiler-modal-title">{{ gemiler.baslik }}</h2>
