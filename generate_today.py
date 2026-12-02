@@ -7,6 +7,7 @@ Haven Daily TR tarzı: 4 durum kartı + 3 farklı öncelikli haber + gemi listes
 import json
 import re
 import html
+import os
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 import urllib.request
@@ -415,8 +416,148 @@ def get_dynamic_status(articles):
     }
 
 
+def fetch_vesselfinder_ships():
+    """VesselFinder API'den Türkiye limanlarındaki gemileri çek."""
+    api_key = os.getenv("AIS_API_KEY")
+    if not api_key:
+        print("  ⚠️  AIS_API_KEY yok, dummy veri kullanılıyor")
+        return get_dummy_ships()
+
+    # Türkiye bbox: [minLon, minLat, maxLon, maxLat]
+    # Marmara, Ege, Akdeniz, Karadeniz limanlarını kapsar
+    bbox = "25.5,35.5,45.0,42.5"
+
+    # VesselFinder API endpoint (v1/v2 farkı olabilir, yaygın olanları dene)
+    endpoints = [
+        f"https://api.vesselfinder.com/v1/vessels?bbox={bbox}&key={api_key}",
+        f"https://api.vesselfinder.com/v2/vessels?bbox={bbox}&key={api_key}",
+        f"https://api.vesselfinder.com/vessels?bbox={bbox}&key={api_key}",
+    ]
+
+    for url in endpoints:
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': 'LimanGunluguTR/1.0'})
+            with urllib.request.urlopen(req, timeout=10) as response:
+                data = json.load(response)
+
+            # VesselFinder yanıt formatını parse et (farklı olabilir)
+            vessels = data.get('vessels', data.get('data', data.get('results', [])))
+            if not vessels:
+                continue
+
+            ships = []
+            for v in vessels[:20]:  # Max 20 gemi
+                # Yaygın alan isimlerini dene
+                name = v.get('SHIPNAME', v.get('name', v.get('vessel_name', 'Bilinmiyor')))
+                mmsi = v.get('MMSI', v.get('mmsi', ''))
+                imo = v.get('IMO', v.get('imo', ''))
+                lat = v.get('LAT', v.get('lat', v.get('latitude')))
+                lon = v.get('LON', v.get('lon', v.get('longitude')))
+                course = v.get('COURSE', v.get('course', v.get('heading')))
+                speed = v.get('SPEED', v.get('speed', v.get('sog')))
+                ship_type = v.get('TYPE_NAME', v.get('type_name', v.get('shiptype', 'Bilinmiyor')))
+                length = v.get('LENGTH', v.get('length', v.get('loa', '')))
+                draught = v.get('DRAUGHT', v.get('draught', v.get('draft', '')))
+                destination = v.get('DESTINATION', v.get('destination', v.get('next_port', '')))
+                eta = v.get('ETA', v.get('eta', ''))
+                status = v.get('NAVSTATUS', v.get('navstatus', v.get('status', '')))
+                timestamp = v.get('TIMESTAMP', v.get('timestamp', v.get('last_pos', '')))
+
+                # Tip sınıflandırma
+                type_lower = str(ship_type).lower()
+                if 'tanker' in type_lower or 'oil' in type_lower or 'chemical' in type_lower or 'lng' in type_lower or 'lpg' in type_lower:
+                    tip, tip_class = "Tanker", "tanker"
+                elif 'cargo' in type_lower or 'container' in type_lower or 'bulk' in type_lower or 'freight' in type_lower:
+                    tip, tip_class = "Kargo", "cargo"
+                elif 'passenger' in type_lower or 'ferry' in type_lower or 'ro-ro' in type_lower or 'roro' in type_lower:
+                    tip, tip_class = "Ro-Ro", "cargo"
+                elif 'fishing' in type_lower:
+                    tip, tip_class = "Balıkçı", "other"
+                elif 'tug' in type_lower or 'towing' in type_lower:
+                    tip, tip_class = "Römork", "other"
+                else:
+                    tip, tip_class = "Diğer", "other"
+
+                # Durum sınıflandırma
+                status_lower = str(status).lower()
+                if 'moored' in status_lower or 'berthed' in status_lower or 'docked' in status_lower or 'alongside' in status_lower:
+                    durum, durum_class = "Rıhtımda", "berthed"
+                elif 'anchor' in status_lower:
+                    durum, durum_class = "Demirde", "anchored"
+                elif 'underway' in status_lower or 'sailing' in status_lower or 'steaming' in status_lower:
+                    durum, durum_class = "Seyirde", "underway"
+                else:
+                    durum, durum_class = "Bilinmiyor", "berthed"
+
+                # Konum tahmini (lat/lon'dan liman ismi)
+                konum = "Koordinatlarda"
+                if lat and lon:
+                    try:
+                        lat_f, lon_f = float(lat), float(lon)
+                        # Basit liman eşleştirme
+                        if 28.5 <= lon_f <= 29.5 and 40.5 <= lat_f <= 41.5:
+                            konum = "İstanbul Boğazı / Marmara"
+                        elif 26.5 <= lon_f <= 27.5 and 38.0 <= lat_f <= 39.0:
+                            konum = "İzmir Körfezi / Aliağa"
+                        elif 34.5 <= lon_f <= 35.5 and 36.5 <= lat_f <= 37.0:
+                            konum = "Mersin / İskenderun"
+                        elif 30.0 <= lon_f <= 31.0 and 41.0 <= lat_f <= 42.0:
+                            konum = "Samsun / Karadeniz"
+                        elif 28.0 <= lon_f <= 29.0 and 40.8 <= lat_f <= 41.2:
+                            konum = "Tekirdağ / Marmara Ereğlisi"
+                        elif 29.0 <= lon_f <= 30.0 and 40.5 <= lat_f <= 41.0:
+                            konum = "Ambarlı / Kocaeli"
+                        else:
+                            konum = f"Lat: {lat_f:.2f}, Lon: {lon_f:.2f}"
+                    except:
+                        pass
+
+                # AIS mesajı
+                ais_parts = []
+                if speed:
+                    ais_parts.append(f"{float(speed):.1f} kn")
+                if course:
+                    ais_parts.append(f"Kurs {int(float(course))}°")
+                if destination:
+                    ais_parts.append(f"→ {destination}")
+                if timestamp:
+                    ais_parts.append(f"({timestamp[:16]})")
+                ais_msg = " | ".join(ais_parts) if ais_parts else "AIS verisi alındı"
+
+                ships.append({
+                    "ad": name,
+                    "tip": tip,
+                    "tip_class": tip_class,
+                    "durum": durum,
+                    "durum_class": durum_class,
+                    "konum": konum,
+                    "hedef": destination or "—",
+                    "ais": ais_msg,
+                    "boy": str(int(float(length))) if length and str(length).replace('.','').isdigit() else "—"
+                })
+
+            if ships:
+                print(f"  ✅ VesselFinder'dan {len(ships)} gemi alındı")
+                return ships
+
+        except urllib.error.HTTPError as e:
+            if e.code == 401:
+                print(f"  ❌ VesselFinder API key geçersiz (401)")
+            elif e.code == 429:
+                print(f"  ⚠️  VesselFinder rate limit (429)")
+            else:
+                print(f"  ⚠️  VesselFinder HTTP {e.code}: {e.reason}")
+        except urllib.error.URLError as e:
+            print(f"  ⚠️  VesselFinder bağlantı hatası: {e.reason}")
+        except Exception as e:
+            print(f"  ⚠️  VesselFinder parse hatası: {e}")
+
+    print("  ⚠️  VesselFinder başarısız, dummy veri kullanılıyor")
+    return get_dummy_ships()
+
+
 def get_dummy_ships():
-    """Demo gemi listesi (gerçek AIS API entegrasyonu için placeholder)."""
+    """Demo gemi listesi (API başarısız olursa fallback)."""
     return [
         {"ad": "MAERSK ESSEX", "tip": "Konteyner", "tip_class": "cargo", "durum": "Rıhtımda", "durum_class": "berthed", "konum": "Ambarlı Limanı - Kumport", "hedef": "Gebze → Aliağa", "ais": "Moored at Kumport berth 12", "boy": "366"},
         {"ad": "CMA CGM ZHENG HE", "tip": "Konteyner", "tip_class": "cargo", "durum": "Rıhtımda", "durum_class": "berthed", "konum": "Mersin Uluslararası Liman (MIP)", "hedef": "İskenderun → Port Said", "ais": "Loading at MIP berth 4", "boy": "399"},
@@ -541,6 +682,11 @@ def main():
             "etki_yorum": etki_yorum
         })
 
+    # Gemileri çek (VesselFinder API -> fallback dummy)
+    print("  🚢 Gemiler çekiliyor...")
+    gemi_listesi = fetch_vesselfinder_ships()
+    gemi_sayisi = str(len(gemi_listesi))
+
     # today.json oluştur
     today_data = {
         "tarih": tarih_str,
@@ -549,9 +695,9 @@ def main():
         "bulten_no": bulten_no,
         "haber_sayisi": len(haberler),
         **get_dynamic_status(articles),
-        "gemi_sayisi": "127",
+        "gemi_sayisi": gemi_sayisi,
         "haberler": haberler,
-        "gemi_listesi": get_dummy_ships()
+        "gemi_listesi": gemi_listesi
     }
 
     with open(today_path, 'w', encoding='utf-8') as f:
