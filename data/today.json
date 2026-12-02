@@ -1,136 +1,158 @@
 {
-  "tarih": "2 December 2026",
+  "tarih": "2 Aralık 2026",
   "gun": "Çarşamba",
+  "saat": "21:27",
   "bulten_no": "336",
+  "haber_sayisi": 3,
   "hava": {
+    "baslik": "Hava Uyarıları",
     "ozet": "Sarı kod · Rüzgâr",
     "seviye": "İzle",
     "seviye_class": "warn",
-    "kaynak": "MGM · sabah anlık görüntüsü"
+    "detay": "MGM · Marmara ve Karadeniz'de kuvvetli rüzgâr"
   },
   "bogaz": {
+    "baslik": "Boğaz Geçişleri",
     "ozet": "Normal",
     "seviye": "Normal",
     "seviye_class": "ok",
-    "detay": "İstanbul ve Çanakkale · bekleyen gemi sayısı"
+    "detay": "İstanbul ve Çanakkale · bekleyen gemi yok"
   },
-  "sinir_kapilari": {
-    "ozet": "Tır kuyruğu",
-    "seviye": "Kritik",
-    "seviye_class": "bad",
-    "detay": "Kapıkule · Habur · Gürbulak"
+  "grev": {
+    "baslik": "Grev / İş Durması",
+    "ozet": "Aktif grev yok",
+    "seviye": "Normal",
+    "seviye_class": "ok",
+    "detay": "Limân ve terminal işçiliğinde planlı duruş yok"
+  },
+  "gemiler": {
+    "baslik": "Limandaki Gemiler",
+    "ozet": "127 gemi",
+    "seviye": "Normal",
+    "seviye_class": "info",
+    "detay": "Rıhtımda · demirde · seyirde (AIS)"
   },
   "gemi_sayisi": "127",
   "haberler": [
     {
-      "baslik": "SPK'dan dolandırıcılık uyarısı",
-      "ozet": "Sermaye Piyasası Kurulu (SPK), yatırımcılara Kurul yöneticisi ve personelinin adını kullanarak kendileriyle iletişime geçen ve haksız menfaat sağlamaya çalışan kişilere itibar etmemeleri yönünde uyarıda bulundu.",
-      "link": "https://www.dunya.com/gundem/spkdan-dolandiricilik-uyarisi-haberi-849689",
-      "kaynak": "Dünya - Genel",
-      "saat": "18:05",
-      "seviye": "Düşük",
-      "seviye_class": "ok",
-      "etki_baslik": "Planlamacılar için etkisi",
-      "etki_yorum": "Haber içeriği operasyonel planlamayı etkileyebilir; detayları kaynaktan doğrulayın ve risk değerlendirmesi yapın."
-    },
-    {
-      "baslik": "Avrupa borsaları günü yükselişle tamamladı",
-      "ozet": "Avrupa borsaları, havacılık ve bankacılık sektöründeki değer kazancıyla günü yükselişle tamamladı.",
-      "link": "https://www.dunya.com/finans/haberler/avrupa-borsalari-gunu-yukselisle-tamamladi-haberi-849687",
-      "kaynak": "Dünya - Genel",
-      "saat": "17:58",
-      "seviye": "Düşük",
-      "seviye_class": "ok",
-      "etki_baslik": "Planlamacılar için etkisi",
-      "etki_yorum": "Haber içeriği operasyonel planlamayı etkileyebilir; detayları kaynaktan doğrulayın ve risk değerlendirmesi yapın."
+      "baslik": "Çanakkale Boğazı'nda karaya oturan tanker Senator yüzdürüldü",
+      "ozet": "Makine arızası sonrası 1915 Çanakkale Köprüsü ayağına sürtüp karaya oturan 274 metrelik boş tanker, KEGM ekiplerince kurtarıldı.",
+      "link": "https://dosyahaber.com/post/canakkale-bogazi-nda-karaya-oturan-tanker-senator-yuzduruldu-1796218140",
+      "kaynak": "Dosya Haber",
+      "seviye": "Yüksek",
+      "seviye_class": "bad",
+      "ai_ozet": "Çanakkale Boğazı'nda karaya oturan tanker Senator yüzdürüldü",
+      "etki_yorum": "Etkilenen geminin seferini takip edin; yükünüz o gemideyse alternatif sefer/liman rezervasyonu yapın."
     },
     {
       "baslik": "Mahsur kalan denizcilerden gemi sahibine sitem sözleri",
       "ozet": "Karaya oturan geminin kaptan köşküne sığınan denizciler, geminin sahibine sitem dolu sözler sarf ederken “3 aydır maaş ödemeyen armatör diyemeyeceğim, “armatür”, adamın gemisine ve personeline hazırladığı son bu.\" ifadelerini kullandı.",
       "link": "https://www.lojiport.com/mahsur-kalan-denizcilerden-gemi-sahibine-sitem-sozleri-120475h.htm",
       "kaynak": "Lojiport",
-      "saat": "17:52",
       "seviye": "Orta",
-      "seviye_class": "ok",
-      "etki_baslik": "Planlamacılar için etkisi",
-      "etki_yorum": "Haber içeriği operasyonel planlamayı etkileyebilir; detayları kaynaktan doğrulayın ve risk değerlendirmesi yapın."
+      "seviye_class": "warn",
+      "ai_ozet": "Mahsur kalan denizcilerden gemi sahibine sitem sözleri",
+      "etki_yorum": "Etkilenen geminin seferini takip edin; yükünüz o gemideyse alternatif sefer/liman rezervasyonu yapın."
     },
     {
-      "baslik": "Avrupa borsaları günü yükselişle kapattı",
-      "ozet": "Avrupa borsaları haftanın üçüncü işlem gününü yükselişle kapattı.",
-      "link": "https://www.ekonomim.com/ekonomi/avrupa-borsalari-gunu-yukselisle-kapatti-haberi-934977",
-      "kaynak": "Ekonomim",
-      "saat": "17:45",
+      "baslik": "SPK'dan dolandırıcılık uyarısı",
+      "ozet": "Sermaye Piyasası Kurulu (SPK), yatırımcılara Kurul yöneticisi ve personelinin adını kullanarak kendileriyle iletişime geçen ve haksız menfaat sağlamaya çalışan kişilere itibar etmemeleri yönünde uyarıda bulundu.",
+      "link": "https://www.dunya.com/gundem/spkdan-dolandiricilik-uyarisi-haberi-849689",
+      "kaynak": "Dünya",
       "seviye": "Düşük",
       "seviye_class": "ok",
-      "etki_baslik": "Planlamacılar için etkisi",
+      "ai_ozet": "SPK'dan dolandırıcılık uyarısı",
       "etki_yorum": "Haber içeriği operasyonel planlamayı etkileyebilir; detayları kaynaktan doğrulayın ve risk değerlendirmesi yapın."
+    }
+  ],
+  "gemi_listesi": [
+    {
+      "ad": "MAERSK ESSEX",
+      "tip": "Konteyner",
+      "tip_class": "cargo",
+      "durum": "Rıhtımda",
+      "durum_class": "berthed",
+      "konum": "Ambarlı Limanı - Kumport",
+      "hedef": "Gebze → Aliağa",
+      "ais": "Moored at Kumport berth 12",
+      "boy": "366"
     },
     {
-      "baslik": "Yeni Ford Ranger Raptor ile Her Yol Maceraya Açılıyor",
-      "ozet": "Ford Ranger Raptor serisinin yenilenen 3.0L AT modeli kullanıcılarıyla buluşuyor. Gücü, dayanıklılığı ve ileri teknolojileri bünyesinde harmanlayan Yeni Raptor, yüksek performans ve konfor talep eden macerasever pick-up kullanıcılarına hitap ediyor.",
-      "link": "https://www.lojiport.com/yeni-ford-ranger-raptor-ile-her-yol-maceraya-aciliyor-120474h.htm",
-      "kaynak": "Lojiport",
-      "saat": "17:27",
-      "seviye": "Orta",
-      "seviye_class": "ok",
-      "etki_baslik": "Planlamacılar için etkisi",
-      "etki_yorum": "Haber içeriği operasyonel planlamayı etkileyebilir; detayları kaynaktan doğrulayın ve risk değerlendirmesi yapın."
+      "ad": "CMA CGM ZHENG HE",
+      "tip": "Konteyner",
+      "tip_class": "cargo",
+      "durum": "Rıhtımda",
+      "durum_class": "berthed",
+      "konum": "Mersin Uluslararası Liman (MIP)",
+      "hedef": "İskenderun → Port Said",
+      "ais": "Loading at MIP berth 4",
+      "boy": "399"
     },
     {
-      "baslik": "Altında 2027'nin kazananı hangi senaryo olacak? Uzmanların hedefleri açıklandı",
-      "ozet": "Altın fiyatlarında sert yükselişin ardından gelen satış dalgası, yatırımcıların 2027 beklentilerini değiştirirken gözler yeni yükselişin ne zaman başlayacağına çevrildi. Altının geleceğini değerlendiren 8 uzman, yeni zirve beklentilerinden daha sert ...",
-      "link": "https://www.ekonomim.com/ekonomi/altinda-2027nin-kazanani-hangi-senaryo-olacak-uzmanlarin-hedefleri-aciklandi-haberi-934973",
-      "kaynak": "Ekonomim",
-      "saat": "17:19",
-      "seviye": "Düşük",
-      "seviye_class": "ok",
-      "etki_baslik": "Planlamacılar için etkisi",
-      "etki_yorum": "Haber içeriği operasyonel planlamayı etkileyebilir; detayları kaynaktan doğrulayın ve risk değerlendirmesi yapın."
+      "ad": "MT GOLAR BEAR",
+      "tip": "LNG Tanker",
+      "tip_class": "tanker",
+      "durum": "Demirde",
+      "durum_class": "anchored",
+      "konum": "İzmir Körfezi - Aliağa",
+      "hedef": "Aliağa LNG Terminali",
+      "ais": "At anchor waiting for berth",
+      "boy": "294"
     },
     {
-      "baslik": "SPK'dan yatırımcılara 'dolandırıcılık' uyarısı",
-      "ozet": "Sermaye Piyasası Kurulu (SPK), fon yatırımcılarına yönelik dolandırıcılık amaçlı girişimlere ilişkin uyarıda bulundu.",
-      "link": "https://www.sozcu.com.tr/spk-dan-yatirimcilara-dolandiricilik-uyarisi-p386228",
-      "kaynak": "Sözcü",
-      "saat": "16:57",
-      "seviye": "Düşük",
-      "seviye_class": "ok",
-      "etki_baslik": "Planlamacılar için etkisi",
-      "etki_yorum": "Haber içeriği operasyonel planlamayı etkileyebilir; detayları kaynaktan doğrulayın ve risk değerlendirmesi yapın."
+      "ad": "BOSPHORUS EXPRESS",
+      "tip": "Ro-Ro",
+      "tip_class": "cargo",
+      "durum": "Seyirde",
+      "durum_class": "underway",
+      "konum": "Marmara Denizi - Boğaz giriş",
+      "hedef": "Haydarpaşa → Trieste",
+      "ais": "Northbound 12.4 kn",
+      "boy": "186"
     },
     {
-      "baslik": "SPK'dan kritik uyarı: Fon soruşturması bahanesiyle tuzak kuruyorlar",
-      "ozet": "Sermaye Piyasası Kurulu (SPK), yürütülen fon soruşturmalarını bahane ederek kurum yöneticilerinin ve personelinin adını kullanan dolandırıcılara karşı yatırımcıları uyardı. Kurul, telefon ve sosyal medya üzerinden para talep eden bu kişilere ödeme ya...",
-      "link": "https://www.ekonomim.com/ekonomi/spkdan-kritik-uyari-fon-sorusturmasi-bahanesiyle-tuzak-kuruyorlar-haberi-934970",
-      "kaynak": "Ekonomim",
-      "saat": "16:42",
-      "seviye": "Düşük",
-      "seviye_class": "ok",
-      "etki_baslik": "Planlamacılar için etkisi",
-      "etki_yorum": "Haber içeriği operasyonel planlamayı etkileyebilir; detayları kaynaktan doğrulayın ve risk değerlendirmesi yapın."
+      "ad": "BULK PATRIOT",
+      "tip": "Bulk Carrier",
+      "tip_class": "cargo",
+      "durum": "Demirde",
+      "durum_class": "anchored",
+      "konum": "İskenderun Körfezi",
+      "hedef": "İskenderun → Rotterdam",
+      "ais": "Waiting for loading orders",
+      "boy": "229"
     },
     {
-      "baslik": "New York borsası karışık seyirle açıldı",
-      "ozet": "Yapay zeka bağlantılı şirketlerin hisselerinde yükselişin yavaşlaması ve Fed&#039;in faiz kararına yönelik beklentiler, New York borsasının açılışında karışık seyre neden oldu.",
-      "link": "https://www.dunya.com/finans/haberler/new-york-borsasi-karisik-seyirle-acildi-haberi-849665",
-      "kaynak": "Dünya - Genel",
-      "saat": "15:18",
-      "seviye": "Düşük",
-      "seviye_class": "ok",
-      "etki_baslik": "Kur riski maliyete yansır",
-      "etki_yorum": "Döviz kuru dalgalanması flete/gümrük/yerel maliyetleri etkiler; faturalama kuru ve ödeme vadesini netleştirin."
+      "ad": "TURKIYE MARMARA",
+      "tip": "Yolcu/Feribot",
+      "tip_class": "other",
+      "durum": "Rıhtımda",
+      "durum_class": "berthed",
+      "konum": "Yenikapı İskelesi",
+      "hedef": "Yenikapı ↔ Bandırma",
+      "ais": "Docked at Yenikapi",
+      "boy": "160"
     },
     {
-      "baslik": "Bakan Kacır'dan sanayiciye müjde: Yeni destek paketleri yolda",
-      "ozet": "Sanayi ve Teknoloji Bakanı Mehmet Fatih Kacır, 2027&#039;de sanayi sektörüne yönelik desteklerin artırılacağını belirterek finansman maliyetleri, finansmana erişim ve iş gücü maliyetlerine ilişkin yeni destek paketlerinin yakında açıklanacağını bildi...",
-      "link": "https://www.dunya.com/ekonomi/bakan-kacirdan-sanayiciye-mujde-yeni-destek-paketleri-yolda-haberi-849664",
-      "kaynak": "Dünya - Genel",
-      "saat": "15:03",
-      "seviye": "Düşük",
-      "seviye_class": "ok",
-      "etki_baslik": "Planlamacılar için etkisi",
-      "etki_yorum": "Haber içeriği operasyonel planlamayı etkileyebilir; detayları kaynaktan doğrulayın ve risk değerlendirmesi yapın."
+      "ad": "SEA ROAD 1",
+      "tip": "Ro-Ro",
+      "tip_class": "cargo",
+      "durum": "Seyirde",
+      "durum_class": "underway",
+      "konum": "Tekirdağ - Marmara Ereğlisi",
+      "hedef": "Tekirdağ → Pendik",
+      "ais": "Eastbound 14.2 kn",
+      "boy": "179"
+    },
+    {
+      "ad": "CRYSTAL STAR",
+      "tip": "Kimya Tanker",
+      "tip_class": "tanker",
+      "durum": "Rıhtımda",
+      "durum_class": "berthed",
+      "konum": "Tuzla - Petkim Limanı",
+      "hedef": "Tuzla → Antwerpen",
+      "ais": "Discharging at Petkim",
+      "boy": "183"
     }
   ]
 }

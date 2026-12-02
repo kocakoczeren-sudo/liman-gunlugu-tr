@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
 news_raw.json -> today.json dönüştürücü
-Haven Daily tarzı AI etki analizi ile zenginleştirir.
+Haven Daily TR tarzı: 4 durum kartı + 3 farklı öncelikli haber + gemi listesi
 """
 
 import json
 import re
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
 
@@ -14,11 +14,11 @@ def map_source_to_level(source: str) -> tuple:
     """Kaynak adına göre seviye ve CSS class belirle."""
     source_lower = source.lower()
     if any(k in source_lower for k in ['denizhaber', 'dosya haber', 'virahaber']):
-        return "Yüksek", "warn"
+        return "Yüksek", "bad"
     elif any(k in source_lower for k in ['lojistik', 'lojiport']):
-        return "Orta", "ok"
+        return "Orta", "warn"
     elif any(k in source_lower for k in ['aa', 'anadolu']):
-        return "Yüksek", "warn"
+        return "Yüksek", "bad"
     else:
         return "Düşük", "ok"
 
@@ -28,79 +28,77 @@ def map_source_to_display(source: str) -> str:
         "Dosya Haber - Denizcilik ve Liman": "Dosya Haber",
         "Sözcü - Ekonomi": "Sözcü",
         "Gazete Duvar - Ekonomi": "Gazete Duvar",
+        "Dünya - Genel": "Dünya",
+        "Ekonomim": "Ekonomim",
+        "Lojistik Gündem": "Lojistik Gündem",
+        "Lojiport": "Lojiport",
     }
     return mapping.get(source, source)
 
 
 def generate_impact_commentary(title: str, description: str, source: str) -> tuple:
-    """
-    Haven Daily tarzı: Planlamacılar için somut, eyleme geçirilebilir etki analizi.
-    Returns: (etki_baslik, etki_yorum)
-    """
+    """Haven Daily tarzı: Planlamacılar için somut, eyleme geçirilebilir etki analizi."""
     text = f"{title} {description}".lower()
 
-    # Kelime sınırlarıyla eşleşme (word boundary)
-    import re
     def has_word(text, word):
         return bool(re.search(rf'\b{re.escape(word)}\b', text))
 
     def has_any_word(text, words):
         return any(has_word(text, w) for w in words)
 
-    # Kural tabanlı etki analizi (Haven Daily tarzı)
     rules = [
         # Boğaz / Geçiş
-        (['boğaz', 'geçiş', 'bekliyor', 'durduruldu', 'kapalı', 'fırtına'],
+        (['boğaz', 'geçiş', 'bekliyor', 'durduruldu', 'kapalı', 'fırtına', 'rüzgâr', 'kuzey', 'güney'],
          "Boğaz geçişi etkilenebilir",
          "Gemiler boğazda bekliyorsa teslimat planlarınızı 12-24 saat ileri alın; alternatif liman (İzmir/Mersin) rotasını değerlendirin."),
 
         # Liman / Rıhtım / Kapasite
-        (['liman', 'rıhtım', 'kapasite', 'doluluk', 'bekleme', 'kuyruk'],
+        (['liman', 'rıhtım', 'kapasite', 'doluluk', 'bekleme', 'kuyruk', 'i̇skelesi', 'terminal'],
          "Liman bekleme süresi artabilir",
          "Rıhtım beklemesi varsa demuraj maliyetini hesaplayın; gemiyi erken/geç çekme penceresi için liman operatörüyle iletişime geçin."),
 
         # Konteyner / TEU / Yük
-        (['konteyner', 'teu', 'boşaltma', 'yükleme', 'tonaj'],
+        (['konteyner', 'teu', 'boşaltma', 'yükleme', 'tonaj', 'kargo', 'nakliye'],
          "Konteyner işlem hacmi değişebilir",
          "Hacim artışı/azalması depolama alanını etkiler; boş konteyner iade/çıkış planınızı gözden geçirin."),
 
         # Gemi / Tanker / Ro-Ro / Kaza
-        (['tanker', 'ro-ro', 'karaya oturdu', 'alabora', 'kazası', 'batma', 'sürüklendi'],
+        (['tanker', 'ro-ro', 'karaya oturdu', 'alabora', 'kazası', 'batma', 'sürüklendi', 'gemi', 'mürettebat'],
          "Gemi seferleri kesintiye uğrayabilir",
          "Etkilenen geminin seferini takip edin; yükünüz o gemideyse alternatif sefer/liman rezervasyonu yapın."),
 
         # Gümrük / Sınır / Tır
-        (['gümrük', 'sınır', 'kapıkule', 'habur', 'gürbulak', 'tır', 'kamyon'],
+        (['gümrük', 'sınır', 'kapıkule', 'habur', 'gürbulak', 'tır', 'kamyon', 'kapı'],
          "Sınır geçiş gecikmesi riski",
          "Tır kuyruğu varsa teslimat tarihini 1-2 gün öteleyin; öncelikli geçiş (TIR carnet, AEO) seçeneklerini kontrol edin."),
 
         # Grev / İş durması
-        (['grev', 'iş durması', 'çalışma durması', 'sendika', 'mücadele'],
+        (['grev', 'iş durması', 'çalışma durması', 'sendika', 'mücadele', 'lokavt'],
          "Operasyonel kesinti riski",
          "Grev başlarsa liman/terminal operasyonları durur; acil yükler için önceden çıkış yapın veya alternatif liman kullanın."),
 
         # İhracat / İthalat / Rejim / Tebliğ
-        (['ihracat', 'ithalat', 'rejim', 'gümrük vergisi', 'tebliğ', 'yönetmelik', 'resmi gazete'],
+        (['ihracat', 'ithalat', 'rejim', 'gümrük vergisi', 'tebliğ', 'yönetmelik', 'resmi gazete', 'beyanname'],
          "Gümrük/rejim değişikliği olabilir",
          "Yeni tebliğ/resmi gazete tarihi kontrol edin; beyan usulü/HS kodu değişimi varsa yazılım/ekip güncellemesi planlayın."),
 
         # Lojistik / Depo / Tedarik zinciri
-        (['lojistik', 'depo', 'depolama', 'tedarik zinciri', 'multimodal', 'demiryolu', 'raylı'],
+        (['lojistik', 'depo', 'depolama', 'tedarik zinciri', 'multimodal', 'demiryolu', 'raylı', 'hava yolu', 'kara yolu'],
          "Tedarik zinciri alternatifi değerlendirin",
          "Yeni lojistik tesis/hat açılıyorsa maliyet/teslimat süresi avantajı hesaplayın; mevcut rotanızla karşılaştırın."),
 
         # Yatırım / Proje / İhale
-        (['ihale', 'proje', 'yatırım', 'inşa', 'yeni liman', 'genişleme', 'açılış'],
+        (['ihale', 'proje', 'yatırım', 'inşa', 'yeni liman', 'genişleme', 'açılış', 'mendirek', 'geri saha'],
          "Orta vadeli kapasite artışı beklentisi",
          "Proje tamamlandığında (genelde 2-4 yıl) yeni kapasite gelir; uzun vadeli sözleşme/rota planlamanızda not edin."),
 
         # Petrol / LNG / Enerji / Brent
-        (['petrol', 'lng', 'brent', 'ham petrol', 'bunker', 'yakıt fiyat'],
+        (['petrol', 'lng', 'brent', 'ham petrol', 'bunker', 'yakıt fiyat', 'enerji'],
          "Yakıt maliyeti volatilitesi",
          "Brent/LNG fiyatı hareketi bunker ücretini etkiler; fiyat kilitleme (hedge) veya yakıt katma payı (BAF) güncellemesini takip edin."),
 
-        # Kur / Döviz (kelime sınırlarıyla)
-        (['dolar', 'euro', 'faiz', 'enflasyon'],
+        # Kur / Döviz
+        (['dolar', 'euro', 'faiz', 'enflasyon', 'kur ', 'tl ', 'döviz'],
          "Kur riski maliyete yansır",
          "Döviz kuru dalgalanması flete/gümrük/yerel maliyetleri etkiler; faturalama kuru ve ödeme vadesini netleştirin."),
     ]
@@ -109,17 +107,145 @@ def generate_impact_commentary(title: str, description: str, source: str) -> tup
         if has_any_word(text, keywords):
             return etki_baslik, etki_yorum
 
-    # Varsayılan (genel)
     return "Planlamacılar için etkisi", "Haber içeriği operasyonel planlamayı etkileyebilir; detayları kaynaktan doğrulayın ve risk değerlendirmesi yapın."
 
 
+def generate_ai_summary(title: str, description: str) -> str:
+    """Haven Daily tarzı: 1-2 cümlelik kısa AI özeti."""
+    text = f"{title}. {description}".strip()
+    # Basit: ilk cümleyi al, kısalt
+    sentences = re.split(r'[.!?]+', text)
+    summary = sentences[0].strip() if sentences else text[:120]
+    if len(summary) > 160:
+        summary = summary[:157] + "..."
+    return summary
+
+
+def get_turkish_date():
+    """Türkçe tarih formatı."""
+    now = datetime.now()
+    gunler = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
+    aylar = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
+             "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+    gun_str = gunler[now.weekday()]
+    tarih_str = f"{now.day} {aylar[now.month - 1]} {now.year}"
+    return tarih_str, gun_str
+
+
 def get_dummy_status():
+    """Demo için statik liman durumu (gerçek API entegrasyonu için placeholder)."""
     return {
-        "hava": {"ozet": "Sarı kod · Rüzgâr", "seviye": "İzle", "seviye_class": "warn", "kaynak": "MGM · sabah anlık görüntüsü"},
-        "bogaz": {"ozet": "Normal", "seviye": "Normal", "seviye_class": "ok", "detay": "İstanbul ve Çanakkale · bekleyen gemi sayısı"},
-        "sinir_kapilari": {"ozet": "Tır kuyruğu", "seviye": "Kritik", "seviye_class": "bad", "detay": "Kapıkule · Habur · Gürbulak"},
-        "gemi_sayisi": "127"
+        "hava": {
+            "baslik": "Hava Uyarıları",
+            "ozet": "Sarı kod · Rüzgâr",
+            "seviye": "İzle",
+            "seviye_class": "warn",
+            "detay": "MGM · Marmara ve Karadeniz'de kuvvetli rüzgâr"
+        },
+        "bogaz": {
+            "baslik": "Boğaz Geçişleri",
+            "ozet": "Normal",
+            "seviye": "Normal",
+            "seviye_class": "ok",
+            "detay": "İstanbul ve Çanakkale · bekleyen gemi yok"
+        },
+        "grev": {
+            "baslik": "Grev / İş Durması",
+            "ozet": "Aktif grev yok",
+            "seviye": "Normal",
+            "seviye_class": "ok",
+            "detay": "Limân ve terminal işçiliğinde planlı duruş yok"
+        },
+        "gemiler": {
+            "baslik": "Limandaki Gemiler",
+            "ozet": "127 gemi",
+            "seviye": "Normal",
+            "seviye_class": "info",
+            "detay": "Rıhtımda · demirde · seyirde (AIS)"
+        }
     }
+
+
+def get_dummy_ships():
+    """Demo gemi listesi (gerçek AIS API entegrasyonu için placeholder)."""
+    return [
+        {"ad": "MAERSK ESSEX", "tip": "Konteyner", "tip_class": "cargo", "durum": "Rıhtımda", "durum_class": "berthed", "konum": "Ambarlı Limanı - Kumport", "hedef": "Gebze → Aliağa", "ais": "Moored at Kumport berth 12", "boy": "366"},
+        {"ad": "CMA CGM ZHENG HE", "tip": "Konteyner", "tip_class": "cargo", "durum": "Rıhtımda", "durum_class": "berthed", "konum": "Mersin Uluslararası Liman (MIP)", "hedef": "İskenderun → Port Said", "ais": "Loading at MIP berth 4", "boy": "399"},
+        {"ad": "MT GOLAR BEAR", "tip": "LNG Tanker", "tip_class": "tanker", "durum": "Demirde", "durum_class": "anchored", "konum": "İzmir Körfezi - Aliağa", "hedef": "Aliağa LNG Terminali", "ais": "At anchor waiting for berth", "boy": "294"},
+        {"ad": "BOSPHORUS EXPRESS", "tip": "Ro-Ro", "tip_class": "cargo", "durum": "Seyirde", "durum_class": "underway", "konum": "Marmara Denizi - Boğaz giriş", "hedef": "Haydarpaşa → Trieste", "ais": "Northbound 12.4 kn", "boy": "186"},
+        {"ad": "BULK PATRIOT", "tip": "Bulk Carrier", "tip_class": "cargo", "durum": "Demirde", "durum_class": "anchored", "konum": "İskenderun Körfezi", "hedef": "İskenderun → Rotterdam", "ais": "Waiting for loading orders", "boy": "229"},
+        {"ad": "TURKIYE MARMARA", "tip": "Yolcu/Feribot", "tip_class": "other", "durum": "Rıhtımda", "durum_class": "berthed", "konum": "Yenikapı İskelesi", "hedef": "Yenikapı ↔ Bandırma", "ais": "Docked at Yenikapi", "boy": "160"},
+        {"ad": "SEA ROAD 1", "tip": "Ro-Ro", "tip_class": "cargo", "durum": "Seyirde", "durum_class": "underway", "konum": "Tekirdağ - Marmara Ereğlisi", "hedef": "Tekirdağ → Pendik", "ais": "Eastbound 14.2 kn", "boy": "179"},
+        {"ad": "CRYSTAL STAR", "tip": "Kimya Tanker", "tip_class": "tanker", "durum": "Rıhtımda", "durum_class": "berthed", "konum": "Tuzla - Petkim Limanı", "hedef": "Tuzla → Antwerpen", "ais": "Discharging at Petkim", "boy": "183"},
+    ]
+
+
+def select_diverse_news(articles, max_count=3):
+    """Farklı konulardan/önceliklerden 3 haber seç."""
+    if not articles:
+        return []
+
+    # Her habere öncelik ve kategori ata
+    scored = []
+    for a in articles:
+        seviye, seviye_class = map_source_to_level(a.get('source', ''))
+        text = f"{a.get('title', '')} {a.get('description', '')}".lower()
+
+        # Kategori belirle
+        kategori = "genel"
+        if any(w in text for w in ['boğaz', 'geçiş', 'fırtına', 'bekliyor']):
+            kategori = "bogaz"
+        elif any(w in text for w in ['liman', 'rıhtım', 'terminal', 'kapasite', 'mendirek', 'ihale', 'proje']):
+            kategori = "liman"
+        elif any(w in text for w in ['gemi', 'tanker', 'ro-ro', 'kazası', 'batma', 'alabora', 'mürettebat']):
+            kategori = "gemi"
+        elif any(w in text for w in ['gümrük', 'sınır', 'kapıkule', 'habur', 'gürbulak', 'tır', 'kamyon']):
+            kategori = "sinir"
+        elif any(w in text for w in ['grev', 'iş durması', 'sendika', 'lokavt']):
+            kategori = "grev"
+        elif any(w in text for w in ['lojistik', 'depo', 'tedarik', 'konteyner', 'teu', 'nakliye', 'kargo']):
+            kategori = "lojistik"
+        elif any(w in text for w in ['petrol', 'lng', 'brent', 'bunker', 'yakıt']):
+            kategori = "enerji"
+
+        scored.append({
+            'article': a,
+            'seviye': seviye,
+            'seviye_class': seviye_class,
+            'kategori': kategori
+        })
+
+    # 3 farklı kategori + farklı öncelik dengele
+    selected = []
+    used_kategoris = set()
+    used_seviyes = set()
+
+    # Önce Yüksek/Orta/Düşük dengeleyip farklı kategorilerden al
+    for target_seviye in ["Yüksek", "Orta", "Düşük"]:
+        candidates = [s for s in scored
+                      if s['seviye'] == target_seviye
+                      and s['kategori'] not in used_kategoris]
+        if candidates:
+            # En güncel olanı al
+            candidates.sort(key=lambda x: x['article'].get('published_at', ''), reverse=True)
+            pick = candidates[0]
+            selected.append(pick)
+            used_kategoris.add(pick['kategori'])
+            used_seviyes.add(target_seviye)
+
+    # Eğer 3'ten az olduysa, kalanlardan doldur
+    if len(selected) < 3:
+        remaining = [s for s in scored if s not in selected]
+        remaining.sort(key=lambda x: x['article'].get('published_at', ''), reverse=True)
+        for r in remaining:
+            if len(selected) >= 3:
+                break
+            # Aynı kategori tekrarı engellemeye çalış ama zorunlu değil
+            if r['kategori'] not in used_kategoris or len(selected) >= 2:
+                selected.append(r)
+                used_kategoris.add(r['kategori'])
+
+    return [s['article'] for s in selected[:3]]
 
 
 def main():
@@ -135,50 +261,48 @@ def main():
 
     articles = raw.get('articles', [])
 
+    # 3 farklı öncelikli/konulu haber seç
+    selected_articles = select_diverse_news(articles, 3)
+
+    # Tarih
+    tarih_str, gun_str = get_turkish_date()
     now = datetime.now()
-    tarih_str = now.strftime("%d %B %Y").lstrip("0")
-    gun_str = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"][now.weekday()]
+    saat_str = now.strftime("%H:%M")
     bulten_no = now.strftime("%j")
 
+    # Haberleri template formatına çevir
     haberler = []
-    for a in articles[:10]:  # Max 10 haber
+    for a in selected_articles:
         seviye, seviye_class = map_source_to_level(a.get('source', ''))
-
-        # Haven Daily tarzı etki analizi
         etki_baslik, etki_yorum = generate_impact_commentary(
             a.get('title', ''),
             a.get('description', ''),
             a.get('source', '')
         )
-
-        # Saat formatı (HH:MM)
-        published_at = a.get('published_at', '')
-        saat_str = ""
-        if published_at:
-            try:
-                dt = datetime.fromisoformat(published_at.replace('Z', '+00:00'))
-                saat_str = dt.strftime("%H:%M")
-            except:
-                saat_str = ""
+        ai_ozet = generate_ai_summary(a.get('title', ''), a.get('description', ''))
 
         haberler.append({
             "baslik": a.get('title', ''),
             "ozet": a.get('description', '')[:250] + ("..." if len(a.get('description', '')) > 250 else ""),
             "link": a.get('link', '#'),
             "kaynak": map_source_to_display(a.get('source', '')),
-            "saat": saat_str,
             "seviye": seviye,
             "seviye_class": seviye_class,
-            "etki_baslik": etki_baslik,
+            "ai_ozet": ai_ozet,
             "etki_yorum": etki_yorum
         })
 
+    # today.json oluştur
     today_data = {
         "tarih": tarih_str,
         "gun": gun_str,
+        "saat": saat_str,
         "bulten_no": bulten_no,
+        "haber_sayisi": len(haberler),
         **get_dummy_status(),
-        "haberler": haberler
+        "gemi_sayisi": "127",
+        "haberler": haberler,
+        "gemi_listesi": get_dummy_ships()
     }
 
     with open(today_path, 'w', encoding='utf-8') as f:
@@ -186,10 +310,13 @@ def main():
 
     print(f"✅ {today_path} oluşturuldu")
     print(f"   Tarih: {tarih_str} {gun_str}")
+    print(f"   Yayın: {saat_str}")
     print(f"   Bülten: #{bulten_no}")
     print(f"   Haber sayısı: {len(haberler)}")
     for h in haberler:
-        print(f"   - [{h['saat']}] {h['baslik'][:50]}... → {h['etki_baslik']}")
+        print(f"   - [{h['seviye']}] {h['baslik'][:60]}...")
+        print(f"     AI: {h['ai_ozet'][:80]}...")
+        print(f"     Etki: {h['etki_yorum'][:80]}...")
 
 
 if __name__ == "__main__":

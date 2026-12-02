@@ -3,199 +3,244 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Liman Günlüğü TR · 2 December 2026</title>
+<title>Liman Günlüğü TR · 2 Aralık 2026</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><div class="wrap bar">
-<div class="logo"><svg width="32" height="32" viewBox="0 0 36 36" role="img" aria-label="Logo"><rect width="36" height="36" rx="8" fill="#0B2545"/><path d="M10 24c3 3 13 3 16 0M18 9v14M13 13h10" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>Liman Günlüğü <b>TR</b></span></div>
-<nav><a href="#bugun">Bugün</a><a href="#arsiv">Arşiv</a><a href="#nasil">Nasıl çalışıyor</a></nav>
-</div></header>
+<header>
+  <div class="wrap bar">
+    <div class="logo">
+      <svg width="32" height="32" viewBox="0 0 36 36" role="img" aria-label="Logo">
+        <rect width="36" height="36" rx="8" fill="#0B2545"/>
+        <path d="M10 24c3 3 13 3 16 0M18 9v14M13 13h10" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
+      </svg>
+      <span>Liman Günlüğü <b>TR</b></span>
+    </div>
+    <nav><a href="#bugun">Bugün</a><a href="#arsiv">Arşiv</a><a href="#nasil">Nasıl çalışır</a></nav>
+  </div>
+  <div class="wrap meta-bar">
+    <div class="kick">Sabah özeti · No. 336</div>
+    <div class="pub-time">Yayınlandı 21:27 · Türkiye saati</div>
+    <div class="quick-links">
+      <a href="#haberler">Haberler 3</a> ·
+      <a href="#harita">Harita · 127 gemi</a>
+    </div>
+  </div>
+</header>
 
 <div class="wrap"><main>
-<section>
-<div class="kick">Sabah özeti · No. 336</div>
-<h1>2 December 2026 Çarşamba</h1>
-<p class="lead">Türk limanlarını ve çevre yolları bugün ne etkiliyor, lojistik planlamacılar için ne anlama geliyor. Her sabah güncellenir.</p>
-</section>
 
+<!-- DURUM PANELİ - 4 Kart -->
 <section class="grid" aria-label="Liman durumu">
-<article class="card"><span class="lbl">Hava uyarıları</span><span class="val">Sarı kod · Rüzgâr</span><span class="pill warn">İzle</span><span class="src">Kaynak: MGM · sabah anlık görüntüsü</span></article>
-<article class="card"><span class="lbl">Boğaz geçişleri</span><span class="val">Normal</span><span class="pill ok">Normal</span><span class="src">İstanbul ve Çanakkale · bekleyen gemi sayısı</span></article>
-<article class="card"><span class="lbl">Sınır kapıları</span><span class="val">Tır kuyruğu</span><span class="pill bad">Kritik</span><span class="src">Kapıkule · Habur · Gürbulak</span></article>
-<article class="card"><span class="lbl">Limanlardaki gemiler</span><span class="val">127</span><span class="src">Rıhtımda · demirde · seyirde (AIS)</span></article>
+  <article class="card status-card">
+    <div class="status-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 2a2 2 0 0 0-2 2v2a2 2 0 0 0 4 0V4a2 2 0 0 0-2-2zm0 18a2 2 0 0 0-2 2v2a2 2 0 0 0 4 0v-2a2 2 0 0 0-2-2zm-9-5a2 2 0 0 1 2-2h2a2 2 0 0 1 0 4h-2a2 2 0 0 1-2-2zm18 0a2 2 0 0 1 2-2h2a2 2 0 0 1 0 4h-2a2 2 0 0 1-2-2zM5.05 5.05a2 2 0 0 1 2.83-2.83l1.41 1.41a2 2 0 0 1-2.83 2.83l-1.41-1.41zm12.73 12.73a2 2 0 0 1 2.83-2.83l1.41 1.41a2 2 0 0 1-2.83 2.83l-1.41-1.41zm2.83-14.14a2 2 0 0 1 0 2.83l-1.41 1.41a2 2 0 0 1-2.83-2.83l1.41-1.41zM5.05 19.95a2 2 0 0 1 0-2.83l1.41-1.41a2 2 0 0 1 2.83 2.83l-1.41 1.41z" fill="currentColor"/></svg>
+    </div>
+    <div class="status-content">
+      <span class="lbl">Hava Uyarıları</span>
+      <span class="val">Sarı kod · Rüzgâr</span>
+      <span class="pill warn">İzle</span>
+      <span class="src">MGM · Marmara ve Karadeniz'de kuvvetli rüzgâr</span>
+    </div>
+  </article>
+
+  <article class="card status-card">
+    <div class="status-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z" fill="currentColor"/></svg>
+    </div>
+    <div class="status-content">
+      <span class="lbl">Boğaz Geçişleri</span>
+      <span class="val">Normal</span>
+      <span class="pill ok">Normal</span>
+      <span class="src">İstanbul ve Çanakkale · bekleyen gemi yok</span>
+    </div>
+  </article>
+
+  <article class="card status-card">
+    <div class="status-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="status-content">
+      <span class="lbl">Grev / İş Durması</span>
+      <span class="val">Aktif grev yok</span>
+      <span class="pill ok">Normal</span>
+      <span class="src">Limân ve terminal işçiliğinde planlı duruş yok</span>
+    </div>
+  </article>
+
+  <article class="card status-card">
+    <div class="status-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="24" height="24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" fill="currentColor"/></svg>
+    </div>
+    <div class="status-content">
+      <span class="lbl">Limandaki Gemiler</span>
+      <span class="val">127 gemi</span>
+      <span class="pill info">Normal</span>
+      <span class="src">Rıhtımda · demirde · seyirde (AIS)</span>
+    </div>
+  </article>
 </section>
 
-<section id="bugun">
-<h2>Bugünün özeti</h2>
-<p class="src" style="margin:0 0 12px">Örnek içerik: gerçek haberlerden kısaca özetlendi, güncel olmayabilir. Canlı sürümde bu kartları otomatik sistem dolduracak.</p>
-<div class="news">
-
-<article class="card">
-  <div class="meta">
-    <span class="pill ok">Düşük</span>
-    <span class="src">Dünya - Genel{% if haber.saat %} · 18:05{% endif %}</span>
+<!-- HABERLER - 3 farklı öncelik -->
+<section id="haberler">
+  <h2>Bugünün özeti</h2>
+  <div class="news">
+    
+    <article class="card news-card">
+      <div class="news-meta">
+        <span class="pill bad">Yüksek</span>
+        <span class="src">Dosya Haber</span>
+      </div>
+      <h3>Çanakkale Boğazı'nda karaya oturan tanker Senator yüzdürüldü</h3>
+      <p class="news-summary">Makine arızası sonrası 1915 Çanakkale Köprüsü ayağına sürtüp karaya oturan 274 metrelik boş tanker, KEGM ekiplerince kurtarıldı.</p>
+      <div class="impact">
+        <div class="impact-row">
+          <span class="impact-label">🤖 Yapay zeka özeti</span>
+          <span class="impact-text">Çanakkale Boğazı'nda karaya oturan tanker Senator yüzdürüldü</span>
+        </div>
+        <div class="impact-row">
+          <span class="impact-label">📋 Planlamacılar için etkisi</span>
+          <span class="impact-text">Etkilenen geminin seferini takip edin; yükünüz o gemideyse alternatif sefer/liman rezervasyonu yapın.</span>
+        </div>
+        <span class="impact-disclaimer">Liman Günlüğü yorumu — haber kaynağının görüşünü yansıtmayabilir.</span>
+      </div>
+      <a href="https://dosyahaber.com/post/canakkale-bogazi-nda-karaya-oturan-tanker-senator-yuzduruldu-1796218140" target="_blank" rel="noopener" class="read-link">Haberin aslını oku →</a>
+    </article>
+    
+    <article class="card news-card">
+      <div class="news-meta">
+        <span class="pill warn">Orta</span>
+        <span class="src">Lojiport</span>
+      </div>
+      <h3>Mahsur kalan denizcilerden gemi sahibine sitem sözleri</h3>
+      <p class="news-summary">Karaya oturan geminin kaptan köşküne sığınan denizciler, geminin sahibine sitem dolu sözler sarf ederken “3 aydır maaş ödemeyen armatör diyemeyeceğim, “armatür”, adamın gemisine ve personeline hazırladığı son bu." ifadelerini kullandı.</p>
+      <div class="impact">
+        <div class="impact-row">
+          <span class="impact-label">🤖 Yapay zeka özeti</span>
+          <span class="impact-text">Mahsur kalan denizcilerden gemi sahibine sitem sözleri</span>
+        </div>
+        <div class="impact-row">
+          <span class="impact-label">📋 Planlamacılar için etkisi</span>
+          <span class="impact-text">Etkilenen geminin seferini takip edin; yükünüz o gemideyse alternatif sefer/liman rezervasyonu yapın.</span>
+        </div>
+        <span class="impact-disclaimer">Liman Günlüğü yorumu — haber kaynağının görüşünü yansıtmayabilir.</span>
+      </div>
+      <a href="https://www.lojiport.com/mahsur-kalan-denizcilerden-gemi-sahibine-sitem-sozleri-120475h.htm" target="_blank" rel="noopener" class="read-link">Haberin aslını oku →</a>
+    </article>
+    
+    <article class="card news-card">
+      <div class="news-meta">
+        <span class="pill ok">Düşük</span>
+        <span class="src">Dünya</span>
+      </div>
+      <h3>SPK'dan dolandırıcılık uyarısı</h3>
+      <p class="news-summary">Sermaye Piyasası Kurulu (SPK), yatırımcılara Kurul yöneticisi ve personelinin adını kullanarak kendileriyle iletişime geçen ve haksız menfaat sağlamaya çalışan kişilere itibar etmemeleri yönünde uyarıda bulundu.</p>
+      <div class="impact">
+        <div class="impact-row">
+          <span class="impact-label">🤖 Yapay zeka özeti</span>
+          <span class="impact-text">SPK'dan dolandırıcılık uyarısı</span>
+        </div>
+        <div class="impact-row">
+          <span class="impact-label">📋 Planlamacılar için etkisi</span>
+          <span class="impact-text">Haber içeriği operasyonel planlamayı etkileyebilir; detayları kaynaktan doğrulayın ve risk değerlendirmesi yapın.</span>
+        </div>
+        <span class="impact-disclaimer">Liman Günlüğü yorumu — haber kaynağının görüşünü yansıtmayabilir.</span>
+      </div>
+      <a href="https://www.dunya.com/gundem/spkdan-dolandiricilik-uyarisi-haberi-849689" target="_blank" rel="noopener" class="read-link">Haberin aslını oku →</a>
+    </article>
+    
   </div>
-  <h3>SPK'dan dolandırıcılık uyarısı</h3>
-  <p>Sermaye Piyasası Kurulu (SPK), yatırımcılara Kurul yöneticisi ve personelinin adını kullanarak kendileriyle iletişime geçen ve haksız menfaat sağlamaya çalışan kişilere itibar etmemeleri yönünde uyarıda bulundu.</p>
-  <div class="imp">
-    <span class="imp-label">Planlamacılar için etkisi</span>
-    <span class="imp-text">Haber içeriği operasyonel planlamayı etkileyebilir; detayları kaynaktan doğrulayın ve risk değerlendirmesi yapın.</span>
-    <span class="imp-disclaimer">Liman Günlüğü yorumu, haber kaynağının görüşünü yansıtmayabilir.</span>
-  </div>
-  <a href="https://www.dunya.com/gundem/spkdan-dolandiricilik-uyarisi-haberi-849689" target="_blank" rel="noopener">Haberin aslını oku →</a>
-</article>
-
-<article class="card">
-  <div class="meta">
-    <span class="pill ok">Düşük</span>
-    <span class="src">Dünya - Genel{% if haber.saat %} · 17:58{% endif %}</span>
-  </div>
-  <h3>Avrupa borsaları günü yükselişle tamamladı</h3>
-  <p>Avrupa borsaları, havacılık ve bankacılık sektöründeki değer kazancıyla günü yükselişle tamamladı.</p>
-  <div class="imp">
-    <span class="imp-label">Planlamacılar için etkisi</span>
-    <span class="imp-text">Haber içeriği operasyonel planlamayı etkileyebilir; detayları kaynaktan doğrulayın ve risk değerlendirmesi yapın.</span>
-    <span class="imp-disclaimer">Liman Günlüğü yorumu, haber kaynağının görüşünü yansıtmayabilir.</span>
-  </div>
-  <a href="https://www.dunya.com/finans/haberler/avrupa-borsalari-gunu-yukselisle-tamamladi-haberi-849687" target="_blank" rel="noopener">Haberin aslını oku →</a>
-</article>
-
-<article class="card">
-  <div class="meta">
-    <span class="pill ok">Orta</span>
-    <span class="src">Lojiport{% if haber.saat %} · 17:52{% endif %}</span>
-  </div>
-  <h3>Mahsur kalan denizcilerden gemi sahibine sitem sözleri</h3>
-  <p>Karaya oturan geminin kaptan köşküne sığınan denizciler, geminin sahibine sitem dolu sözler sarf ederken “3 aydır maaş ödemeyen armatör diyemeyeceğim, “armatür”, adamın gemisine ve personeline hazırladığı son bu." ifadelerini kullandı.</p>
-  <div class="imp">
-    <span class="imp-label">Planlamacılar için etkisi</span>
-    <span class="imp-text">Haber içeriği operasyonel planlamayı etkileyebilir; detayları kaynaktan doğrulayın ve risk değerlendirmesi yapın.</span>
-    <span class="imp-disclaimer">Liman Günlüğü yorumu, haber kaynağının görüşünü yansıtmayabilir.</span>
-  </div>
-  <a href="https://www.lojiport.com/mahsur-kalan-denizcilerden-gemi-sahibine-sitem-sozleri-120475h.htm" target="_blank" rel="noopener">Haberin aslını oku →</a>
-</article>
-
-<article class="card">
-  <div class="meta">
-    <span class="pill ok">Düşük</span>
-    <span class="src">Ekonomim{% if haber.saat %} · 17:45{% endif %}</span>
-  </div>
-  <h3>Avrupa borsaları günü yükselişle kapattı</h3>
-  <p>Avrupa borsaları haftanın üçüncü işlem gününü yükselişle kapattı.</p>
-  <div class="imp">
-    <span class="imp-label">Planlamacılar için etkisi</span>
-    <span class="imp-text">Haber içeriği operasyonel planlamayı etkileyebilir; detayları kaynaktan doğrulayın ve risk değerlendirmesi yapın.</span>
-    <span class="imp-disclaimer">Liman Günlüğü yorumu, haber kaynağının görüşünü yansıtmayabilir.</span>
-  </div>
-  <a href="https://www.ekonomim.com/ekonomi/avrupa-borsalari-gunu-yukselisle-kapatti-haberi-934977" target="_blank" rel="noopener">Haberin aslını oku →</a>
-</article>
-
-<article class="card">
-  <div class="meta">
-    <span class="pill ok">Orta</span>
-    <span class="src">Lojiport{% if haber.saat %} · 17:27{% endif %}</span>
-  </div>
-  <h3>Yeni Ford Ranger Raptor ile Her Yol Maceraya Açılıyor</h3>
-  <p>Ford Ranger Raptor serisinin yenilenen 3.0L AT modeli kullanıcılarıyla buluşuyor. Gücü, dayanıklılığı ve ileri teknolojileri bünyesinde harmanlayan Yeni Raptor, yüksek performans ve konfor talep eden macerasever pick-up kullanıcılarına hitap ediyor.</p>
-  <div class="imp">
-    <span class="imp-label">Planlamacılar için etkisi</span>
-    <span class="imp-text">Haber içeriği operasyonel planlamayı etkileyebilir; detayları kaynaktan doğrulayın ve risk değerlendirmesi yapın.</span>
-    <span class="imp-disclaimer">Liman Günlüğü yorumu, haber kaynağının görüşünü yansıtmayabilir.</span>
-  </div>
-  <a href="https://www.lojiport.com/yeni-ford-ranger-raptor-ile-her-yol-maceraya-aciliyor-120474h.htm" target="_blank" rel="noopener">Haberin aslını oku →</a>
-</article>
-
-<article class="card">
-  <div class="meta">
-    <span class="pill ok">Düşük</span>
-    <span class="src">Ekonomim{% if haber.saat %} · 17:19{% endif %}</span>
-  </div>
-  <h3>Altında 2027'nin kazananı hangi senaryo olacak? Uzmanların hedefleri açıklandı</h3>
-  <p>Altın fiyatlarında sert yükselişin ardından gelen satış dalgası, yatırımcıların 2027 beklentilerini değiştirirken gözler yeni yükselişin ne zaman başlayacağına çevrildi. Altının geleceğini değerlendiren 8 uzman, yeni zirve beklentilerinden daha sert ...</p>
-  <div class="imp">
-    <span class="imp-label">Planlamacılar için etkisi</span>
-    <span class="imp-text">Haber içeriği operasyonel planlamayı etkileyebilir; detayları kaynaktan doğrulayın ve risk değerlendirmesi yapın.</span>
-    <span class="imp-disclaimer">Liman Günlüğü yorumu, haber kaynağının görüşünü yansıtmayabilir.</span>
-  </div>
-  <a href="https://www.ekonomim.com/ekonomi/altinda-2027nin-kazanani-hangi-senaryo-olacak-uzmanlarin-hedefleri-aciklandi-haberi-934973" target="_blank" rel="noopener">Haberin aslını oku →</a>
-</article>
-
-<article class="card">
-  <div class="meta">
-    <span class="pill ok">Düşük</span>
-    <span class="src">Sözcü{% if haber.saat %} · 16:57{% endif %}</span>
-  </div>
-  <h3>SPK'dan yatırımcılara 'dolandırıcılık' uyarısı</h3>
-  <p>Sermaye Piyasası Kurulu (SPK), fon yatırımcılarına yönelik dolandırıcılık amaçlı girişimlere ilişkin uyarıda bulundu.</p>
-  <div class="imp">
-    <span class="imp-label">Planlamacılar için etkisi</span>
-    <span class="imp-text">Haber içeriği operasyonel planlamayı etkileyebilir; detayları kaynaktan doğrulayın ve risk değerlendirmesi yapın.</span>
-    <span class="imp-disclaimer">Liman Günlüğü yorumu, haber kaynağının görüşünü yansıtmayabilir.</span>
-  </div>
-  <a href="https://www.sozcu.com.tr/spk-dan-yatirimcilara-dolandiricilik-uyarisi-p386228" target="_blank" rel="noopener">Haberin aslını oku →</a>
-</article>
-
-<article class="card">
-  <div class="meta">
-    <span class="pill ok">Düşük</span>
-    <span class="src">Ekonomim{% if haber.saat %} · 16:42{% endif %}</span>
-  </div>
-  <h3>SPK'dan kritik uyarı: Fon soruşturması bahanesiyle tuzak kuruyorlar</h3>
-  <p>Sermaye Piyasası Kurulu (SPK), yürütülen fon soruşturmalarını bahane ederek kurum yöneticilerinin ve personelinin adını kullanan dolandırıcılara karşı yatırımcıları uyardı. Kurul, telefon ve sosyal medya üzerinden para talep eden bu kişilere ödeme ya...</p>
-  <div class="imp">
-    <span class="imp-label">Planlamacılar için etkisi</span>
-    <span class="imp-text">Haber içeriği operasyonel planlamayı etkileyebilir; detayları kaynaktan doğrulayın ve risk değerlendirmesi yapın.</span>
-    <span class="imp-disclaimer">Liman Günlüğü yorumu, haber kaynağının görüşünü yansıtmayabilir.</span>
-  </div>
-  <a href="https://www.ekonomim.com/ekonomi/spkdan-kritik-uyari-fon-sorusturmasi-bahanesiyle-tuzak-kuruyorlar-haberi-934970" target="_blank" rel="noopener">Haberin aslını oku →</a>
-</article>
-
-<article class="card">
-  <div class="meta">
-    <span class="pill ok">Düşük</span>
-    <span class="src">Dünya - Genel{% if haber.saat %} · 15:18{% endif %}</span>
-  </div>
-  <h3>New York borsası karışık seyirle açıldı</h3>
-  <p>Yapay zeka bağlantılı şirketlerin hisselerinde yükselişin yavaşlaması ve Fed&#039;in faiz kararına yönelik beklentiler, New York borsasının açılışında karışık seyre neden oldu.</p>
-  <div class="imp">
-    <span class="imp-label">Kur riski maliyete yansır</span>
-    <span class="imp-text">Döviz kuru dalgalanması flete/gümrük/yerel maliyetleri etkiler; faturalama kuru ve ödeme vadesini netleştirin.</span>
-    <span class="imp-disclaimer">Liman Günlüğü yorumu, haber kaynağının görüşünü yansıtmayabilir.</span>
-  </div>
-  <a href="https://www.dunya.com/finans/haberler/new-york-borsasi-karisik-seyirle-acildi-haberi-849665" target="_blank" rel="noopener">Haberin aslını oku →</a>
-</article>
-
-<article class="card">
-  <div class="meta">
-    <span class="pill ok">Düşük</span>
-    <span class="src">Dünya - Genel{% if haber.saat %} · 15:03{% endif %}</span>
-  </div>
-  <h3>Bakan Kacır'dan sanayiciye müjde: Yeni destek paketleri yolda</h3>
-  <p>Sanayi ve Teknoloji Bakanı Mehmet Fatih Kacır, 2027&#039;de sanayi sektörüne yönelik desteklerin artırılacağını belirterek finansman maliyetleri, finansmana erişim ve iş gücü maliyetlerine ilişkin yeni destek paketlerinin yakında açıklanacağını bildi...</p>
-  <div class="imp">
-    <span class="imp-label">Planlamacılar için etkisi</span>
-    <span class="imp-text">Haber içeriği operasyonel planlamayı etkileyebilir; detayları kaynaktan doğrulayın ve risk değerlendirmesi yapın.</span>
-    <span class="imp-disclaimer">Liman Günlüğü yorumu, haber kaynağının görüşünü yansıtmayabilir.</span>
-  </div>
-  <a href="https://www.dunya.com/ekonomi/bakan-kacirdan-sanayiciye-mujde-yeni-destek-paketleri-yolda-haberi-849664" target="_blank" rel="noopener">Haberin aslını oku →</a>
-</article>
-
-</div>
 </section>
 
-<section>
-<h2>Liman haritası</h2>
-<div class="chips"><span class="chip on">Tümü</span><span class="chip">Ambarlı</span><span class="chip">Kocaeli</span><span class="chip">İzmir</span><span class="chip">Mersin</span><span class="chip">İskenderun</span></div>
-<div class="map">Harita alanı: AIS konumları burada çizilecek (tanker · yük gemisi · demirde)</div>
+<!-- HARİTA -->
+<section id="harita">
+  <div class="section-header">
+    <h2>Liman haritası</h2>
+    <div class="chips">
+      <span class="chip on" data-filter="all">Tümü</span>
+      <span class="chip" data-filter="tanker">Tanker</span>
+      <span class="chip" data-filter="cargo">Kargo</span>
+      <span class="chip" data-filter="berthed">Rıhtımda</span>
+      <span class="chip" data-filter="anchored">Demirde</span>
+      <span class="chip" data-filter="underway">Seyirde</span>
+    </div>
+  </div>
+  <div class="map" id="map">Harita yükleniyor… (OpenStreetMap + AIS verisi entegrasyonu bekliyor)</div>
 </section>
 
+<!-- GEMİ LİSTESİ TABLOSU -->
+<section id="gemi-listesi">
+  <h2>Limandaki gemiler (127)</h2>
+  <div class="table-wrap">
+    <table class="ship-table">
+      <thead>
+        <tr>
+          <th>Gemi Adı</th>
+          <th>Tip</th>
+          <th>Durum</th>
+          <th>Konum / Liman</th>
+          <th>Varış / Hedef</th>
+          <th>AIS Mesajı</th>
+          <th>Boy (m)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for gemi in gemi_listesi %}
+        <tr data-type="{{ gemi.tip_class }}" data-status="{{ gemi.durum_class }}">
+          <td>{{ gemi.ad }}</td>
+          <td><span class="type-badge {{ gemi.tip_class }}">{{ gemi.tip }}</span></td>
+          <td><span class="status-badge {{ gemi.durum_class }}">{{ gemi.durum }}</span></td>
+          <td>{{ gemi.konum }}</td>
+          <td>{{ gemi.hedef }}</td>
+          <td class="ais-text">{{ gemi.ais }}</td>
+          <td>{{ gemi.boy }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- PROJE HAKKINDA -->
 <section id="nasil" class="about">
-<h2>Bu proje hakkında</h2>
-<p>Liman Günlüğü TR, halka açık kaynakları her sabah tarayan, yapay zekâ ile özetleyen bağımsız bir portfolyo projesidir. Hiçbir liman işletmesi veya kamu kurumuyla bağlantısı yoktur. Özetler otomatik üretilir, her zaman haberin aslını kontrol edin.</p>
+  <h2>Bu proje hakkında</h2>
+  <p>Liman Günlüğü TR, halka açık kaynakları (RSS, AIS, MGM, KEGM) her sabah tarayan, yapay zekâ ile özetleyen bağımsız bir portfolyo projesidir. Hiçbir liman işletmesi, kamu kurumu veya lojistik şirketiyle bağlantısı yoktur.</p>
+  <p>Özetler ve etkiler otomatik üretilir, her zaman <strong>haberin aslını kontrol edin</strong>. Veriler gecikmeli veya eksik olabilir.</p>
+  <div class="links">
+    <a href="https://github.com/kocakoczeren-sudo/liman-gunlugu-tr" target="_blank" rel="noopener">GitHub</a>
+    ·
+    <a href="#arsiv">Arşiv</a>
+    ·
+    <a href="#nasil">Nasıl çalışır</a>
+  </div>
 </section>
+
 </main></div>
 
-<footer id="arsiv"><div class="wrap bar"><span>Bağımsız, resmî olmayan portfolyo projesi · [Adın]</span><span>Çerez yok · takip yok</span></div></footer>
+<footer id="arsiv">
+  <div class="wrap bar">
+    <span>Bağımsız, resmî olmayan portfolyo projesi</span>
+    <span>Çerez yok · Takip yok · GitHub Pages'de barınıyor</span>
+  </div>
+</footer>
+
+<script>
+  // Basit filtreleme
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
+      chip.classList.add('on');
+      const filter = chip.dataset.filter;
+      document.querySelectorAll('.ship-table tbody tr').forEach(row => {
+        if (filter === 'all') {
+          row.style.display = '';
+        } else {
+          const match = row.dataset.type === filter || row.dataset.status === filter;
+          row.style.display = match ? '' : 'none';
+        }
+      });
+    });
+  });
+</script>
 </body>
 </html>
