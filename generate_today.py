@@ -400,81 +400,11 @@ def build_weather_summary(articles):
         return mgm  # Herhangi bir hata olursa fallback
 
 
-def parse_customs_border(articles):
-    """Gümrük/sınır haberi için durum kartı (RSS'den gümrük, sınır, kapıkule, tır keyword'li haberleri tarar)."""
-    customs_keywords = ['gümrük', 'gumruk', 'sınır', 'sinir', 'kapıkule', 'kapikule', 'habur', 'gürbulak', 'gurbulak',
-                        'sarp', 'kapıköy', 'kapikoy', 'i̇psala', 'ipsala', 'dereköy', 'derekiy', 'hamzabeyli',
-                        'aziziye', 'çıldır', 'childir', 'türkgözü', 'turkgozu', 'posof', 'sarıkamıs', 'sarikamis',
-                        'akyaka', 'dilucu', 'şahmuratlı', 'sahmuratli', 'esendere', 'öğüzlük', 'oguzluk',
-                        'söğütlü', 'sogutlu', 'yeşilköy', 'yesilkov', 'yeşiltepe', 'yesiltepe', 'arhavi',
-                        'hopa', 'kemalpaşa', 'kemalpasa', 'aralik', 'ıpekyolu', 'ipekyolu', 'şırnak', 'sirnak',
-                        'mardin', 'kilis', 'hatay', 'artvin', 'ardahan', 'kars', 'i̇ğdir', 'igdir', 'ağrı', 'agri',
-                        'tır', 'tir', 'kamyon', 'kamyonet', 'tırlar', 'tirlar', 'beyanname', 'gümrük müşavirliği',
-                        'gumruk musavirligi', 'gtip', 'hs kodu', 'rejim', 'tebliğ', 'teblig', 'resmi gazete',
-                        'gümrük vergisi', 'gumruk vergisi', 'ithal vergisi', 'ihracat', 'ithalat']
-
-    customs_articles = []
-    for a in articles:
-        text = f"{a.get('title', '')} {a.get('description', '')}".lower()
-        if any(kw in text for kw in customs_keywords):
-            customs_articles.append(a)
-
-    if not customs_articles:
-        return {
-            "baslik": "Gümrük / Sınır",
-            "ozet": "Normal akış",
-            "seviye": "Normal",
-            "seviye_class": "ok",
-            "detay": "Gümrük Genel Müdürlüğü · Aktif gecikme bildirimi yok"
-        }
-
-    latest = customs_articles[0]
-    title = latest.get('title', '')
-    desc = latest.get('description', '')
-    text = f"{title} {desc}".lower()
-
-    # Gecikme/kısıtlama var mı?
-    gecikme = any(w in text for w in ['gecikme', 'bekleme', 'kuyruk', 'yoğunluk', 'yogunluk', 'durduruldu', 'kapalı', 'kısıtlama', 'kisitlama', 'sorun', 'aksaklık', 'aksaklik'])
-    yeni_teblig = any(w in text for w in ['tebliğ', 'teblig', 'yönetmelik', 'yonetmelik', 'resmi gazete', 'yeni', 'değişiklik', 'degisiklik', 'güncellendi', 'guncellendi'])
-
-    # Hangi sınır kapısı/liman
-    kapilar = []
-    kapi_list = ['kapıkule', 'kapikule', 'habur', 'gürbulak', 'gurbulak', 'sarp', 'kapıköy', 'kapikoy', 'i̇psala', 'ipsala', 'dereköy', 'derekiy', 'hamzabeyli', 'aziziye', 'çıldır', 'childir', 'türkgözü', 'turkgozu', 'posof']
-    for kapi in kapi_list:
-        if kapi in text:
-            kapilar.append(kapi.title())
-
-    if gecikme:
-        seviye, seviye_class = "Gecikme", "warn"
-        ozet = "Gecikme var"
-    elif yeni_teblig:
-        seviye, seviye_class = "Yeni Tebliğ", "info"
-        ozet = "Yeni düzenleme"
-    else:
-        seviye, seviye_class = "Normal", "ok"
-        ozet = "Normal akış"
-
-    detay = f"Gümrük · {ozet}"
-    if kapilar:
-        detay += f" · {', '.join(set(kapilar))}"
-    if yeni_teblig:
-        detay += " · Yeni tebliğ/yönetmelik"
-
-    return {
-        "baslik": "Gümrük / Sınır",
-        "ozet": ozet,
-        "seviye": seviye,
-        "seviye_class": seviye_class,
-        "detay": detay
-    }
-
-
 def get_dynamic_status(articles):
     """RSS verilerinden dinamik durum kartları üret."""
     return {
         "hava": build_weather_summary(articles),
         "bogaz": parse_kegm_straits(articles),
-        "gumruk": parse_customs_border(articles),
         "gemiler": {
             "baslik": "Limandaki Gemiler",
             "ozet": "127 gemi",

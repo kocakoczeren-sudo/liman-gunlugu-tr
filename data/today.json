@@ -1,15 +1,15 @@
 {
   "tarih": "2 Aralık 2026",
   "gun": "Çarşamba",
-  "saat": "22:29",
+  "saat": "23:27",
   "bulten_no": "336",
   "haber_sayisi": 3,
   "hava": {
     "baslik": "Hava Uyarıları",
-    "ozet": "Karlı · Yağmurlu",
-    "seviye": "Dikkat",
-    "seviye_class": "warn",
-    "detay": "Yağmur: Trabzon"
+    "ozet": "Uyarı yok",
+    "seviye": "Normal",
+    "seviye_class": "ok",
+    "detay": "MGM · Aktif uyarı bulunamadı"
   },
   "bogaz": {
     "baslik": "Boğaz Geçişleri",
@@ -17,13 +17,6 @@
     "seviye": "Normal",
     "seviye_class": "ok",
     "detay": "KEGM · Aktif kısıtlama yok"
-  },
-  "grev": {
-    "baslik": "Grev / İş Durması",
-    "ozet": "Aktif grev yok",
-    "seviye": "Normal",
-    "seviye_class": "ok",
-    "detay": "İSG/İşkur duyurularında planlı duruş yok"
   },
   "gemiler": {
     "baslik": "Limandaki Gemiler",

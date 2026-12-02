@@ -41,7 +41,7 @@
 
 <div class="wrap"><main>
 
-<!-- DURUM PANELİ - 4 Kart (Click → Modal) -->
+<!-- DURUM PANELİ - 3 Kart (Click → Modal) -->
 <section id="durum" class="grid" aria-label="Liman durumu">
   <article class="card status-card" data-modal="hava-modal">
     <div class="status-icon" aria-hidden="true">
@@ -65,19 +65,6 @@
       <span class="val">{{ bogaz.ozet }}</span>
       <span class="pill {{ bogaz.seviye_class }}">{{ bogaz.seviye }}</span>
       <span class="src">{{ bogaz.detay }}</span>
-    </div>
-    <span class="click-hint" aria-hidden="true">Detay için tıklayın</span>
-  </article>
-
-  <article class="card status-card" data-modal="gumruk-modal">
-    <div class="status-icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>
-    </div>
-    <div class="status-content">
-      <span class="lbl">{{ gumruk.baslik }}</span>
-      <span class="val">{{ gumruk.ozet }}</span>
-      <span class="pill {{ gumruk.seviye_class }}">{{ gumruk.seviye }}</span>
-      <span class="src">{{ gumruk.detay }}</span>
     </div>
     <span class="click-hint" aria-hidden="true">Detay için tıklayın</span>
   </article>
@@ -153,49 +140,6 @@
   </div>
 </section>
 
-<!-- GEMİ LİSTESİ TABLOSU -->
-<section id="gemi-listesi">
-  <div class="section-header">
-    <h2>Limandaki gemiler ({{ gemi_sayisi }})</h2>
-    <div class="chips">
-      <span class="chip on" data-filter="all">Tümü</span>
-      <span class="chip" data-filter="tanker">Tanker</span>
-      <span class="chip" data-filter="cargo">Kargo</span>
-      <span class="chip" data-filter="berthed">Rıhtımda</span>
-      <span class="chip" data-filter="anchored">Demirde</span>
-      <span class="chip" data-filter="underway">Seyirde</span>
-    </div>
-  </div>
-  <div class="table-wrap">
-    <table class="ship-table">
-      <thead>
-        <tr>
-          <th>Gemi Adı</th>
-          <th>Tip</th>
-          <th>Durum</th>
-          <th>Konum / Liman</th>
-          <th>Varış / Hedef</th>
-          <th>AIS Mesajı</th>
-          <th>Boy (m)</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for gemi in gemi_listesi %}
-        <tr data-type="{{ gemi.tip_class }}" data-status="{{ gemi.durum_class }}">
-          <td>{{ gemi.ad }}</td>
-          <td><span class="type-badge {{ gemi.tip_class }}">{{ gemi.tip }}</span></td>
-          <td><span class="status-badge {{ gemi.durum_class }}">{{ gemi.durum }}</span></td>
-          <td>{{ gemi.konum }}</td>
-          <td>{{ gemi.hedef }}</td>
-          <td class="ais-text">{{ gemi.ais }}</td>
-          <td>{{ gemi.boy }}</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-</section>
-
 <!-- PROJE HAKKINDA -->
 <section id="nasil" class="about">
   <h2>Bu proje hakkında</h2>
@@ -251,7 +195,7 @@
         <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12s5-4 10-4 10 4 10 4"/><path d="M4 16s5 4 10 4 10-4 10-4"/><path d="M12 4v16"/><path d="M8 12h8"/></svg>
       </div>
       <div>
-        <h2 id="bogaz-modal-title">{{ bogaz.baslik }}</span>
+        <h2 id="bogaz-modal-title">{{ bogaz.baslik }}</h2>
         <span class="pill {{ bogaz.seviye_class }} modal-badge">{{ bogaz.seviye }}</span>
       </div>
     </div>
@@ -264,29 +208,7 @@
   </div>
 </div>
 
-<div id="gumruk-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="gumruk-modal-title">
-  <div class="modal-backdrop" tabindex="-1"></div>
-  <div class="modal-content">
-    <button class="modal-close" aria-label="Kapat">×</button>
-    <div class="modal-header">
-      <div class="modal-icon" style="--icon-color: var(--w);">
-        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>
-      </div>
-      <div>
-        <h2 id="gumruk-modal-title">{{ gumruk.baslik }}</h2>
-        <span class="pill {{ gumruk.seviye_class }} modal-badge">{{ gumruk.seviye }}</span>
-      </div>
-    </div>
-    <div class="modal-body">
-      <div class="modal-main-value">{{ gumruk.ozet }}</div>
-      <div class="modal-detail">{{ gumruk.detay }}</div>
-      <div class="modal-source">Kaynak: Ticaret Bakanlığı · Gümrük Genel Müdürlüğü · Resmi Gazete</div>
-      <div class="modal-note">Kapıkule, Habur, Gürbulak, Sarp, Kapıköy, İpsala, Dereköy, Hamzabeyli, Aziziye, Çıldır, Türkgözü, Posof, Sarıkamış, Akyaka, Dilucu, Şahmuratlı, Esendere, Öğüzlük, Söğütlü, Yeşilköy, Yeşiltepe, Arhavi, Hopa, Kemalpaşa, Aralik, İpekyolu, Kapıköy, Sarp, Türkgözü, Posof, Çıldır, Akyaka, Dilucu, Esendere, Öğüzlük, Söğütlü, Yeşilköy, Yeşiltepe, Arhavi, Hopa, Kemalpaşa, Aralik, İpekyolu sınır kapıları ve liman gümrükleri.</div>
-    </div>
-  </div>
-</div>
-
-<div id="gemiler-modal" class="modal modal-large" role="dialog" aria-modal="true" aria-labelledby="gemiler-modal-title">
+<div id="gemiler-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="gemiler-modal-title">
   <div class="modal-backdrop" tabindex="-1"></div>
   <div class="modal-content">
     <button class="modal-close" aria-label="Kapat">×</button>
@@ -302,34 +224,7 @@
     <div class="modal-body">
       <div class="modal-detail">{{ gemiler.detay }}</div>
       <div class="modal-source">Kaynak: AIS verisi (MarineTraffic / AISHub / VesselFinder)</div>
-      <div class="modal-table-wrap">
-        <table class="ship-table">
-          <thead>
-            <tr>
-              <th>Gemi Adı</th>
-              <th>Tip</th>
-              <th>Durum</th>
-              <th>Konum / Liman</th>
-              <th>Varış / Hedef</th>
-              <th>AIS Mesajı</th>
-              <th>Boy (m)</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for gemi in gemi_listesi %}
-            <tr data-type="{{ gemi.tip_class }}" data-status="{{ gemi.durum_class }}">
-              <td>{{ gemi.ad }}</td>
-              <td><span class="type-badge {{ gemi.tip_class }}">{{ gemi.tip }}</span></td>
-              <td><span class="status-badge {{ gemi.durum_class }}">{{ gemi.durum }}</span></td>
-              <td>{{ gemi.konum }}</td>
-              <td>{{ gemi.hedef }}</td>
-              <td class="ais-text">{{ gemi.ais }}</td>
-              <td>{{ gemi.boy }}</td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
+      <div class="modal-note">Gemiler modalında tablo kaldırıldı — detaylar için harita bölümünü kullanın.</div>
     </div>
   </div>
 </div>
