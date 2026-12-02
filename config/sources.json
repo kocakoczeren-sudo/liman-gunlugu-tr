@@ -1,0 +1,119 @@
+{
+  "sources": [
+    {
+      "name": "Dosya Haber - Denizcilik ve Liman",
+      "url": "https://dosyahaber.com/topic/denizcilik-ve-liman/rss-feed",
+      "category": "maritime"
+    },
+    {
+      "name": "Denizhaber",
+      "url": "https://www.denizhaber.com/rss",
+      "category": "maritime"
+    },
+    {
+      "name": "Virahaber",
+      "url": "https://www.virahaber.com/rss/",
+      "category": "maritime"
+    },
+    {
+      "name": "Lojistik Hattı",
+      "url": "http://lojistikhatti.com/blog/rss/all.rss",
+      "category": "logistics"
+    },
+    {
+      "name": "Lojistik Gündem",
+      "url": "https://lojistikgundem.com/feed/",
+      "category": "logistics"
+    },
+    {
+      "name": "Lojiport",
+      "url": "https://www.lojiport.com/service/rss.php",
+      "category": "logistics"
+    },
+    {
+      "name": "Dünya - Genel",
+      "url": "https://www.dunya.com/rss",
+      "category": "general"
+    },
+    {
+      "name": "Sözcü - Ekonomi",
+      "url": "https://www.sozcu.com.tr/feeds-rss-category-ekonomi",
+      "category": "general"
+    },
+    {
+      "name": "Ekonomim",
+      "url": "https://www.ekonomim.com/rss",
+      "category": "general"
+    },
+    {
+      "name": "Gazete Duvar - Ekonomi",
+      "url": "https://www.gazeteduvar.com.tr/rss/ekonomi",
+      "category": "general"
+    }
+  ],
+  "keywords": [
+    "liman",
+    "konteyner",
+    "gemi",
+    "boğaz",
+    "gümrük",
+    "tır",
+    "lojistik",
+    "denizcilik",
+    "ihracat",
+    "ithalat",
+    "grev",
+    "nakliye",
+    "kargo",
+    "ro-ro",
+    "konteyner terminali",
+    "liman işletmesi",
+    "deniz ticareti",
+    "gemici",
+    "boğaz geçişi",
+    "amar",
+    "iskele",
+    "yük",
+    "boşaltma",
+    "yükleme",
+    "teu",
+    "gemiler",
+    "deniz yolu",
+    "kara yolu",
+    "hava yolu",
+    "demiryolu",
+    "multimodal",
+    "tedarik zinciri",
+    "depo",
+    "depolama",
+    "serbest bölge",
+    "gümrük müşavirliği",
+    "ithal",
+    "ihraç",
+    "beyaz eşya",
+    "otomotiv",
+    "kimyasal",
+    "petrol",
+    "lng",
+    "lng terminali",
+    "kriyojenik",
+    "konteyner gemisi",
+    "ro-ro gemisi",
+    "tanker",
+    "bulk carrier",
+    "genel kargo gemisi",
+    "liman işletmecisi",
+    "liman müdürlüğü",
+    "deniz altı kablo",
+    "offshore",
+    "rüzgar santrali",
+    "deniz enerjisi"
+  ],
+  "settings": {
+    "hours_back": 12,
+    "max_items_per_source": 10,
+    "timeout_seconds": 15,
+    "require_date": true,
+    "keyword_in_title_only": false
+  }
+}

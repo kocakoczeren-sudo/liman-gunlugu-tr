@@ -1,7 +1,7 @@
 {
-  "tarih": "2 Aralık 2026",
+  "tarih": "2 December 2026",
   "gun": "Çarşamba",
-  "bulten_no": "001",
+  "bulten_no": "336",
   "hava": {
     "ozet": "Sarı kod · Rüzgâr",
     "seviye": "İzle",
@@ -23,34 +23,84 @@
   "gemi_sayisi": "127",
   "haberler": [
     {
-      "baslik": "Çin demiryolları Orta Koridor hizmetlerini genişletiyor",
-      "ozet": "Çin Demiryolları, Orta Koridor yük hizmetlerine yeni güzergâhlar ve ürün grupları ekliyor. Güncellenen hizmetlerin Aralık 2026 ortasında başlaması planlanıyor.",
-      "etki": "Planlamacılar için etkisi · yorum",
-      "yorum": "Türkiye üzerinden geçen transit seçeneklerini değerlendiren planlamacılar için yeni alternatifler gündeme gelebilir.",
-      "kaynak": "Railmarket · Aralık 2026",
-      "link": "https://tr.railmarket.com/news/authors/lubomir-cech?page=28",
-      "seviye": "Orta",
-      "seviye_class": "warn"
-    },
-    {
-      "baslik": "Mersin'e yaklaşık 5 milyon TEU kapasiteli yeni lojistik liman planlanıyor",
-      "ozet": "ÇKA Genel Sekreteri, planlanan lojistik liman için Ulaştırma ve Altyapı Bakanlığı'nın projelendirme ihalesine çıkacağını açıkladı.",
-      "etki": "Planlamacılar için etkisi · yorum",
-      "yorum": "Proje ihale aşamasında olduğu için kısa vadede operasyonları etkilemesi beklenmez; orta vadede Doğu Akdeniz kapasitesi artabilir.",
+      "baslik": "Avrupa borsaları günü yükselişle kapattı",
+      "ozet": "Avrupa borsaları haftanın üçüncü işlem gününü yükselişle kapattı.",
+      "link": "https://www.ekonomim.com/ekonomi/avrupa-borsalari-gunu-yukselisle-kapatti-haberi-934977",
       "kaynak": "Ekonomim",
-      "link": "https://www.ekonomim.com/ekonomi/mersine-yeni-lojistik-liman-geliyor-haberi-895234",
       "seviye": "Düşük",
-      "seviye_class": "ok"
+      "seviye_class": "ok",
+      "etki": "Planlamacılar için etkisi · yorum",
+      "yorum": "Ekonomim kaynağından, 2026-12-02 tarihinde yayımlandı."
     },
     {
-      "baslik": "İyidere Lojistik Liman Projesi'nde fiziki gerçekleşme yüzde 82'ye ulaştı",
-      "ozet": "Ulaştırma ve Altyapı Bakanı, Rize'deki projenin ana mendireğinde son beton dökümüne geçileceğini belirtti. Projede ana ve tali mendirek, rıhtım ve lojistik geri saha yer alıyor.",
+      "baslik": "Yeni Ford Ranger Raptor ile Her Yol Maceraya Açılıyor",
+      "ozet": "Ford Ranger Raptor serisinin yenilenen 3.0L AT modeli kullanıcılarıyla buluşuyor. Gücü, dayanıklılığı ve ileri teknolojileri bünyesinde harmanlayan Yeni Raptor, yüksek performans ve konfor talep eden ...",
+      "link": "https://www.lojiport.com/yeni-ford-ranger-raptor-ile-her-yol-maceraya-aciliyor-120474h.htm",
+      "kaynak": "Lojiport",
+      "seviye": "Orta",
+      "seviye_class": "ok",
       "etki": "Planlamacılar için etkisi · yorum",
-      "yorum": "Tamamlandığında Karadeniz'de yeni bir yük kapısı oluşabilir; açılış tarihi belirtilmediği için şimdilik etkisi sınırlı olabilir.",
-      "kaynak": "AA · 17 Ağustos 2026",
-      "link": "https://www.aa.com.tr/tr/gundem/bakan-uraloglu-iyidere-lojistik-liman-projesinde-yuzde-82-fiziki-gerceklesme-seviyesine-ulastik/4029825",
+      "yorum": "Lojiport kaynağından, 2026-12-02 tarihinde yayımlandı."
+    },
+    {
+      "baslik": "Altında 2027'nin kazananı hangi senaryo olacak? Uzmanların hedefleri açıklandı",
+      "ozet": "Altın fiyatlarında sert yükselişin ardından gelen satış dalgası, yatırımcıların 2027 beklentilerini değiştirirken gözler yeni yükselişin ne zaman başlayacağına çevrildi. Altının geleceğini değerlendir...",
+      "link": "https://www.ekonomim.com/ekonomi/altinda-2027nin-kazanani-hangi-senaryo-olacak-uzmanlarin-hedefleri-aciklandi-haberi-934973",
+      "kaynak": "Ekonomim",
       "seviye": "Düşük",
-      "seviye_class": "ok"
+      "seviye_class": "ok",
+      "etki": "Planlamacılar için etkisi · yorum",
+      "yorum": "Ekonomim kaynağından, 2026-12-02 tarihinde yayımlandı."
+    },
+    {
+      "baslik": "SPK'dan yatırımcılara 'dolandırıcılık' uyarısı",
+      "ozet": "Sermaye Piyasası Kurulu (SPK), fon yatırımcılarına yönelik dolandırıcılık amaçlı girişimlere ilişkin uyarıda bulundu.",
+      "link": "https://www.sozcu.com.tr/spk-dan-yatirimcilara-dolandiricilik-uyarisi-p386228",
+      "kaynak": "Sözcü",
+      "seviye": "Düşük",
+      "seviye_class": "ok",
+      "etki": "Planlamacılar için etkisi · yorum",
+      "yorum": "Sözcü - Ekonomi kaynağından, 2026-12-02 tarihinde yayımlandı."
+    },
+    {
+      "baslik": "SPK'dan kritik uyarı: Fon soruşturması bahanesiyle tuzak kuruyorlar",
+      "ozet": "Sermaye Piyasası Kurulu (SPK), yürütülen fon soruşturmalarını bahane ederek kurum yöneticilerinin ve personelinin adını kullanan dolandırıcılara karşı yatırımcıları uyardı. Kurul, telefon ve sosyal me...",
+      "link": "https://www.ekonomim.com/ekonomi/spkdan-kritik-uyari-fon-sorusturmasi-bahanesiyle-tuzak-kuruyorlar-haberi-934970",
+      "kaynak": "Ekonomim",
+      "seviye": "Düşük",
+      "seviye_class": "ok",
+      "etki": "Planlamacılar için etkisi · yorum",
+      "yorum": "Ekonomim kaynağından, 2026-12-02 tarihinde yayımlandı."
+    },
+    {
+      "baslik": "New York borsası karışık seyirle açıldı",
+      "ozet": "Yapay zeka bağlantılı şirketlerin hisselerinde yükselişin yavaşlaması ve Fed&#039;in faiz kararına yönelik beklentiler, New York borsasının açılışında karışık seyre neden oldu.",
+      "link": "https://www.dunya.com/finans/haberler/new-york-borsasi-karisik-seyirle-acildi-haberi-849665",
+      "kaynak": "Dünya - Genel",
+      "seviye": "Düşük",
+      "seviye_class": "ok",
+      "etki": "Planlamacılar için etkisi · yorum",
+      "yorum": "Dünya - Genel kaynağından, 2026-12-02 tarihinde yayımlandı."
+    },
+    {
+      "baslik": "Bakan Kacır'dan sanayiciye müjde: Yeni destek paketleri yolda",
+      "ozet": "Sanayi ve Teknoloji Bakanı Mehmet Fatih Kacır, 2027&#039;de sanayi sektörüne yönelik desteklerin artırılacağını belirterek finansman maliyetleri, finansmana erişim ve iş gücü maliyetlerine ilişkin yen...",
+      "link": "https://www.dunya.com/ekonomi/bakan-kacirdan-sanayiciye-mujde-yeni-destek-paketleri-yolda-haberi-849664",
+      "kaynak": "Dünya - Genel",
+      "seviye": "Düşük",
+      "seviye_class": "ok",
+      "etki": "Planlamacılar için etkisi · yorum",
+      "yorum": "Dünya - Genel kaynağından, 2026-12-02 tarihinde yayımlandı."
+    },
+    {
+      "baslik": "İngiltere'deki kira krizinde akılalmaz vurgun: Belediyeleri böyle soymuşlar",
+      "ozet": "İngiltere’de yayımlanan yeni bir araştırmaya göre, derinleşen barınma krizini fırsata çeviren 237 aracı şirket, ev sahip...",
+      "link": "https://www.sozcu.com.tr/ingiltere-de-emlak-aracilari-belediyelere-fahis-kira-kesip-evsizlik-milyarderi-oldu-p386160",
+      "kaynak": "Sözcü",
+      "seviye": "Düşük",
+      "seviye_class": "ok",
+      "etki": "Planlamacılar için etkisi · yorum",
+      "yorum": "Sözcü - Ekonomi kaynağından, 2026-12-02 tarihinde yayımlandı."
     }
   ]
 }
