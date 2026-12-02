@@ -1,0 +1,56 @@
+{
+  "tarih": "2 Aralık 2026",
+  "gun": "Çarşamba",
+  "bulten_no": "001",
+  "hava": {
+    "ozet": "Sarı kod · Rüzgâr",
+    "seviye": "İzle",
+    "seviye_class": "warn",
+    "kaynak": "MGM · sabah anlık görüntüsü"
+  },
+  "bogaz": {
+    "ozet": "Normal",
+    "seviye": "Normal",
+    "seviye_class": "ok",
+    "detay": "İstanbul ve Çanakkale · bekleyen gemi sayısı"
+  },
+  "sinir_kapilari": {
+    "ozet": "Tır kuyruğu",
+    "seviye": "Kritik",
+    "seviye_class": "bad",
+    "detay": "Kapıkule · Habur · Gürbulak"
+  },
+  "gemi_sayisi": "127",
+  "haberler": [
+    {
+      "baslik": "Çin demiryolları Orta Koridor hizmetlerini genişletiyor",
+      "ozet": "Çin Demiryolları, Orta Koridor yük hizmetlerine yeni güzergâhlar ve ürün grupları ekliyor. Güncellenen hizmetlerin Aralık 2026 ortasında başlaması planlanıyor.",
+      "etki": "Planlamacılar için etkisi · yorum",
+      "yorum": "Türkiye üzerinden geçen transit seçeneklerini değerlendiren planlamacılar için yeni alternatifler gündeme gelebilir.",
+      "kaynak": "Railmarket · Aralık 2026",
+      "link": "https://tr.railmarket.com/news/authors/lubomir-cech?page=28",
+      "seviye": "Orta",
+      "seviye_class": "warn"
+    },
+    {
+      "baslik": "Mersin'e yaklaşık 5 milyon TEU kapasiteli yeni lojistik liman planlanıyor",
+      "ozet": "ÇKA Genel Sekreteri, planlanan lojistik liman için Ulaştırma ve Altyapı Bakanlığı'nın projelendirme ihalesine çıkacağını açıkladı.",
+      "etki": "Planlamacılar için etkisi · yorum",
+      "yorum": "Proje ihale aşamasında olduğu için kısa vadede operasyonları etkilemesi beklenmez; orta vadede Doğu Akdeniz kapasitesi artabilir.",
+      "kaynak": "Ekonomim",
+      "link": "https://www.ekonomim.com/ekonomi/mersine-yeni-lojistik-liman-geliyor-haberi-895234",
+      "seviye": "Düşük",
+      "seviye_class": "ok"
+    },
+    {
+      "baslik": "İyidere Lojistik Liman Projesi'nde fiziki gerçekleşme yüzde 82'ye ulaştı",
+      "ozet": "Ulaştırma ve Altyapı Bakanı, Rize'deki projenin ana mendireğinde son beton dökümüne geçileceğini belirtti. Projede ana ve tali mendirek, rıhtım ve lojistik geri saha yer alıyor.",
+      "etki": "Planlamacılar için etkisi · yorum",
+      "yorum": "Tamamlandığında Karadeniz'de yeni bir yük kapısı oluşabilir; açılış tarihi belirtilmediği için şimdilik etkisi sınırlı olabilir.",
+      "kaynak": "AA · 17 Ağustos 2026",
+      "link": "https://www.aa.com.tr/tr/gundem/bakan-uraloglu-iyidere-lojistik-liman-projesinde-yuzde-82-fiziki-gerceklesme-seviyesine-ulastik/4029825",
+      "seviye": "Düşük",
+      "seviye_class": "ok"
+    }
+  ]
+}

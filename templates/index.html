@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Liman Günlüğü TR · {{ tarih }}</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap bar">
+<div class="logo"><svg width="32" height="32" viewBox="0 0 36 36" role="img" aria-label="Logo"><rect width="36" height="36" rx="8" fill="#0B2545"/><path d="M10 24c3 3 13 3 16 0M18 9v14M13 13h10" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>Liman Günlüğü <b>TR</b></span></div>
+<nav><a href="#bugun">Bugün</a><a href="#arsiv">Arşiv</a><a href="#nasil">Nasıl çalışıyor</a></nav>
+</div></header>
+
+<div class="wrap"><main>
+<section>
+<div class="kick">Sabah özeti · No. {{ bulten_no }}</div>
+<h1>{{ tarih }} {{ gun }}</h1>
+<p class="lead">Türk limanlarını ve çevre yolları bugün ne etkiliyor, lojistik planlamacılar için ne anlama geliyor. Her sabah güncellenir.</p>
+</section>
+
+<section class="grid" aria-label="Liman durumu">
+<article class="card"><span class="lbl">Hava uyarıları</span><span class="val">{{ hava.ozet }}</span><span class="pill {{ hava.seviye_class }}">{{ hava.seviye }}</span><span class="src">Kaynak: {{ hava.kaynak }}</span></article>
+<article class="card"><span class="lbl">Boğaz geçişleri</span><span class="val">{{ bogaz.ozet }}</span><span class="pill {{ bogaz.seviye_class }}">{{ bogaz.seviye }}</span><span class="src">{{ bogaz.detay }}</span></article>
+<article class="card"><span class="lbl">Sınır kapıları</span><span class="val">{{ sinir_kapilari.ozet }}</span><span class="pill {{ sinir_kapilari.seviye_class }}">{{ sinir_kapilari.seviye }}</span><span class="src">{{ sinir_kapilari.detay }}</span></article>
+<article class="card"><span class="lbl">Limanlardaki gemiler</span><span class="val">{{ gemi_sayisi }}</span><span class="src">Rıhtımda · demirde · seyirde (AIS)</span></article>
+</section>
+
+<section id="bugun">
+<h2>Bugünün özeti</h2>
+<p class="src" style="margin:0 0 12px">Örnek içerik: gerçek haberlerden kısaca özetlendi, güncel olmayabilir. Canlı sürümde bu kartları otomatik sistem dolduracak.</p>
+<div class="news">
+{% for haber in haberler %}
+<article class="card"><div class="meta"><span class="pill {{ haber.seviye_class }}">{{ haber.seviye }}</span><span class="src">{{ haber.kaynak }}</span></div><h3>{{ haber.baslik }}</h3><p>{{ haber.ozet }}</p><div class="imp"><span>{{ haber.etki }}</span><span>{{ haber.yorum }}</span></div><a href="{{ haber.link }}" target="_blank" rel="noopener">Haberin aslını oku</a></article>
+{% endfor %}
+</div>
+</section>
+
+<section>
+<h2>Liman haritası</h2>
+<div class="chips"><span class="chip on">Tümü</span><span class="chip">Ambarlı</span><span class="chip">Kocaeli</span><span class="chip">İzmir</span><span class="chip">Mersin</span><span class="chip">İskenderun</span></div>
+<div class="map">Harita alanı: AIS konumları burada çizilecek (tanker · yük gemisi · demirde)</div>
+</section>
+
+<section id="nasil" class="about">
+<h2>Bu proje hakkında</h2>
+<p>Liman Günlüğü TR, halka açık kaynakları her sabah tarayan, yapay zekâ ile özetleyen bağımsız bir portfolyo projesidir. Hiçbir liman işletmesi veya kamu kurumuyla bağlantısı yoktur. Özetler otomatik üretilir, her zaman haberin aslını kontrol edin.</p>
+</section>
+</main></div>
+
+<footer id="arsiv"><div class="wrap bar"><span>Bağımsız, resmî olmayan portfolyo projesi · [Adın]</span><span>Çerez yok · takip yok</span></div></footer>
+</body>
+</html>
