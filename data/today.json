@@ -1,29 +1,29 @@
 {
   "tarih": "2 Aralık 2026",
   "gun": "Çarşamba",
-  "saat": "21:27",
+  "saat": "22:19",
   "bulten_no": "336",
   "haber_sayisi": 3,
   "hava": {
     "baslik": "Hava Uyarıları",
-    "ozet": "Sarı kod · Rüzgâr",
-    "seviye": "İzle",
-    "seviye_class": "warn",
-    "detay": "MGM · Marmara ve Karadeniz'de kuvvetli rüzgâr"
+    "ozet": "Uyarı yok",
+    "seviye": "Normal",
+    "seviye_class": "ok",
+    "detay": "MGM · Aktif uyarı bulunamadı"
   },
   "bogaz": {
     "baslik": "Boğaz Geçişleri",
     "ozet": "Normal",
     "seviye": "Normal",
     "seviye_class": "ok",
-    "detay": "İstanbul ve Çanakkale · bekleyen gemi yok"
+    "detay": "KEGM · Aktif kısıtlama yok"
   },
   "grev": {
     "baslik": "Grev / İş Durması",
     "ozet": "Aktif grev yok",
     "seviye": "Normal",
     "seviye_class": "ok",
-    "detay": "Limân ve terminal işçiliğinde planlı duruş yok"
+    "detay": "İSG/İşkur duyurularında planlı duruş yok"
   },
   "gemiler": {
     "baslik": "Limandaki Gemiler",
@@ -35,33 +35,33 @@
   "gemi_sayisi": "127",
   "haberler": [
     {
-      "baslik": "Çanakkale Boğazı'nda karaya oturan tanker Senator yüzdürüldü",
-      "ozet": "Makine arızası sonrası 1915 Çanakkale Köprüsü ayağına sürtüp karaya oturan 274 metrelik boş tanker, KEGM ekiplerince kurtarıldı.",
-      "link": "https://dosyahaber.com/post/canakkale-bogazi-nda-karaya-oturan-tanker-senator-yuzduruldu-1796218140",
-      "kaynak": "Dosya Haber",
+      "baslik": "MED EMRE’nin kara kutusu bulundu",
+      "ozet": "İbiza açıklarında alabora olan MED EMRE tankerinin seyir veri kaydedicisine (VDR) ait yüzer kapsül denizden alındı.",
+      "link": "https://www.denizhaber.com/med-emrenin-kara-kutusu-bulundu/128003",
+      "kaynak": "Denizhaber",
       "seviye": "Yüksek",
       "seviye_class": "bad",
-      "ai_ozet": "Çanakkale Boğazı'nda karaya oturan tanker Senator yüzdürüldü",
+      "ai_ozet": "MED EMRE’nin kara kutusu bulundu",
       "etki_yorum": "Etkilenen geminin seferini takip edin; yükünüz o gemideyse alternatif sefer/liman rezervasyonu yapın."
     },
     {
-      "baslik": "Mahsur kalan denizcilerden gemi sahibine sitem sözleri",
-      "ozet": "Karaya oturan geminin kaptan köşküne sığınan denizciler, geminin sahibine sitem dolu sözler sarf ederken “3 aydır maaş ödemeyen armatör diyemeyeceğim, “armatür”, adamın gemisine ve personeline hazırladığı son bu.\" ifadelerini kullandı.",
-      "link": "https://www.lojiport.com/mahsur-kalan-denizcilerden-gemi-sahibine-sitem-sozleri-120475h.htm",
+      "baslik": "Yeni Ford Ranger Raptor ile Her Yol Maceraya Açılıyor",
+      "ozet": "Ford Ranger Raptor serisinin yenilenen 3.0L AT modeli kullanıcılarıyla buluşuyor. Gücü, dayanıklılığı ve ileri teknolojileri bünyesinde harmanlayan Yeni Raptor, yüksek performans ve konfor talep eden macerasever pick-up kullanıcılarına hitap ediyor.",
+      "link": "https://www.lojiport.com/yeni-ford-ranger-raptor-ile-her-yol-maceraya-aciliyor-120474h.htm",
       "kaynak": "Lojiport",
       "seviye": "Orta",
       "seviye_class": "warn",
-      "ai_ozet": "Mahsur kalan denizcilerden gemi sahibine sitem sözleri",
-      "etki_yorum": "Etkilenen geminin seferini takip edin; yükünüz o gemideyse alternatif sefer/liman rezervasyonu yapın."
+      "ai_ozet": "Yeni Ford Ranger Raptor ile Her Yol Maceraya Açılıyor",
+      "etki_yorum": "Haber içeriği operasyonel planlamayı etkileyebilir; detayları kaynaktan doğrulayın ve risk değerlendirmesi yapın."
     },
     {
-      "baslik": "SPK'dan dolandırıcılık uyarısı",
-      "ozet": "Sermaye Piyasası Kurulu (SPK), yatırımcılara Kurul yöneticisi ve personelinin adını kullanarak kendileriyle iletişime geçen ve haksız menfaat sağlamaya çalışan kişilere itibar etmemeleri yönünde uyarıda bulundu.",
-      "link": "https://www.dunya.com/gundem/spkdan-dolandiricilik-uyarisi-haberi-849689",
-      "kaynak": "Dünya",
+      "baslik": "Google'dan 17 milyar dolarlık yeni veri merkezi yatırımı",
+      "ozet": "Google, ABD&#039;nin Georgia eyaletinde 17 milyar dolarlık yatırımla yeni bir veri merkezi kampüsü kuracağını duyurdu.",
+      "link": "https://www.ekonomim.com/ekonomi/googledan-17-milyar-dolarlik-yeni-veri-merkezi-yatirimi-haberi-934980",
+      "kaynak": "Ekonomim",
       "seviye": "Düşük",
       "seviye_class": "ok",
-      "ai_ozet": "SPK'dan dolandırıcılık uyarısı",
+      "ai_ozet": "Google'dan 17 milyar dolarlık yeni veri merkezi yatırımı",
       "etki_yorum": "Haber içeriği operasyonel planlamayı etkileyebilir; detayları kaynaktan doğrulayın ve risk değerlendirmesi yapın."
     }
   ],

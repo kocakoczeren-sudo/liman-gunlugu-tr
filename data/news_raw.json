@@ -1,9 +1,30 @@
 {
-  "collected_at": "2026-12-02T18:27:19.058652+00:00",
-  "total_articles": 41,
-  "sources_checked": 10,
-  "sources_with_errors": 0,
+  "collected_at": "2026-12-02T19:18:55.650509+00:00",
+  "total_articles": 43,
+  "sources_checked": 12,
+  "sources_with_errors": 2,
   "articles": [
+    {
+      "title": "MED EMRE’nin kara kutusu bulundu",
+      "link": "https://www.denizhaber.com/med-emrenin-kara-kutusu-bulundu/128003",
+      "source": "Denizhaber",
+      "published_at": "2026-12-02T19:13:57+00:00",
+      "description": "İbiza açıklarında alabora olan MED EMRE tankerinin seyir veri kaydedicisine (VDR) ait yüzer kapsül denizden alındı."
+    },
+    {
+      "title": "Google'dan 17 milyar dolarlık yeni veri merkezi yatırımı",
+      "link": "https://www.ekonomim.com/ekonomi/googledan-17-milyar-dolarlik-yeni-veri-merkezi-yatirimi-haberi-934980",
+      "source": "Ekonomim",
+      "published_at": "2026-12-02T18:37:00+00:00",
+      "description": "Google, ABD&#039;nin Georgia eyaletinde 17 milyar dolarlık yatırımla yeni bir veri merkezi kampüsü kuracağını duyurdu."
+    },
+    {
+      "title": "Google, Georgia'da 17 milyar dolarlık veri merkezi kuracak",
+      "link": "https://www.dunya.com/sirketler/google-georgiada-17-milyar-dolarlik-veri-merkezi-kuracak-haberi-849691",
+      "source": "Dünya - Genel",
+      "published_at": "2026-12-02T18:26:00+00:00",
+      "description": "Google, ABD&#039;nin Georgia eyaletinde kuracağı yeni veri merkezi kampüsü için 17 milyar dolarlık yatırım yapacağını açıklarken, projenin binlerce inşaat işi ve 450 kalıcı operasyonel pozisyon oluşturacağı bildirildi."
+    },
     {
       "title": "SPK'dan dolandırıcılık uyarısı",
       "link": "https://www.dunya.com/gundem/spkdan-dolandiricilik-uyarisi-haberi-849689",
@@ -73,13 +94,6 @@
       "source": "Dünya - Genel",
       "published_at": "2026-12-02T15:03:00+00:00",
       "description": "Sanayi ve Teknoloji Bakanı Mehmet Fatih Kacır, 2027&#039;de sanayi sektörüne yönelik desteklerin artırılacağını belirterek finansman maliyetleri, finansmana erişim ve iş gücü maliyetlerine ilişkin yeni destek paketlerinin yakında açıklanacağını bildirdi."
-    },
-    {
-      "title": "Mazota zam mı gelecek, mazot fiyatları artacak mı? Benzine zam var mı?",
-      "link": "https://www.dunya.com/gundem/mazota-zam-mi-gelecek-mazot-fiyatlari-artacak-mi-benzine-zam-var-mi-haberi-849659",
-      "source": "Dünya - Genel",
-      "published_at": "2026-12-02T13:57:00+00:00",
-      "description": "1 Aralık&#039;ta mazota ve benzine ÖTV zammı gelmişti. Brent petrol fiyatları artarken araç sahipleri de zam gelip gelmeyeceğini merak ediliyor. Bugün sıkça gelen sorular \"Mazota zam mı gelecek, mazot fiyatları artacak mı\", \"Benzine zam var mı\" oluyor."
     },
     {
       "title": "İngiltere'deki kira krizinde akılalmaz vurgun: Belediyeleri böyle soymuşlar",

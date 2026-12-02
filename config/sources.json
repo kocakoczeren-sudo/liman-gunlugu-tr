@@ -1,6 +1,16 @@
 {
   "sources": [
     {
+      "name": "MGM Hava Uyarıları",
+      "url": "https://www.mgm.gov.tr/FTPDATA/uyari/uyari_rss.xml",
+      "category": "weather"
+    },
+    {
+      "name": "KEGM Navigasyon Tebliğleri",
+      "url": "https://www.kegm.gov.tr/rss.xml",
+      "category": "maritime"
+    },
+    {
       "name": "Dosya Haber - Denizcilik ve Liman",
       "url": "https://dosyahaber.com/topic/denizcilik-ve-liman/rss-feed",
       "category": "maritime"
@@ -112,7 +122,7 @@
   "settings": {
     "hours_back": 24,
     "max_items_per_source": 15,
-    "timeout_seconds": 15,
+    "timeout_seconds": 20,
     "require_date": true,
     "keyword_in_title_only": false
   }

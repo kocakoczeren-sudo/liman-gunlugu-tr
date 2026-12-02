@@ -84,55 +84,74 @@ def fetch_source(source: dict, hours_back: int, timeout: int, keywords: list,
     name = source['name']
     url = source['url']
 
-    try:
-        # Feedparser ile RSS çek
-        headers = {
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-        }
-        response = requests.get(url, headers=headers, timeout=timeout)
-        response.raise_for_status()
+    # Gov siteleri için özel headers ve timeout
+    gov_sites = ['mgm.gov.tr', 'kegm.gov.tr', 'tcdd.gov.tr', 'trade.gov.tr']
+    is_gov = any(site in url for site in gov_sites)
 
-        feed = feedparser.parse(response.content)
+    headers = {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        'Accept': 'application/rss+xml, application/xml, text/xml, */*',
+        'Accept-Language': 'tr-TR,tr;q=0.9,en;q=0.8',
+        'Connection': 'keep-alive',
+    }
+    # Gov siteleri için daha uzun timeout
+    actual_timeout = timeout * 3 if is_gov else timeout
 
-        if feed.bozo and feed.bozo_exception:
-            print(f"  ⚠️  {name}: Parse uyarısı - {feed.bozo_exception}")
+    max_retries = 2 if is_gov else 1
 
-        articles = []
-        for entry in feed.entries[:max_items]:  # max items per source
-            # Tarih kontrolü
-            entry_date = parse_rss_date(entry)
-            if not is_within_hours(entry_date, hours_back, require_date):
+    for attempt in range(max_retries):
+        try:
+            # Feedparser ile RSS çek
+            response = requests.get(url, headers=headers, timeout=actual_timeout)
+            response.raise_for_status()
+
+            feed = feedparser.parse(response.content)
+
+            if feed.bozo and feed.bozo_exception:
+                print(f"  ⚠️  {name}: Parse uyarısı - {feed.bozo_exception}")
+
+            articles = []
+            for entry in feed.entries[:max_items]:  # max items per source
+                # Tarih kontrolü
+                entry_date = parse_rss_date(entry)
+                if not is_within_hours(entry_date, hours_back, require_date):
+                    continue
+
+                # Başlık ve açıklama
+                title = clean_text(getattr(entry, 'title', ''))
+                description = clean_text(getattr(entry, 'summary', '') or getattr(entry, 'description', ''))
+                link = getattr(entry, 'link', '')
+
+                if not title or not link:
+                    continue
+
+                # Anahtar kelime filtresi
+                search_text = title if keyword_in_title_only else f"{title} {description}"
+                if not matches_keywords(search_text, keywords):
+                    continue
+
+                articles.append({
+                    "title": title,
+                    "link": link,
+                    "source": name,
+                    "published_at": entry_date.isoformat() if entry_date else None,
+                    "description": description[:500] if description else ""  # Max 500 char
+                })
+
+            return name, articles, None
+
+        except requests.exceptions.Timeout:
+            if attempt < max_retries - 1:
                 continue
-
-            # Başlık ve açıklama
-            title = clean_text(getattr(entry, 'title', ''))
-            description = clean_text(getattr(entry, 'summary', '') or getattr(entry, 'description', ''))
-            link = getattr(entry, 'link', '')
-
-            if not title or not link:
+            return name, [], f"Timeout ({actual_timeout}s)"
+        except requests.exceptions.RequestException as e:
+            if attempt < max_retries - 1:
                 continue
+            return name, [], f"HTTP hatası: {e}"
+        except Exception as e:
+            return name, [], f"Genel hata: {e}"
 
-            # Anahtar kelime filtresi
-            search_text = title if keyword_in_title_only else f"{title} {description}"
-            if not matches_keywords(search_text, keywords):
-                continue
-
-            articles.append({
-                "title": title,
-                "link": link,
-                "source": name,
-                "published_at": entry_date.isoformat() if entry_date else None,
-                "description": description[:500] if description else ""  # Max 500 char
-            })
-
-        return name, articles, None
-
-    except requests.exceptions.Timeout:
-        return name, [], f"Timeout ({timeout}s)"
-    except requests.exceptions.RequestException as e:
-        return name, [], f"HTTP hatası: {e}"
-    except Exception as e:
-        return name, [], f"Genel hata: {e}"
+    return name, [], "Max retries exceeded"
 
 
 def main():

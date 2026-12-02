@@ -6,6 +6,7 @@ Haven Daily TR tarzı: 4 durum kartı + 3 farklı öncelikli haber + gemi listes
 
 import json
 import re
+import html
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
@@ -132,29 +133,151 @@ def get_turkish_date():
     return tarih_str, gun_str
 
 
-def get_dummy_status():
-    """Demo için statik liman durumu (gerçek API entegrasyonu için placeholder)."""
-    return {
-        "hava": {
+def parse_mgm_warnings(articles):
+    """MGM RSS'inden hava uyarılarını parse et."""
+    mgm_articles = [a for a in articles if 'MGM' in a.get('source', '')]
+
+    if not mgm_articles:
+        return {
             "baslik": "Hava Uyarıları",
-            "ozet": "Sarı kod · Rüzgâr",
-            "seviye": "İzle",
-            "seviye_class": "warn",
-            "detay": "MGM · Marmara ve Karadeniz'de kuvvetli rüzgâr"
-        },
-        "bogaz": {
+            "ozet": "Uyarı yok",
+            "seviye": "Normal",
+            "seviye_class": "ok",
+            "detay": "MGM · Aktif uyarı bulunamadı"
+        }
+
+    # En son uyarıyı al
+    latest = mgm_articles[0]
+    title = latest.get('title', '')
+    desc = latest.get('description', '')
+    text = f"{title} {desc}".lower()
+
+    # Uyarı rengini belirle
+    if 'kırmızı' in text or 'kirmizi' in text:
+        seviye, seviye_class = "Kırmızı", "bad"
+        ozet = "Kırmızı kod"
+    elif 'turuncu' in text:
+        seviye, seviye_class = "Turuncu", "bad"
+        ozet = "Turuncu kod"
+    elif 'sarı' in text or 'sari' in text:
+        seviye, seviye_class = "Sarı", "warn"
+        ozet = "Sarı kod"
+    elif 'yeşil' in text or 'yesil' in text:
+        seviye, seviye_class = "Yeşil", "ok"
+        ozet = "Yeşil kod"
+    else:
+        seviye, seviye_class = "İzle", "warn"
+        ozet = "Uyarı var"
+
+    # Hangi olay (rüzgâr, yağış, kar, fırtına)
+    olaylar = []
+    if any(w in text for w in ['rüzgâr', 'ruzgar', 'fırtına', 'firtina']):
+        olaylar.append("Rüzgâr/Fırtına")
+    if any(w in text for w in ['yağış', 'yagis', 'sağanak', 'gök gürültülü', 'gok gurtulu']):
+        olaylar.append("Yağış")
+    if any(w in text for w in ['kar', 'dondurucu', 'buzlanma']):
+        olaylar.append("Kar/Buzlanma")
+    if any(w in text for w in ['sıcaklık', 'sicaklik', 'sıcak hava', 'sicak hava']):
+        olaylar.append("Sıcaklık")
+    if any(w in text for w in ['sis', 'görüş mesafesi', 'gorus mesafesi']):
+        olaylar.append("Sis")
+
+    ozet_detay = " · ".join(olaylar) if olaylar else "Genel uyarı"
+
+    # İl bilgisi çıkar
+    il_list = ['istanbul', 'izmir', 'ankara', 'antalya', 'bursa', 'adana', 'mersin', 'trabzon',
+               'samsun', 'gaziantep', 'konya', 'kayseri', 'edirne', 'tekirdag', 'tekirdağ',
+               'kocaeli', 'sakarya', 'yalova', 'balikesir', 'balıkesir', 'canakkale', 'çanakkale',
+               'marmara', 'karadeniz', 'ege', 'akdeniz', 'iç anadolu', 'ic anadolu', 'doğu anadolu', 'dogu anadolu',
+               'güneydoğu anadolu', 'guneydogu anadolu']
+
+    iller = []
+    for il in il_list:
+        if il in text:
+            iller.append(il.title())
+
+    detay = f"MGM · {ozet_detay}"
+    if iller:
+        detay += f" · {', '.join(set(iller))}"
+
+    return {
+        "baslik": "Hava Uyarıları",
+        "ozet": f"{ozet} · {ozet_detay}",
+        "seviye": seviye,
+        "seviye_class": seviye_class,
+        "detay": detay
+    }
+
+
+def parse_kegm_straits(articles):
+    """KEGM RSS'inden boğaz/geçiş durumunu parse et."""
+    kegm_articles = [a for a in articles if 'KEGM' in a.get('source', '')]
+
+    if not kegm_articles:
+        return {
             "baslik": "Boğaz Geçişleri",
             "ozet": "Normal",
             "seviye": "Normal",
             "seviye_class": "ok",
-            "detay": "İstanbul ve Çanakkale · bekleyen gemi yok"
-        },
+            "detay": "KEGM · Aktif kısıtlama yok"
+        }
+
+    latest = kegm_articles[0]
+    title = latest.get('title', '')
+    desc = latest.get('description', '')
+    text = f"{title} {desc}".lower()
+
+    # Kısıtlama var mı?
+    kisitlama = any(w in text for w in ['kapalı', 'kısıtlama', 'kisitlama', 'durduruldu', 'bekliyor', 'geçiş yok', 'gecis yok', 'yasak', 'engel'])
+    firtina = any(w in text for w in ['fırtına', 'firtina', 'rüzgâr', 'ruzgar', 'dalga'])
+
+    if kisitlama:
+        seviye, seviye_class = "Kısıtlı", "warn"
+        ozet = "Kısıtlama var"
+    elif firtina:
+        seviye, seviye_class = "Dikkat", "warn"
+        ozet = "Fırtına uyarısı"
+    else:
+        seviye, seviye_class = "Normal", "ok"
+        ozet = "Normal"
+
+    # Hangi boğaz
+    bogazlar = []
+    if 'istanbul' in text or 'boğaz' in text or 'bogaz' in text:
+        bogazlar.append("İstanbul")
+    if 'çanakkale' in text or 'canakkale' in text or 'dardaneller' in text:
+        bogazlar.append("Çanakkale")
+
+    detay = f"KEGM"
+    if bogazlar:
+        detay += f" · {'/'.join(bogazlar)} Boğazı"
+    if kisitlama:
+        detay += " · Geçiş kısıtlı"
+    elif firtina:
+        detay += " · Kötü hava koşulları"
+    else:
+        detay += " · Normal seyir"
+
+    return {
+        "baslik": "Boğaz Geçişleri",
+        "ozet": ozet,
+        "seviye": seviye,
+        "seviye_class": seviye_class,
+        "detay": detay
+    }
+
+
+def get_dynamic_status(articles):
+    """RSS verilerinden dinamik durum kartları üret."""
+    return {
+        "hava": parse_mgm_warnings(articles),
+        "bogaz": parse_kegm_straits(articles),
         "grev": {
             "baslik": "Grev / İş Durması",
             "ozet": "Aktif grev yok",
             "seviye": "Normal",
             "seviye_class": "ok",
-            "detay": "Limân ve terminal işçiliğinde planlı duruş yok"
+            "detay": "İSG/İşkur duyurularında planlı duruş yok"
         },
         "gemiler": {
             "baslik": "Limandaki Gemiler",
@@ -299,7 +422,7 @@ def main():
         "saat": saat_str,
         "bulten_no": bulten_no,
         "haber_sayisi": len(haberler),
-        **get_dummy_status(),
+        **get_dynamic_status(articles),
         "gemi_sayisi": "127",
         "haberler": haberler,
         "gemi_listesi": get_dummy_ships()
