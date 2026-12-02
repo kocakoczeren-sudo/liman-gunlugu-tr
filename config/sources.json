@@ -110,8 +110,8 @@
     "deniz enerjisi"
   ],
   "settings": {
-    "hours_back": 12,
-    "max_items_per_source": 10,
+    "hours_back": 24,
+    "max_items_per_source": 15,
     "timeout_seconds": 15,
     "require_date": true,
     "keyword_in_title_only": false

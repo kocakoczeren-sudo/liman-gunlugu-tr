@@ -1,9 +1,30 @@
 {
-  "collected_at": "2026-12-02T17:51:36.448092+00:00",
-  "total_articles": 32,
+  "collected_at": "2026-12-02T18:14:11.498156+00:00",
+  "total_articles": 41,
   "sources_checked": 10,
   "sources_with_errors": 0,
   "articles": [
+    {
+      "title": "SPK'dan dolandırıcılık uyarısı",
+      "link": "https://www.dunya.com/gundem/spkdan-dolandiricilik-uyarisi-haberi-849689",
+      "source": "Dünya - Genel",
+      "published_at": "2026-12-02T18:05:00+00:00",
+      "description": "Sermaye Piyasası Kurulu (SPK), yatırımcılara Kurul yöneticisi ve personelinin adını kullanarak kendileriyle iletişime geçen ve haksız menfaat sağlamaya çalışan kişilere itibar etmemeleri yönünde uyarıda bulundu."
+    },
+    {
+      "title": "Avrupa borsaları günü yükselişle tamamladı",
+      "link": "https://www.dunya.com/finans/haberler/avrupa-borsalari-gunu-yukselisle-tamamladi-haberi-849687",
+      "source": "Dünya - Genel",
+      "published_at": "2026-12-02T17:58:00+00:00",
+      "description": "Avrupa borsaları, havacılık ve bankacılık sektöründeki değer kazancıyla günü yükselişle tamamladı."
+    },
+    {
+      "title": "Mahsur kalan denizcilerden gemi sahibine sitem sözleri",
+      "link": "https://www.lojiport.com/mahsur-kalan-denizcilerden-gemi-sahibine-sitem-sozleri-120475h.htm",
+      "source": "Lojiport",
+      "published_at": "2026-12-02T17:52:00+00:00",
+      "description": "Karaya oturan geminin kaptan köşküne sığınan denizciler, geminin sahibine sitem dolu sözler sarf ederken “3 aydır maaş ödemeyen armatör diyemeyeceğim, “armatür”, adamın gemisine ve personeline hazırladığı son bu.\" ifadelerini kullandı."
+    },
     {
       "title": "Avrupa borsaları günü yükselişle kapattı",
       "link": "https://www.ekonomim.com/ekonomi/avrupa-borsalari-gunu-yukselisle-kapatti-haberi-934977",
@@ -52,6 +73,13 @@
       "source": "Dünya - Genel",
       "published_at": "2026-12-02T15:03:00+00:00",
       "description": "Sanayi ve Teknoloji Bakanı Mehmet Fatih Kacır, 2027&#039;de sanayi sektörüne yönelik desteklerin artırılacağını belirterek finansman maliyetleri, finansmana erişim ve iş gücü maliyetlerine ilişkin yeni destek paketlerinin yakında açıklanacağını bildirdi."
+    },
+    {
+      "title": "Mazota zam mı gelecek, mazot fiyatları artacak mı? Benzine zam var mı?",
+      "link": "https://www.dunya.com/gundem/mazota-zam-mi-gelecek-mazot-fiyatlari-artacak-mi-benzine-zam-var-mi-haberi-849659",
+      "source": "Dünya - Genel",
+      "published_at": "2026-12-02T13:57:00+00:00",
+      "description": "1 Aralık&#039;ta mazota ve benzine ÖTV zammı gelmişti. Brent petrol fiyatları artarken araç sahipleri de zam gelip gelmeyeceğini merak ediliyor. Bugün sıkça gelen sorular \"Mazota zam mı gelecek, mazot fiyatları artacak mı\", \"Benzine zam var mı\" oluyor."
     },
     {
       "title": "İngiltere'deki kira krizinde akılalmaz vurgun: Belediyeleri böyle soymuşlar",
@@ -173,6 +201,13 @@
       "description": "Sarıyer'de Karaya Oturan Gemideki Personeli Kurtarmak İçin Çalışma Başlatıldıİstanbul Sarıyer'de karaya oturan gemideki personeli kurtarmak için Kıyı Emniyeti Genel Müdürlüğü ekipleri çalışma başlattı."
     },
     {
+      "title": "Dolar/TL 50,86 seviyesinde hareketleniyor",
+      "link": "https://www.sozcu.com.tr/dolar-tl-50-86-seviyesinde-hareketleniyor-p386080",
+      "source": "Sözcü - Ekonomi",
+      "published_at": "2026-12-02T07:20:51+00:00",
+      "description": "Dolar/TL, güne yükselişle başlamasının ardından 50,8630 seviyesinde işlem görüyor."
+    },
+    {
       "title": "DHL Express Avrupa, Heavy Weight Express (HWX) Ten %8 Artış !",
       "link": "https://lojistikgundem.com/dhl-express-avrupa-heavy-weight-express-hwx-ten-8-artis/",
       "source": "Lojistik Gündem",
@@ -227,6 +262,34 @@
       "source": "Denizhaber",
       "published_at": "2026-12-02T06:12:26+00:00",
       "description": "1915 Çanakkale Köprüsü önlerinde makine arızası yaşayan Rusya bayraklı tanker sürüklenerek karaya oturdu. Boğaz trafiği durduruldu, tanker kurtarılınca geçiş..."
+    },
+    {
+      "title": "Filo Denizcilik’in iki gemisine haciz konuldu",
+      "link": "https://www.denizhaber.com/filo-denizcilikin-iki-gemisine-haciz-konuldu/127992",
+      "source": "Denizhaber",
+      "published_at": "2026-12-01T21:14:37+00:00",
+      "description": "Girne açıklarında 28 kişinin hayatını kaybettiği Filo Jet faciasına ilişkin davada, bir sigorta şirketinin Filo Denizcilik’e ait iki gemi için ara emri aldığı.."
+    },
+    {
+      "title": "Eternity Uluslararası Taşımacılık, Güçlü Tedarik Ağı ile Sahada",
+      "link": "https://www.lojiport.com/eternity-uluslararasi-tasimacilik-guclu-tedarik-agi-ile-sahada-120467h.htm",
+      "source": "Lojiport",
+      "published_at": "2026-12-01T21:02:00+00:00",
+      "description": "Eternity Uluslararası Taşımacılık Kurucusu ve Genel Müdürü Burak Üyüklü, Afrika’da 28 acente ile yürüttükleri operasyonları, proje/parsiyel çözümleri ve ihracatçıya sundukları saha avantajlarını anlattı."
+    },
+    {
+      "title": "Karadeniz'de batan gemi Çatalca'da kıyıya vurdu",
+      "link": "https://www.denizhaber.com/karadenizde-batan-gemi-catalcada-kiyiya-vurdu/127990",
+      "source": "Denizhaber",
+      "published_at": "2026-12-01T20:57:40+00:00",
+      "description": "Karadeniz'de etkili olan şiddetli rüzgâr ve fırtınanın ardından alabora olan bir gemi, İstanbul'un Çatalca ilçesindeki Karacaköy sahiline vurdu. Kıyı Emniyeti.."
+    },
+    {
+      "title": "TÜRKLİM, Türk limanlarını Antalya’da buluşturdu",
+      "link": "https://www.denizhaber.com/turklim-turk-limanlarini-antalyada-bulusturdu/127989",
+      "source": "Denizhaber",
+      "published_at": "2026-12-01T20:41:07+00:00",
+      "description": "TÜRKLİM Yönetim Kurulu Başkanı Hamdi Erçelik, Türk limanlarının uluslararası rekabet gücünü koruyup geliştirebilmesi için enerji dönüşümü ve dijitalleşme..."
     }
   ]
 }

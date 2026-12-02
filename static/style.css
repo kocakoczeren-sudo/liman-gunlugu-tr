@@ -28,8 +28,10 @@ h3{margin:0;font-size:19px}
 .news{display:flex;flex-direction:column;gap:14px}
 .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .card p{margin:0;color:var(--mut)}
-.imp{background:var(--ib);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
-.imp span:first-child{font-size:13px;font-weight:700;color:var(--i)}
+.imp{background:var(--ib);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.imp-label{font-size:13px;font-weight:700;color:var(--i)}
+.imp-text{font-size:14px;color:var(--ink);line-height:1.5}
+.imp-disclaimer{font-size:11px;color:var(--mut);font-style:italic}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 14px;font-size:14px}
 .chip.on{background:var(--hero);color:#fff;border-color:var(--hero)}

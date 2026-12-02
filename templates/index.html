@@ -31,7 +31,20 @@
 <p class="src" style="margin:0 0 12px">Örnek içerik: gerçek haberlerden kısaca özetlendi, güncel olmayabilir. Canlı sürümde bu kartları otomatik sistem dolduracak.</p>
 <div class="news">
 {% for haber in haberler %}
-<article class="card"><div class="meta"><span class="pill {{ haber.seviye_class }}">{{ haber.seviye }}</span><span class="src">{{ haber.kaynak }}</span></div><h3>{{ haber.baslik }}</h3><p>{{ haber.ozet }}</p><div class="imp"><span>{{ haber.etki }}</span><span>{{ haber.yorum }}</span></div><a href="{{ haber.link }}" target="_blank" rel="noopener">Haberin aslını oku</a></article>
+<article class="card">
+  <div class="meta">
+    <span class="pill {{ haber.seviye_class }}">{{ haber.seviye }}</span>
+    <span class="src">{{ haber.kaynak }}{% if haber.saat %} · {{ haber.saat }}{% endif %}</span>
+  </div>
+  <h3>{{ haber.baslik }}</h3>
+  <p>{{ haber.ozet }}</p>
+  <div class="imp">
+    <span class="imp-label">{{ haber.etki_baslik }}</span>
+    <span class="imp-text">{{ haber.etki_yorum }}</span>
+    <span class="imp-disclaimer">Liman Günlüğü yorumu, haber kaynağının görüşünü yansıtmayabilir.</span>
+  </div>
+  <a href="{{ haber.link }}" target="_blank" rel="noopener">Haberin aslını oku →</a>
+</article>
 {% endfor %}
 </div>
 </section>
