@@ -42,7 +42,7 @@
 <div class="wrap"><main>
 
 <!-- DURUM PANELİ - 4 Kart (Click → Modal) -->
-<section class="grid" aria-label="Liman durumu">
+<section id="durum" class="grid" aria-label="Liman durumu">
   <article class="card status-card" data-modal="hava-modal">
     <div class="status-icon" aria-hidden="true">
       <svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 2a2 2 0 0 0-2 2v2a2 2 0 0 0 4 0V4a2 2 0 0 0-2-2zm0 18a2 2 0 0 0-2 2v2a2 2 0 0 0 4 0v-2a2 2 0 0 0-2-2zm-9-5a2 2 0 0 1 2-2h2a2 2 0 0 1 0 4h-2a2 2 0 0 1-2-2zm18 0a2 2 0 0 1 2-2h2a2 2 0 0 1 0 4h-2a2 2 0 0 1-2-2zM5.05 5.05a2 2 0 0 1 2.83-2.83l1.41 1.41a2 2 0 0 1-2.83 2.83l-1.41-1.41zm12.73 12.73a2 2 0 0 1 2.83-2.83l1.41 1.41a2 2 0 0 1-2.83 2.83l-1.41-1.41zm2.83-14.14a2 2 0 0 1 0 2.83l-1.41 1.41a2 2 0 0 1-2.83-2.83l1.41-1.41zM5.05 19.95a2 2 0 0 1 0-2.83l1.41-1.41a2 2 0 0 1 2.83 2.83l-1.41 1.41z" fill="currentColor"/></svg>
@@ -96,6 +96,31 @@
   </article>
 </section>
 
+<!-- HARİTA - Status kartları ile haberler arası -->
+<section id="harita" class="map-section">
+  <div class="section-header">
+    <h2>Liman haritası</h2>
+    <div class="map-meta">
+      <span class="ais-source">Veri: AIS anlık görüntüsü · {{ gemi_sayisi }} gemi</span>
+      <span class="map-hint">Ctrl + kaydırma ile zoom · Sürükle ile hareket · Mobilde pinch</span>
+    </div>
+  </div>
+  <div class="map-legend">
+    <span class="legend-item"><span class="legend-dot tanker"></span>Tanker</span>
+    <span class="legend-item"><span class="legend-dot cargo"></span>Kargo</span>
+    <span class="legend-item"><span class="legend-dot berthed"></span>Rıhtımda</span>
+    <span class="legend-item"><span class="legend-dot anchored"></span>Demirde</span>
+    <span class="legend-item"><span class="legend-dot underway"></span>Seyirde</span>
+  </div>
+  <div class="map" id="map">
+    <div class="map-placeholder">
+      <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      <p>Harita yükleniyor… (OpenStreetMap + AIS verisi entegrasyonu bekliyor)</p>
+      <small>Demo modunda statik görüntü · Gerçek AIS için aisstream.io / MarineTraffic API gerekir</small>
+    </div>
+  </div>
+</section>
+
 <!-- HABERLER - 3 farklı öncelik -->
 <section id="haberler">
   <h2>Bugünün özeti</h2>
@@ -106,7 +131,7 @@
         <span class="pill {{ haber.seviye_class }}">{{ haber.seviye }}</span>
         <span class="src">{{ haber.kaynak }}</span>
       </div>
-      <h3>{{ haber.baslik }}</h3>
+      <h3><a href="{{ haber.link }}" target="_blank" rel="noopener">{{ haber.baslik }}</a></h3>
       <p class="news-summary">{{ haber.ozet }}</p>
       <div class="impact">
         <div class="impact-row">
@@ -119,16 +144,19 @@
         </div>
         <span class="impact-disclaimer">Liman Günlüğü yorumu — haber kaynağının görüşünü yansıtmayabilir.</span>
       </div>
-      <a href="{{ haber.link }}" target="_blank" rel="noopener" class="read-link">Haberin aslını oku →</a>
+      <div class="news-actions">
+        <a href="{{ haber.link }}" target="_blank" rel="noopener" class="btn-primary">Kaynağı oku →</a>
+        <a href="#harita" class="btn-secondary">Haritada göster</a>
+      </div>
     </article>
     {% endfor %}
   </div>
 </section>
 
-<!-- HARİTA -->
-<section id="harita">
+<!-- GEMİ LİSTESİ TABLOSU -->
+<section id="gemi-listesi">
   <div class="section-header">
-    <h2>Liman haritası</h2>
+    <h2>Limandaki gemiler ({{ gemi_sayisi }})</h2>
     <div class="chips">
       <span class="chip on" data-filter="all">Tümü</span>
       <span class="chip" data-filter="tanker">Tanker</span>
@@ -138,12 +166,6 @@
       <span class="chip" data-filter="underway">Seyirde</span>
     </div>
   </div>
-  <div class="map" id="map">Harita yükleniyor… (OpenStreetMap + AIS verisi entegrasyonu bekliyor)</div>
-</section>
-
-<!-- GEMİ LİSTESİ TABLOSU -->
-<section id="gemi-listesi">
-  <h2>Limandaki gemiler ({{ gemi_sayisi }})</h2>
   <div class="table-wrap">
     <table class="ship-table">
       <thead>
@@ -178,7 +200,7 @@
 <section id="nasil" class="about">
   <h2>Bu proje hakkında</h2>
   <p>Liman Günlüğü TR, halka açık kaynakları (RSS, AIS, MGM, KEGM) her sabah tarayan, yapay zekâ ile özetleyen bağımsız bir portfolyo projesidir. Hiçbir liman işletmesi, kamu kurumu veya lojistik şirketiyle bağlantısı yoktur.</p>
-  <p>Özetler ve etkiler otomatik üretilir, her zaman <strong>haberin aslını kontrol edin</strong>. Veriler gecikmeli veya eksik olabilir.</p>
+  <p>Özetler ve etkiler otomatik üretilir, her zaman <strong>haberin aslını kontrol edin</strong>. Veriler gecikmeli veya eksik olabilir. Sabah anlık görüntüsü, canlı sistem değil.</p>
   <div class="links">
     <a href="https://github.com/kocakoczeren-sudo/liman-gunlugu-tr" target="_blank" rel="noopener">GitHub</a>
     ·
@@ -264,9 +286,9 @@
   </div>
 </div>
 
-<div id="gemiler-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="gemiler-modal-title">
+<div id="gemiler-modal" class="modal modal-large" role="dialog" aria-modal="true" aria-labelledby="gemiler-modal-title">
   <div class="modal-backdrop" tabindex="-1"></div>
-  <div class="modal-content modal-large">
+  <div class="modal-content">
     <button class="modal-close" aria-label="Kapat">×</button>
     <div class="modal-header">
       <div class="modal-icon" style="--icon-color: var(--i);">
@@ -317,14 +339,12 @@
    MODAL & INTERACTION LOGIC
    ========================= */
 
-// Modal aç/kapla
 function openModal(id) {
   const modal = document.getElementById(id);
   if (!modal) return;
   modal.classList.add('open');
   modal.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
-  // Focus trap için ilk kapatma butonuna focus
   const closeBtn = modal.querySelector('.modal-close');
   if (closeBtn) closeBtn.focus();
 }
@@ -335,19 +355,16 @@ function closeModal(modal) {
   document.body.style.overflow = '';
 }
 
-// Tüm modal kapat
 function closeAllModals() {
   document.querySelectorAll('.modal.open').forEach(closeModal);
 }
 
-// Status kartlarına tıklama
 document.querySelectorAll('.status-card[data-modal]').forEach(card => {
   card.addEventListener('click', (e) => {
-    if (e.target.closest('a')) return; // Link varsa modal açma
+    if (e.target.closest('a')) return;
     const modalId = card.dataset.modal;
     openModal(modalId);
   });
-  // Keyboard erişilebilirlik
   card.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
@@ -360,22 +377,18 @@ document.querySelectorAll('.status-card[data-modal]').forEach(card => {
   card.setAttribute('aria-label', `${card.querySelector('.lbl')?.textContent} detaylarını aç`);
 });
 
-// Modal kapatma butonları
 document.querySelectorAll('.modal-close').forEach(btn => {
   btn.addEventListener('click', () => closeModal(btn.closest('.modal')));
 });
 
-// Backdrop tıklama ile kapatma
 document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
   backdrop.addEventListener('click', () => closeModal(backdrop.closest('.modal')));
 });
 
-// ESC tuşu ile kapatma
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeAllModals();
 });
 
-// Focus trap içinde gezinme
 document.querySelectorAll('.modal').forEach(modal => {
   modal.addEventListener('keydown', (e) => {
     if (e.key === 'Tab') {
@@ -415,17 +428,16 @@ document.querySelectorAll('.chip').forEach(chip => {
 /* =========================
    SMOOTH SCROLL NAV
    ========================= */
-document.querySelectorAll('.main-nav a, .quick-links a').forEach(link => {
+document.querySelectorAll('.main-nav a, .quick-links a, .btn-secondary').forEach(link => {
   link.addEventListener('click', (e) => {
     const href = link.getAttribute('href');
-    if (href.startsWith('#')) {
+    if (href && href.startsWith('#')) {
       e.preventDefault();
       const target = document.querySelector(href);
       if (target) {
         const headerHeight = document.querySelector('.site-header').offsetHeight;
         const targetPos = target.getBoundingClientRect().top + window.scrollY - headerHeight - 16;
         window.scrollTo({ top: targetPos, behavior: 'smooth' });
-        // Mobile menü kapat
         document.getElementById('nav-toggle').checked = false;
       }
     }
@@ -444,17 +456,16 @@ const observer = new IntersectionObserver((entries) => {
   });
 }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
 
-document.querySelectorAll('.card, .news-card, section > h2, .about, .map, .table-wrap').forEach(el => {
+document.querySelectorAll('.card, .news-card, section > h2, .about, .map, .table-wrap, .map-section').forEach(el => {
   el.style.opacity = '0';
   el.style.transform = 'translateY(20px)';
   el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
   observer.observe(el);
 });
 
-// Visible sınıfı için CSS ekle (inline style ile override edilecek)
 const style = document.createElement('style');
 style.textContent = `
-  .card.visible, .news-card.visible, section > h2.visible, .about.visible, .map.visible, .table-wrap.visible {
+  .card.visible, .news-card.visible, section > h2.visible, .about.visible, .map.visible, .table-wrap.visible, .map-section.visible {
     opacity: 1 !important;
     transform: translateY(0) !important;
   }
