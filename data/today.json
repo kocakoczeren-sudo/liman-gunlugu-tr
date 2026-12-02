@@ -1,15 +1,15 @@
 {
   "tarih": "2 Aralık 2026",
   "gun": "Çarşamba",
-  "saat": "22:19",
+  "saat": "22:29",
   "bulten_no": "336",
   "haber_sayisi": 3,
   "hava": {
     "baslik": "Hava Uyarıları",
-    "ozet": "Uyarı yok",
-    "seviye": "Normal",
-    "seviye_class": "ok",
-    "detay": "MGM · Aktif uyarı bulunamadı"
+    "ozet": "Karlı · Yağmurlu",
+    "seviye": "Dikkat",
+    "seviye_class": "warn",
+    "detay": "Yağmur: Trabzon"
   },
   "bogaz": {
     "baslik": "Boğaz Geçişleri",

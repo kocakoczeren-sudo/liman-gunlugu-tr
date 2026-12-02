@@ -9,6 +9,8 @@ import re
 import html
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
+import urllib.request
+import urllib.error
 
 
 def map_source_to_level(source: str) -> tuple:
@@ -267,10 +269,141 @@ def parse_kegm_straits(articles):
     }
 
 
+def fetch_general_weather():
+    """wttr.in'den Türkiye'nin 7 büyük şehri için genel hava durumu çek (API key'siz)."""
+    # Türkiye'nin 7 coğrafi bölgesinden birer şehir
+    cities = [
+        ("İstanbul", "Marmara"),
+        ("İzmir", "Ege"),
+        ("Ankara", "İç Anadolu"),
+        ("Antalya", "Akdeniz"),
+        ("Trabzon", "Karadeniz"),
+        ("Erzurum", "Doğu Anadolu"),
+        ("Diyarbakır", "Güneydoğu Anadolu"),
+    ]
+
+    conditions = []
+    for city, region in cities:
+        try:
+            # wttr.in JSON format: %C=koşul, %t=sıcaklık, %w=rüzgâr, %h=nem
+            url = f"https://wttr.in/{city}?format=j1"
+            req = urllib.request.Request(url, headers={'User-Agent': 'curl/7.68.0'})
+            with urllib.request.urlopen(req, timeout=5) as response:
+                data = json.load(response)
+                current = data.get('current_condition', [{}])[0]
+                condition = current.get('weatherDesc', [{}])[0].get('value', '').lower()
+                temp = current.get('temp_C', '?')
+                wind = current.get('windspeedKmph', '?')
+                humidity = current.get('humidity', '?')
+
+                # Türkçe koşul eşleştirme
+                tr_condition = condition
+                if 'sunny' in condition or 'clear' in condition:
+                    tr_condition = "Güneşli"
+                elif 'partly cloudy' in condition:
+                    tr_condition = "Parçalı bulutlu"
+                elif 'cloudy' in condition or 'overcast' in condition:
+                    tr_condition = "Bulutlu"
+                elif 'rain' in condition or 'shower' in condition or 'drizzle' in condition:
+                    tr_condition = "Yağmurlu"
+                elif 'snow' in condition:
+                    tr_condition = "Karlı"
+                elif 'fog' in condition or 'mist' in condition:
+                    tr_condition = "Sisli"
+                elif 'thunder' in condition:
+                    tr_condition = "Gök gürültülü"
+                elif 'windy' in condition:
+                    tr_condition = "Rüzgarlı"
+
+                conditions.append({
+                    "sehir": city,
+                    "bolge": region,
+                    "durum": tr_condition,
+                    "sicaklik": f"{temp}°C",
+                    "ruzgar": f"{wind} km/h",
+                    "nem": f"%{humidity}"
+                })
+        except Exception:
+            continue
+
+    return conditions
+
+
+def build_weather_summary(articles):
+    """Hava durumu kartı için özet oluştur - uyarı varsa uyarı, yoksa genel durum."""
+    # Önce MGM uyarılarını kontrol et
+    mgm = parse_mgm_warnings(articles)
+
+    # Eğer aktif uyarı varsa (Normal değilse), onu döndür
+    if mgm['seviye'] != "Normal":
+        return mgm
+
+    # Uyarı yoksa wttr.in'den genel durumu çek
+    try:
+        weather_data = fetch_general_weather()
+        if not weather_data:
+            return mgm  # fallback
+
+        # En yaygın durumu bul
+        durum_sayac = {}
+        ruzgarlilar = []
+        yagmurlular = []
+        bulutlular = []
+
+        for w in weather_data:
+            durum = w['durum']
+            durum_sayac[durum] = durum_sayac.get(durum, 0) + 1
+            if 'Rüzgarlı' in durum or int(w['ruzgar'].replace(' km/h', '')) > 30:
+                ruzgarlilar.append(w['sehir'])
+            if 'Yağmurlu' in durum or 'Gök gürültülü' in durum:
+                yagmurlular.append(w['sehir'])
+            if 'Bulutlu' in durum or 'Parçalı bulutlu' in durum:
+                bulutlular.append(w['sehir'])
+
+        # Özet oluştur
+        ozet_parcalar = []
+        detay_parcalar = []
+
+        if yagmurlular:
+            ozet_parcalar.append("Yağmurlu")
+            detay_parcalar.append(f"Yağmur: {', '.join(yagmurlular)}")
+        if ruzgarlilar:
+            ozet_parcalar.append("Rüzgarlı")
+            detay_parcalar.append(f"Şiddetli rüzgâr: {', '.join(ruzgarlilar)}")
+        if bulutlular and not yagmurlular:
+            ozet_parcalar.append("Bulutlu")
+            detay_parcalar.append(f"Bulutlu: {', '.join(bulutlular[:3])}")
+
+        # En yaygın durumu ekle
+        if durum_sayac:
+            en_yaygin = max(durum_sayac, key=durum_sayac.get)
+            if en_yaygin not in ozet_parcalar:
+                ozet_parcalar.insert(0, en_yaygin)
+
+        ozet = " · ".join(ozet_parcalar) if ozet_parcalar else "Açık/Güneşli"
+        detay = " | ".join(detay_parcalar) if detay_parcalar else "Türkiye geneli genelge normal"
+
+        # Seviye belirle
+        if yagmurlular or ruzgarlilar:
+            seviye, seviye_class = "Dikkat", "warn"
+        else:
+            seviye, seviye_class = "Normal", "ok"
+
+        return {
+            "baslik": "Hava Uyarıları",
+            "ozet": ozet,
+            "seviye": seviye,
+            "seviye_class": seviye_class,
+            "detay": detay
+        }
+    except Exception:
+        return mgm  # Herhangi bir hata olursa fallback
+
+
 def get_dynamic_status(articles):
     """RSS verilerinden dinamik durum kartları üret."""
     return {
-        "hava": parse_mgm_warnings(articles),
+        "hava": build_weather_summary(articles),
         "bogaz": parse_kegm_straits(articles),
         "grev": {
             "baslik": "Grev / İş Durması",
