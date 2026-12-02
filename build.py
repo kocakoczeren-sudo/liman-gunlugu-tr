@@ -11,12 +11,25 @@ from string import Template
 
 
 def render_template(template_path: Path, data: dict) -> str:
-    """Simple template renderer supporting {{key}}, {{obj.key}} and {% for %} loops."""
+    """Simple template renderer supporting {{key}}, {{obj.key}}, {{ list | tojson }} and {% for %} loops."""
     template = template_path.read_text(encoding="utf-8")
 
-    # Handle {% for haber in haberler %}...{% endfor %}
+    import json
     import re
 
+    # Handle {{ list | tojson }} - convert list to JSON
+    def replace_tojson(match):
+        key = match.group(1).strip()
+        value = data.get(key)
+        if isinstance(value, list):
+            return json.dumps(value, ensure_ascii=False)
+        elif isinstance(value, dict):
+            return json.dumps(value, ensure_ascii=False)
+        return str(value) if value is not None else ""
+
+    template = re.sub(r"\{\{\s*(\w+)\s*\|\s*tojson\s*\}\}", replace_tojson, template)
+
+    # Handle {% for haber in haberler %}...{% endfor %}
     def replace_for_loop(match):
         loop_content = match.group(1)
         items = data.get("haberler", [])
@@ -42,7 +55,7 @@ def render_template(template_path: Path, data: dict) -> str:
         if isinstance(value, dict):
             for sub_key, sub_value in value.items():
                 flat_data[f"{key}.{sub_key}"] = str(sub_value)
-        else:
+        elif not isinstance(value, list):  # lists handled by tojson above
             flat_data[key] = str(value)
 
     # Replace all {{ key }} placeholders
