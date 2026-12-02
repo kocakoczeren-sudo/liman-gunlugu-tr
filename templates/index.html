@@ -7,7 +7,11 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
+<!-- MOBILE MENU TOGGLE -->
+<input type="checkbox" id="nav-toggle" hidden>
+<label class="nav-overlay" for="nav-toggle" aria-hidden="true"></label>
+
+<header class="site-header">
   <div class="wrap bar">
     <div class="logo">
       <svg width="32" height="32" viewBox="0 0 36 36" role="img" aria-label="Logo">
@@ -16,7 +20,14 @@
       </svg>
       <span>Liman Günlüğü <b>TR</b></span>
     </div>
-    <nav><a href="#bugun">Bugün</a><a href="#arsiv">Arşiv</a><a href="#nasil">Nasıl çalışır</a></nav>
+    <nav class="main-nav">
+      <a href="#bugun">Bugün</a>
+      <a href="#arsiv">Arşiv</a>
+      <a href="#nasil">Nasıl çalışır</a>
+    </nav>
+    <label class="nav-toggle-btn" for="nav-toggle" aria-label="Menüyü aç/kapat">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+    </label>
   </div>
   <div class="wrap meta-bar">
     <div class="kick">Sabah özeti · No. {{ bulten_no }}</div>
@@ -30,9 +41,9 @@
 
 <div class="wrap"><main>
 
-<!-- DURUM PANELİ - 4 Kart -->
+<!-- DURUM PANELİ - 4 Kart (Click → Modal) -->
 <section class="grid" aria-label="Liman durumu">
-  <article class="card status-card">
+  <article class="card status-card" data-modal="hava-modal">
     <div class="status-icon" aria-hidden="true">
       <svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 2a2 2 0 0 0-2 2v2a2 2 0 0 0 4 0V4a2 2 0 0 0-2-2zm0 18a2 2 0 0 0-2 2v2a2 2 0 0 0 4 0v-2a2 2 0 0 0-2-2zm-9-5a2 2 0 0 1 2-2h2a2 2 0 0 1 0 4h-2a2 2 0 0 1-2-2zm18 0a2 2 0 0 1 2-2h2a2 2 0 0 1 0 4h-2a2 2 0 0 1-2-2zM5.05 5.05a2 2 0 0 1 2.83-2.83l1.41 1.41a2 2 0 0 1-2.83 2.83l-1.41-1.41zm12.73 12.73a2 2 0 0 1 2.83-2.83l1.41 1.41a2 2 0 0 1-2.83 2.83l-1.41-1.41zm2.83-14.14a2 2 0 0 1 0 2.83l-1.41 1.41a2 2 0 0 1-2.83-2.83l1.41-1.41zM5.05 19.95a2 2 0 0 1 0-2.83l1.41-1.41a2 2 0 0 1 2.83 2.83l-1.41 1.41z" fill="currentColor"/></svg>
     </div>
@@ -42,9 +53,10 @@
       <span class="pill {{ hava.seviye_class }}">{{ hava.seviye }}</span>
       <span class="src">{{ hava.detay }}</span>
     </div>
+    <span class="click-hint" aria-hidden="true">Detay için tıklayın</span>
   </article>
 
-  <article class="card status-card">
+  <article class="card status-card" data-modal="bogaz-modal">
     <div class="status-icon" aria-hidden="true">
       <svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z" fill="currentColor"/></svg>
     </div>
@@ -54,9 +66,10 @@
       <span class="pill {{ bogaz.seviye_class }}">{{ bogaz.seviye }}</span>
       <span class="src">{{ bogaz.detay }}</span>
     </div>
+    <span class="click-hint" aria-hidden="true">Detay için tıklayın</span>
   </article>
 
-  <article class="card status-card">
+  <article class="card status-card" data-modal="grev-modal">
     <div class="status-icon" aria-hidden="true">
       <svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </div>
@@ -66,9 +79,10 @@
       <span class="pill {{ grev.seviye_class }}">{{ grev.seviye }}</span>
       <span class="src">{{ grev.detay }}</span>
     </div>
+    <span class="click-hint" aria-hidden="true">Detay için tıklayın</span>
   </article>
 
-  <article class="card status-card">
+  <article class="card status-card" data-modal="gemiler-modal">
     <div class="status-icon" aria-hidden="true">
       <svg viewBox="0 0 24 24" width="24" height="24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" fill="currentColor"/></svg>
     </div>
@@ -78,6 +92,7 @@
       <span class="pill {{ gemiler.seviye_class }}">{{ gemiler.seviye }}</span>
       <span class="src">{{ gemiler.detay }}</span>
     </div>
+    <span class="click-hint" aria-hidden="true">Detay için tıklayın</span>
   </article>
 </section>
 
@@ -182,23 +197,285 @@
   </div>
 </footer>
 
+<!-- MODAL LAR -->
+<div id="hava-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="hava-modal-title">
+  <div class="modal-backdrop" tabindex="-1"></div>
+  <div class="modal-content">
+    <button class="modal-close" aria-label="Kapat">×</button>
+    <div class="modal-header">
+      <div class="modal-icon" style="--icon-color: var(--acc);">
+        <svg viewBox="0 0 24 24" width="28" height="28"><path d="M12 2a2 2 0 0 0-2 2v2a2 2 0 0 0 4 0V4a2 2 0 0 0-2-2zm0 18a2 2 0 0 0-2 2v2a2 2 0 0 0 4 0v-2a2 2 0 0 0-2-2zm-9-5a2 2 0 0 1 2-2h2a2 2 0 0 1 0 4h-2a2 2 0 0 1-2-2zm18 0a2 2 0 0 1 2-2h2a2 2 0 0 1 0 4h-2a2 2 0 0 1-2-2zM5.05 5.05a2 2 0 0 1 2.83-2.83l1.41 1.41a2 2 0 0 1-2.83 2.83l-1.41-1.41zm12.73 12.73a2 2 0 0 1 2.83-2.83l1.41 1.41a2 2 0 0 1-2.83 2.83l-1.41-1.41zm2.83-14.14a2 2 0 0 1 0 2.83l-1.41 1.41a2 2 0 0 1-2.83-2.83l1.41-1.41zM5.05 19.95a2 2 0 0 1 0-2.83l1.41-1.41a2 2 0 0 1 2.83 2.83l-1.41 1.41z" fill="currentColor"/></svg>
+      </div>
+      <div>
+        <h2 id="hava-modal-title">{{ hava.baslik }}</h2>
+        <span class="pill {{ hava.seviye_class }} modal-badge">{{ hava.seviye }}</span>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-main-value">{{ hava.ozet }}</div>
+      <div class="modal-detail">{{ hava.detay }}</div>
+      <div class="modal-source">Kaynak: MGM (Meteoroloji Genel Müdürlüğü) · wttr.in</div>
+      <div class="modal-note">Uyarı kodları: Yeşil=Normal, Sarı=İzle, Turuncu=Hazırlıklı Ol, Kırmızı=Eylem Al</div>
+    </div>
+  </div>
+</div>
+
+<div id="bogaz-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="bogaz-modal-title">
+  <div class="modal-backdrop" tabindex="-1"></div>
+  <div class="modal-content">
+    <button class="modal-close" aria-label="Kapat">×</button>
+    <div class="modal-header">
+      <div class="modal-icon" style="--icon-color: var(--ok);">
+        <svg viewBox="0 0 24 24" width="28" height="28"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z" fill="currentColor"/></svg>
+      </div>
+      <div>
+        <h2 id="bogaz-modal-title">{{ bogaz.baslik }}</h2>
+        <span class="pill {{ bogaz.seviye_class }} modal-badge">{{ bogaz.seviye }}</span>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-main-value">{{ bogaz.ozet }}</div>
+      <div class="modal-detail">{{ bogaz.detay }}</div>
+      <div class="modal-source">Kaynak: KEGM (Kıyı Emniyeti Genel Müdürlüğü)</div>
+      <div class="modal-note">İstanbul ve Çanakkale Boğazları için geçiş koşulları, rüzgâr/dalga limitleri ve bekleme süreleri.</div>
+    </div>
+  </div>
+</div>
+
+<div id="grev-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="grev-modal-title">
+  <div class="modal-backdrop" tabindex="-1"></div>
+  <div class="modal-content">
+    <button class="modal-close" aria-label="Kapat">×</button>
+    <div class="modal-header">
+      <div class="modal-icon" style="--icon-color: var(--w);">
+        <svg viewBox="0 0 24 24" width="28" height="28"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div>
+        <h2 id="grev-modal-title">{{ grev.baslik }}</h2>
+        <span class="pill {{ grev.seviye_class }} modal-badge">{{ grev.seviye }}</span>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-main-value">{{ grev.ozet }}</div>
+      <div class="modal-detail">{{ grev.detay }}</div>
+      <div class="modal-source">Kaynak: İSG/İşkur resmi duyuruları</div>
+      <div class="modal-note">Limân ve terminal işçiliğinde planlı grev, lokavt veya iş durması takibi.</div>
+    </div>
+  </div>
+</div>
+
+<div id="gemiler-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="gemiler-modal-title">
+  <div class="modal-backdrop" tabindex="-1"></div>
+  <div class="modal-content modal-large">
+    <button class="modal-close" aria-label="Kapat">×</button>
+    <div class="modal-header">
+      <div class="modal-icon" style="--icon-color: var(--i);">
+        <svg viewBox="0 0 24 24" width="28" height="28"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" fill="currentColor"/></svg>
+      </div>
+      <div>
+        <h2 id="gemiler-modal-title">{{ gemiler.baslik }}</h2>
+        <span class="pill {{ gemiler.seviye_class }} modal-badge">{{ gemiler.seviye }}</span>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-detail">{{ gemiler.detay }}</div>
+      <div class="modal-source">Kaynak: AIS verisi (MarineTraffic / AISHub / VesselFinder)</div>
+      <div class="modal-table-wrap">
+        <table class="ship-table">
+          <thead>
+            <tr>
+              <th>Gemi Adı</th>
+              <th>Tip</th>
+              <th>Durum</th>
+              <th>Konum / Liman</th>
+              <th>Varış / Hedef</th>
+              <th>AIS Mesajı</th>
+              <th>Boy (m)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for gemi in gemi_listesi %}
+            <tr data-type="{{ gemi.tip_class }}" data-status="{{ gemi.durum_class }}">
+              <td>{{ gemi.ad }}</td>
+              <td><span class="type-badge {{ gemi.tip_class }}">{{ gemi.tip }}</span></td>
+              <td><span class="status-badge {{ gemi.durum_class }}">{{ gemi.durum }}</span></td>
+              <td>{{ gemi.konum }}</td>
+              <td>{{ gemi.hedef }}</td>
+              <td class="ais-text">{{ gemi.ais }}</td>
+              <td>{{ gemi.boy }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
-  // Basit filtreleme
-  document.querySelectorAll('.chip').forEach(chip => {
-    chip.addEventListener('click', () => {
-      document.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
-      chip.classList.add('on');
-      const filter = chip.dataset.filter;
-      document.querySelectorAll('.ship-table tbody tr').forEach(row => {
-        if (filter === 'all') {
-          row.style.display = '';
-        } else {
-          const match = row.dataset.type === filter || row.dataset.status === filter;
-          row.style.display = match ? '' : 'none';
-        }
-      });
+/* =========================
+   MODAL & INTERACTION LOGIC
+   ========================= */
+
+// Modal aç/kapla
+function openModal(id) {
+  const modal = document.getElementById(id);
+  if (!modal) return;
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  // Focus trap için ilk kapatma butonuna focus
+  const closeBtn = modal.querySelector('.modal-close');
+  if (closeBtn) closeBtn.focus();
+}
+
+function closeModal(modal) {
+  modal.classList.remove('open');
+  modal.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+}
+
+// Tüm modal kapat
+function closeAllModals() {
+  document.querySelectorAll('.modal.open').forEach(closeModal);
+}
+
+// Status kartlarına tıklama
+document.querySelectorAll('.status-card[data-modal]').forEach(card => {
+  card.addEventListener('click', (e) => {
+    if (e.target.closest('a')) return; // Link varsa modal açma
+    const modalId = card.dataset.modal;
+    openModal(modalId);
+  });
+  // Keyboard erişilebilirlik
+  card.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      const modalId = card.dataset.modal;
+      openModal(modalId);
+    }
+  });
+  card.setAttribute('tabindex', '0');
+  card.setAttribute('role', 'button');
+  card.setAttribute('aria-label', `${card.querySelector('.lbl')?.textContent} detaylarını aç`);
+});
+
+// Modal kapatma butonları
+document.querySelectorAll('.modal-close').forEach(btn => {
+  btn.addEventListener('click', () => closeModal(btn.closest('.modal')));
+});
+
+// Backdrop tıklama ile kapatma
+document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+  backdrop.addEventListener('click', () => closeModal(backdrop.closest('.modal')));
+});
+
+// ESC tuşu ile kapatma
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeAllModals();
+});
+
+// Focus trap içinde gezinme
+document.querySelectorAll('.modal').forEach(modal => {
+  modal.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab') {
+      const focusable = modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault(); last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault(); first.focus();
+      }
+    }
+  });
+});
+
+/* =========================
+   HARİTA / TABLO FİLTRELEME
+   ========================= */
+document.querySelectorAll('.chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
+    chip.classList.add('on');
+    const filter = chip.dataset.filter;
+    document.querySelectorAll('.ship-table tbody tr').forEach(row => {
+      if (filter === 'all') {
+        row.style.display = '';
+        row.style.animation = 'fadeInRow 0.3s ease';
+      } else {
+        const match = row.dataset.type === filter || row.dataset.status === filter;
+        row.style.display = match ? '' : 'none';
+        if (match) row.style.animation = 'fadeInRow 0.3s ease';
+      }
     });
   });
+});
+
+/* =========================
+   SMOOTH SCROLL NAV
+   ========================= */
+document.querySelectorAll('.main-nav a, .quick-links a').forEach(link => {
+  link.addEventListener('click', (e) => {
+    const href = link.getAttribute('href');
+    if (href.startsWith('#')) {
+      e.preventDefault();
+      const target = document.querySelector(href);
+      if (target) {
+        const headerHeight = document.querySelector('.site-header').offsetHeight;
+        const targetPos = target.getBoundingClientRect().top + window.scrollY - headerHeight - 16;
+        window.scrollTo({ top: targetPos, behavior: 'smooth' });
+        // Mobile menü kapat
+        document.getElementById('nav-toggle').checked = false;
+      }
+    }
+  });
+});
+
+/* =========================
+   SCROLL REVEAL ANIMATION
+   ========================= */
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+document.querySelectorAll('.card, .news-card, section > h2, .about, .map, .table-wrap').forEach(el => {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(20px)';
+  el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+  observer.observe(el);
+});
+
+// Visible sınıfı için CSS ekle (inline style ile override edilecek)
+const style = document.createElement('style');
+style.textContent = `
+  .card.visible, .news-card.visible, section > h2.visible, .about.visible, .map.visible, .table-wrap.visible {
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+  }
+  @keyframes fadeInRow {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+`;
+document.head.appendChild(style);
+
+/* =========================
+   MOBILE MENU TOGGLE
+   ========================= */
+const navToggle = document.getElementById('nav-toggle');
+if (navToggle) {
+  navToggle.addEventListener('change', () => {
+    document.body.style.overflow = navToggle.checked ? 'hidden' : '';
+  });
+}
+
+console.log('Liman Günlüğü TR yüklendi ✓');
 </script>
 </body>
 </html>
