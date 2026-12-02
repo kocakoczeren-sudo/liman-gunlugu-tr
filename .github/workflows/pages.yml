@@ -1,9 +1,9 @@
 name: Deploy to GitHub Pages
 
 on:
-  push:
-    branches: ['master']
-  workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * *'  # Her gün 06:00 UTC (09:00 Türkiye saati)
+  workflow_dispatch:      # Manuel tetikleme için
 
 permissions:
   contents: read
@@ -35,6 +35,8 @@ jobs:
 
       - name: Generate today.json
         run: python generate_today.py
+        env:
+          AIS_API_KEY: ${{ secrets.AIS_API_KEY }}
 
       - name: Build site
         run: python build.py
