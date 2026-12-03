@@ -1,0 +1,111 @@
+{
+  "updated_at": "2026-12-03T21:10:58.879948+00:00",
+  "ship_count": 8,
+  "ships": [
+    {
+      "ad": "MAERSK ESSEX",
+      "tip": "Diğer",
+      "tip_class": "other",
+      "durum": "Rıhtımda",
+      "durum_class": "berthed",
+      "konum": "İstanbul Boğazı / Marmara",
+      "hedef": "ALIAGA",
+      "ais": "→ ALIAGA | (2026-12-03T06:30)",
+      "boy": "366",
+      "lat": "40.95",
+      "lon": "28.95"
+    },
+    {
+      "ad": "CMA CGM ZHENG HE",
+      "tip": "Diğer",
+      "tip_class": "other",
+      "durum": "Rıhtımda",
+      "durum_class": "berthed",
+      "konum": "Mersin / İskenderun",
+      "hedef": "PORT SAID",
+      "ais": "→ PORT SAID | (2026-12-03T06:30)",
+      "boy": "399",
+      "lat": "36.78",
+      "lon": "34.62"
+    },
+    {
+      "ad": "MT GOLAR BEAR",
+      "tip": "Diğer",
+      "tip_class": "other",
+      "durum": "Demirde",
+      "durum_class": "anchored",
+      "konum": "İzmir Körfezi / Aliağa",
+      "hedef": "ALIAGA LNG",
+      "ais": "→ ALIAGA LNG | (2026-12-03T06:30)",
+      "boy": "294",
+      "lat": "38.5",
+      "lon": "26.9"
+    },
+    {
+      "ad": "BOSPHORUS EXPRESS",
+      "tip": "Diğer",
+      "tip_class": "other",
+      "durum": "Seyirde",
+      "durum_class": "underway",
+      "konum": "İstanbul Boğazı / Marmara",
+      "hedef": "TRIESTE",
+      "ais": "12.4 kn | Kurs 355° | → TRIESTE | (2026-12-03T06:30)",
+      "boy": "186",
+      "lat": "40.9",
+      "lon": "29.1"
+    },
+    {
+      "ad": "BULK PATRIOT",
+      "tip": "Diğer",
+      "tip_class": "other",
+      "durum": "Demirde",
+      "durum_class": "anchored",
+      "konum": "Lat: 36.58, Lon: 35.90",
+      "hedef": "ROTTERDAM",
+      "ais": "→ ROTTERDAM | (2026-12-03T06:30)",
+      "boy": "229",
+      "lat": "36.58",
+      "lon": "35.9"
+    },
+    {
+      "ad": "TURKIYE MARMARA",
+      "tip": "Diğer",
+      "tip_class": "other",
+      "durum": "Rıhtımda",
+      "durum_class": "berthed",
+      "konum": "İstanbul Boğazı / Marmara",
+      "hedef": "BANDIRMA",
+      "ais": "→ BANDIRMA | (2026-12-03T06:30)",
+      "boy": "160",
+      "lat": "41.0",
+      "lon": "28.95"
+    },
+    {
+      "ad": "SEA ROAD 1",
+      "tip": "Diğer",
+      "tip_class": "other",
+      "durum": "Seyirde",
+      "durum_class": "underway",
+      "konum": "Lat: 40.98, Lon: 27.50",
+      "hedef": "PENDIK",
+      "ais": "14.2 kn | Kurs 95° | → PENDIK | (2026-12-03T06:30)",
+      "boy": "179",
+      "lat": "40.98",
+      "lon": "27.5"
+    },
+    {
+      "ad": "CRYSTAL STAR",
+      "tip": "Diğer",
+      "tip_class": "other",
+      "durum": "Rıhtımda",
+      "durum_class": "berthed",
+      "konum": "İstanbul Boğazı / Marmara",
+      "hedef": "ANTWERPEN",
+      "ais": "→ ANTWERPEN | (2026-12-03T06:30)",
+      "boy": "183",
+      "lat": "40.82",
+      "lon": "29.35"
+    }
+  ],
+  "error": null
+}
