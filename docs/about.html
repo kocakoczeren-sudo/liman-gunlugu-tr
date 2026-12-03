@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Nasıl çalışır · Liman Günlüğü TR</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🇹🇷</text></svg>">
+</head>
+<body>
+<a href="#main" class="skip-link">İçeriğe geç</a>
+
+<input type="checkbox" id="nav-toggle" hidden>
+<label class="nav-overlay" for="nav-toggle" aria-hidden="true"></label>
+
+<header class="site-header">
+  <div class="wrap bar">
+    <div class="logo">
+      <svg width="32" height="32" viewBox="0 0 100 100" role="img" aria-label="Liman Günlüğü TR logo">
+        <rect x="0" y="0" width="50" height="50" fill="#FFD700"/>
+        <rect x="50" y="0" width="50" height="50" fill="#000"/>
+        <rect x="0" y="50" width="50" height="50" fill="#000"/>
+        <rect x="50" y="50" width="50" height="50" fill="#FFD700"/>
+        <rect x="50" y="0" width="50" height="100" fill="#FFD700"/>
+        <rect x="50" y="0" width="16.66" height="100" fill="#0066CC"/>
+        <rect x="83.33" y="0" width="16.67" height="100" fill="#0066CC"/>
+      </svg>
+      <span>Liman Günlüğü <b>TR</b></span>
+    </div>
+    <nav class="main-nav">
+      <a href="index.html">Bugün</a>
+      <a href="archive.html">Arşiv</a>
+      <a href="#nasil" aria-current="page">Nasıl çalışır</a>
+    </nav>
+    <label class="nav-toggle-btn" for="nav-toggle" aria-label="Menüyü aç/kapat">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+    </label>
+  </div>
+</header>
+
+<div class="wrap"><main id="main">
+
+<section id="nasil" class="about-content">
+  <h1>Nasıl çalışır</h1>
+
+  <section>
+    <h2>Bu ne?</h2>
+    <p>Liman Günlüğü TR, Türk limanları, boğazları, sınır kapıları ve deniz yolu lojistiği ile ilgili günlük bir Sabah özetidir. Her sabah 06:30 Türkiye saati (03:30 UTC) otomatik olarak güncellenir. Amaç: planlamacılara (lojistik koordinatörleri, gümrük müşavirleri, liman operatörleri, ihracat/ithalat yöneticileri) erken uyarı vermek.</p>
+    <p><strong>Bağımsızdır.</strong> Hiçbir liman işletmesi, kamu kurumu veya lojistik şirketiyle bağlantısı yoktur. Portfolyo projesidir.</p>
+    <p><strong>İlham:</strong> <a href="https://havendaily.nl/" target="_blank" rel="noopener">Haven Daily</a> (Leonardo Neirotti)</p>
+  </section>
+
+  <section>
+    <h2>Bir yayın nasıl hazırlanır? (5 adım)</h2>
+    <ol>
+      <li><strong>Topla (~03:30 UTC)</strong> — RSS kaynaklarını tarar, son 36 saatin haberlerini çeker, 14 günlük pencerede deduplikasyon yapar.</li>
+      <li><strong>Filtrele</strong> — 36 saatten eskileri, bitmiş duyurular, konu dışı (otomobil tanıtımı, teknoloji yatırımı vb.) elemek atılır. Yapay zeka "Türk limanları/boğazlar/sınır kapıları/konteyner ve deniz yolu lojistiği ile ilgili mi: evet/hayır" kararını verir.</li>
+      <li><strong>Özetle</strong> — Yapay zeka her haber için 1-2 cümle özet, "Planlamacılar için etkisi" yorumu, önem seviyesi (Yüksek/Orta/Düşük), etkilenen etiketler (Konteyner·Boğaz·Karayolu) üretir.</li>
+      <li><strong>Durum</strong> — 4 gösterge kartı hesaplanır: Hava uyarıları (MGM/MeteoAlarm), Boğaz geçişleri (KEGM), Grev bayrağı (son 14 gün haber tarama), Limandaki gemiler (AISHub anlık görüntüsü).</li>
+      <li><strong>Yayınla</strong> — Statik HTML üretilir, GitHub Pages'e pushlanır. Hiçbir yayın atlanmaz; düzeltme olursa "Düzeltildi" notu eklenir, kaynak hataları listelenir.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Önem seviyesi kuralları</h2>
+    <ul>
+      <li><span class="pill bad">Yüksek</span> — Doğrudan Türk liman operasyonlarını, boğaz geçişlerini veya sınır kapılarını etkileyen, tarihi net olan haberler.</li>
+      <li><span class="pill warn">Orta</span> — AB rotalarını/taşıyıcıları etkileyen, Türk limanlarını dolaylı etkileyen veya planlama için bağlam sağlayan haberler.</li>
+      <li><span class="pill ok">Düşük</span> — Arka plan, bitti olayı, yatırım/ihale duyuruları (uzun vadeli), genel denizcilik trendleri.</li>
+      <li><span class="pill info">Değerlendirilemedi</span> — Yapay zeka özetleme başarısız olursa; sadece başlık ve kaynak gösterilir, "Sadece başlık · önem başlıktan" yazar.</li>
+    </ul>
+    <p>Aynı önem içinde özetlenen haberler önce gelir. Etki yorumu her zaman temkinlidir ("olabilir", "değerlendirin", "takip edin"); yeterli bilgi yoksa "yeterli bilgi yok" yazılır. Her habere şablon cümle yazılmaz.</p>
+  </section>
+
+  <section>
+    <h2>Gösterge eşikleri (renk kodları)</h2>
+
+    <h3>Hava Uyarıları (MGM / MeteoAlarm)</h3>
+    <table class="threshold-table">
+      <thead><tr><th>Kod</th><th>Renk</th><th>Anlam</th><th>Eylem</th></tr></thead>
+      <tbody>
+        <tr><td>Yeşil</td><td class="pill ok">Normal</td><td>Uyarı yok / rutin</td><td>Rutin seyir</td></tr>
+        <tr><td>Sarı</td><td class="pill warn">İzle</td><td>Potansiyel tehlikeli hava</td><td>Haberleşmeyi takip et, plan B hazirla</td></tr>
+        <tr><td>Turuncu</td><td class="pill warn">Hazırlıklı Ol</td><td>Tehlikeli hava</td><td>Seyir planını gözden geçir, liman yetkilileriyle iletişim</td></tr>
+        <tr><td>Kırmızı</td><td class="pill bad">Eylem Al</td><td>Çok tehlikeli hava</td><td>Seyir durdur, güvenli limana git, personel güvencesi</td></tr>
+      </tbody>
+    </table>
+    <p><em>Kaynak: MGM resmi uyarıları (veya Türkiye'yi kapsayan MeteoAlarm). Anlık görüntü sabah 06:30'dadır, canlı değil. Her zaman <a href="https://www.mgm.gov.tr/" target="_blank" rel="noopener">mgm.gov.tr</a> ve <a href="https://www.meteoalarm.org/" target="_blank" rel="noopener">meteoalarm.org</a>'dan doğrulayın.</em></p>
+
+    <h3>Boğaz Geçişleri (KEGM Navigasyon Tebliğleri)</h3>
+    <table class="threshold-table">
+      <thead><tr><th>Durum</th><th>Renk</th><th>Kriter</th></tr></thead>
+      <tbody>
+        <tr><td>Normal</td><td class="pill ok">Normal</td><td>Aktif kısıtlama yok, rüzgâr/dalga limitleri aşılmadı</td></tr>
+        <tr><td>Dikkat</td><td class="pill warn">Dikkat</td><td>Fırtına uyarısı var, geçiş bekletiliyor ama kapalı değil</td></tr>
+        <tr><td>Kısıtlı</td><td class="pill bad">Kısıtlı</td><td>Boğaz kapalı, geçiş yasaklı, uzun bekleme var</td></tr>
+      </tbody>
+    </table>
+    <p><em>Kaynak: KEGM resmi navigasyon tebliğleri. İstanbul ve Çanakkale Boğazları için geçerlidir.</em></p>
+
+    <h3>Grev Bayrağı</h3>
+    <table class="threshold-table">
+      <thead><tr><th>Durum</th><th>Renk</th><th>Kriter</th></tr></thead>
+      <tbody>
+        <tr><td>Normal</td><td class="pill ok">Normal</td><td>Son 14 günde liman/gümrük/tır/işçi grevi/eylemi haberi yok</td></tr>
+        <tr><td>İzle</td><td class="pill warn">İzle</td><td>Grev ilan edilmiş ama henüz başlamamış / tarihi belirsiz / iptal edilmiş</td></tr>
+        <tr><td>Aktif</td><td class="pill bad">Aktif</td><td>Bugün devam eden grev/eylem var (kaynak haberle)</td></tr>
+      </tbody>
+    </table>
+    <p><em>Mantık: Son 14 günün haberlerinde "liman, gümrük, tır, işçi, grev, eylem, lokavt, iş durması" anahtar kelimeleri aranır. En yeni karar verici. İptal edilirse Normal'e döner. 2 gündür yeni rapor yoksa devam eden grev İzle'ye düşer (asla otomatik Normal).</em></p>
+
+    <h3>Limandaki Gemiler (AISHub)</h3>
+    <table class="threshold-table">
+      <thead><tr><th>Etiket</th><th>Renk</th><th>Anlam</th></tr></thead>
+      <tbody>
+        <tr><td>Normal</td><td class="pill info">Normal</td><td>AIS verisi alındı, gemiler listelendi</td></tr>
+        <tr><td>Eski</td><td class="pill warn">Eski veri</td><td>Bugünkü okuma başarısız, dünkü anlık görüntü gösteriliyor</td></tr>
+        <tr><td>Veri yok</td><td class="pill bad">Veri yok</td><td>API hatası ve geçmiş veri da yok</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Kaynaklar</h2>
+    <h3>Haber kaynakları (RSS)</h3>
+    <p>config/sources.json dosyasında tanımlı 8-10 kaynak. Her biri çalışıyor mu doğrulanmış, çalışmayan atlanır. Sadece son 36 saat.</p>
+    <ul>
+      <li>Denizcilik/Liman: Denizhaber, Virahaber, Dosya Haber (Denizcilik), KEGM Navigasyon Tebliğleri</li>
+      <li>Lojistik: Lojiport, Lojistik Gündem, Lojistik Hattı</li>
+      <li>Genel/Ekonomi: Ekonomim, Dünya, Sözcü Ekonomi, Gazete Duvar Ekonomi</li>
+      <li>Meteo: MGM Hava Uyarıları</li>
+    </ul>
+
+    <h3>AIS / Gemi verisi</h3>
+    <p><strong>Servis:</strong> AISHub (config/ports.json içinde dokümante). Günlük limit 50 istek, günde en fazla 5 istek atılır. İlk başarılı cevap tests/sample_response.json olarak kaydedilir; geliştirme/testte bu dosya kullanılır, gerçek API sadece <code>--live</code> ile çağrılır.</p>
+    <p><strong>Limanlar:</strong> Ambarlı, Gebze-Derince (Kocaeli), Mersin (sonradan İzmir/Aliağa, İskenderun eklenebilir). Her gemi için: ad, tip (tanker/kargo), durum (rıhtımda/demirde/seyirde), konum, hız, uzunluk, liman bölgesi.</p>
+
+    <h3>Hava verisi</h3>
+    <p>MGM resmi uyarı RSS (https://www.mgm.gov.tr/FTPDATA/uyari/uyari_rss.xml) ve/veya Türkiye'yi kapsayan MeteoAlarm. wttr.in <strong>resmi uyarı kaynağı değildir</strong>, sadece genel hava durumu için yedek olarak kullanılır; kaynak olarak MGM/MeteoAlarm yazılır.</p>
+  </section>
+
+  <section>
+    <h2>Yapay zeka</h2>
+    <ul>
+      <li><strong>Alaka filtresi:</strong> NVIDIA NIM API (anahtar .env → GitHub Secrets). Her şüpheli haber için "Türk limanları/boğazlar/sınır kapıları/konteyner ve deniz yolu lojistiği ile ilgili mi: evet/hayır" sorulur.</li>
+      <li><strong>Özetleme:</strong> Aynı model. 1-2 cümle özet + "Planlamacılar için etkisi" + önem + etiketler.</li>
+      <li><strong>Başarısızlık:</strong> Model cevap veremezse/timeout olursa → haber "Değerlendirilemedi" etiketiyle, sadece başlık ve kaynak gösterilir. Özet ve etki kutusu gizlenir.</li>
+      <li><strong>Etiket:</strong> "🤖 Yapay zeka özeti" etiketi SADECE gerçekten AI ürettiyse görünür.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Teknik yığın</h2>
+    <ul>
+      <li>Python 3.11: feedparser, requests (toplama/özetleme)</li>
+      <li>GitHub Actions: Her gün 03:30 UTC (06:30 TR) cron; workflow_dispatch ile manuel (Düzeltme notu eklenebilir)</li>
+      <li>Statik site: HTML/CSS/JS (frameworksiz), Leaflet 1.9.4 (BSD-2, yerel), OSM karoları</li>
+      <li>Barındırma: GitHub Pages (docs/ klasörü)</li>
+      <li>Veri: data/today.json (güncel), data/news_raw.json (ham), docs/data/ (sayfa için kopyalanan), days/YYYY-MM-DD.html (arşiv)</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Gizlilik / Çerezler / Takip</h2>
+    <p>Yok. Hiçbir çerez, localStorage, analytics, tracking pikseli, üçüncü taraf scripti yok. Tüm varlıklar (CSS, JS, Leaflet, fontlar) kendi sunucuda (GitHub Pages). Harita karoları OpenStreetMap'ten (atıfla). Bağlantılar yüklenmez, sadece linktir.</p>
+  </section>
+
+  <section>
+    <h2>Düzeltme politikası</h2>
+    <p>Yayınlandıktan sonra hata bulunursa: manuel workflow_dispatch ile "Düzeltildi HH:MM" notu eklenir, sayfa yeniden üretilir. Eski versiyon days/YYYY-MM-DD.html olarak arşivde kalır. Sessiz düzeltme yok.</p>
+  </section>
+</section>
+
+</main></div>
+
+<footer>
+  <div class="wrap bar">
+    <span>Bağımsız, resmî olmayan portfolyo projesi</span>
+    <span>Çerez yok · Takip yok · GitHub Pages'de barınıyor</span>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

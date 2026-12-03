@@ -3,9 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Liman Günlüğü TR · {{ tarih }}</title>
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🇹🇷</text></svg>">
 <style>
   #map { height: 400px; width: 100%; border-radius: 12px; }
   .leaflet-container { font-family: inherit; }
@@ -27,6 +29,8 @@
 </style>
 </head>
 <body>
+<a href="#main" class="skip-link">İçeriğe geç</a>
+
 <!-- MOBILE MENU TOGGLE -->
 <input type="checkbox" id="nav-toggle" hidden>
 <label class="nav-overlay" for="nav-toggle" aria-hidden="true"></label>
@@ -34,9 +38,16 @@
 <header class="site-header">
   <div class="wrap bar">
     <div class="logo">
-      <svg width="32" height="32" viewBox="0 0 36 36" role="img" aria-label="Logo">
-        <rect width="36" height="36" rx="8" fill="#0B2545"/>
-        <path d="M10 24c3 3 13 3 16 0M18 9v14M13 13h10" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <svg width="32" height="32" viewBox="0 0 100 100" role="img" aria-label="Liman Günlüğü TR logo - denizcilik sinyal bayrakları L ve G">
+        <!-- L Bayrağı: Sarı-siyah dörde bölünmüş (Lima) -->
+        <rect x="0" y="0" width="50" height="50" fill="#FFD700"/>
+        <rect x="50" y="0" width="50" height="50" fill="#000"/>
+        <rect x="0" y="50" width="50" height="50" fill="#000"/>
+        <rect x="50" y="50" width="50" height="50" fill="#FFD700"/>
+        <!-- G Bayrağı: Sarı-mavi dikey çizgili (Golf) -->
+        <rect x="50" y="0" width="50" height="100" fill="#FFD700"/>
+        <rect x="50" y="0" width="16.66" height="100" fill="#0066CC"/>
+        <rect x="83.33" y="0" width="16.67" height="100" fill="#0066CC"/>
       </svg>
       <span>Liman Günlüğü <b>TR</b></span>
     </div>
@@ -51,7 +62,7 @@
   </div>
   <div class="wrap meta-bar">
     <div class="kick">Sabah özeti · No. {{ bulten_no }}</div>
-    <div class="pub-time">Yayınlandı {{ saat }} · Türkiye saati</div>
+    <div class="pub-time">Yayınlandı {{ saat }} · Türkiye saati{% if duzeltildi %} · Düzeltildi {{ duzeltme_saati }}{% endif %}</div>
     <div class="quick-links">
       <a href="#haberler">Haberler {{ haber_sayisi }}</a> ·
       <a href="#harita">Harita · {{ gemi_sayisi }} gemi</a>
@@ -59,9 +70,9 @@
   </div>
 </header>
 
-<div class="wrap"><main>
+<div class="wrap"><main id="main">
 
-<!-- DURUM PANELİ - 3 Kart (Click → Modal) -->
+<!-- DURUM PANELİ - 4 Kart (Click → Modal) -->
 <section id="durum" class="grid" aria-label="Liman durumu">
   <article class="card status-card" data-modal="hava-modal">
     <div class="status-icon" aria-hidden="true">
@@ -85,6 +96,19 @@
       <span class="val">{{ bogaz.ozet }}</span>
       <span class="pill {{ bogaz.seviye_class }}">{{ bogaz.seviye }}</span>
       <span class="src">{{ bogaz.detay }}</span>
+    </div>
+    <span class="click-hint" aria-hidden="true">Detay için tıklayın</span>
+  </article>
+
+  <article class="card status-card" data-modal="grev-modal">
+    <div class="status-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z"/><path d="M9 12h6M9 16h4"/></svg>
+    </div>
+    <div class="status-content">
+      <span class="lbl">{{ grev.baslik }}</span>
+      <span class="val">{{ grev.ozet }}</span>
+      <span class="pill {{ grev.seviye_class }}">{{ grev.seviye }}</span>
+      <span class="src">{{ grev.detay }}</span>
     </div>
     <span class="click-hint" aria-hidden="true">Detay için tıklayın</span>
   </article>
@@ -131,10 +155,12 @@
       <div class="news-meta">
         <span class="pill {{ haber.seviye_class }}">{{ haber.seviye }}</span>
         <span class="src">{{ haber.kaynak }}</span>
+        <span class="src">{{ haber.saat }}</span>
       </div>
       <h3><a href="{{ haber.link }}" target="_blank" rel="noopener">{{ haber.baslik }}</a></h3>
       <p class="news-summary">{{ haber.ozet }}</p>
       <div class="impact">
+        {% if haber.ai_ozet and haber.ai_ozet != "Sadece başlık · önem başlıktan" %}
         <div class="impact-row">
           <span class="impact-label">🤖 Yapay zeka özeti</span>
           <span class="impact-text">{{ haber.ai_ozet }}</span>
@@ -143,6 +169,12 @@
           <span class="impact-label">📋 Planlamacılar için etkisi</span>
           <span class="impact-text">{{ haber.etki_yorum }}</span>
         </div>
+        {% else %}
+        <div class="impact-row">
+          <span class="impact-label">⚠️ Özet</span>
+          <span class="impact-text">Sadece başlık · önem başlıktan</span>
+        </div>
+        {% endif %}
         <span class="impact-disclaimer">Liman Günlüğü yorumu — haber kaynağının görüşünü yansıtmayabilir.</span>
       </div>
       <div class="news-actions">
@@ -154,11 +186,36 @@
   </div>
 </section>
 
+<!-- NASIL HAZIRLANDI -->
+<section id="nasil-hazirlan" class="about">
+  <h2>Bu yayının nasıl hazırlandığı</h2>
+  <div class="prep-stats">
+    <div class="stat"><span class="stat-value">{{ hazirlama.kaynak_kontrol }}</span><span class="stat-label">Kaynak kontrol edildi</span></div>
+    <div class="stat"><span class="stat-value">{{ hazirlama.toplanan_haber }}</span><span class="stat-label">Haber toplandı</span></div>
+    <div class="stat"><span class="stat-value">{{ hazirlama.uygun_bulunan }}</span><span class="stat-label">Uygun bulundu</span></div>
+    <div class="stat"><span class="stat-value">{{ hazirlama.gosterilen }}</span><span class="stat-label">Gösterilen</span></div>
+    <div class="stat"><span class="stat-value">{{ hazirlama.ozet_sayisi }}</span><span class="stat-label">Yapay zeka özetlendi</span></div>
+    <div class="stat"><span class="stat-value">{{ hazirlama.hata_kaynak }}</span><span class="stat-label">Hata veren kaynak</span></div>
+  </div>
+  {% if hazirlama.hata_detay %}
+  <details class="error-details">
+    <summary>Hata veren kaynaklar</summary>
+    <ul>
+      {% for err in hazirlama.hata_detay %}
+      <li>{{ err.kaynak }}: {{ err.hata }}</li>
+      {% endfor %}
+    </ul>
+  </details>
+  {% endif %}
+  <p class="prep-note">Veriler sabah anlık görüntüsüdür, canlı sistem değildir. Her zaman <strong>haberin aslını kontrol edin</strong>.</p>
+</section>
+
 <!-- PROJE HAKKINDA -->
 <section id="nasil" class="about">
   <h2>Bu proje hakkında</h2>
   <p>Liman Günlüğü TR, halka açık kaynakları (RSS, AIS, MGM, KEGM) her sabah tarayan, yapay zekâ ile özetleyen bağımsız bir portfolyo projesidir. Hiçbir liman işletmesi, kamu kurumu veya lojistik şirketiyle bağlantısı yoktur.</p>
   <p>Özetler ve etkiler otomatik üretilir, her zaman <strong>haberin aslını kontrol edin</strong>. Veriler gecikmeli veya eksik olabilir. Sabah anlık görüntüsü, canlı sistem değil.</p>
+  <p><strong>İlham:</strong> <a href="https://havendaily.nl/" target="_blank" rel="noopener">Haven Daily</a> (Leonardo Neirotti)</p>
   <div class="links">
     <a href="https://github.com/kocakoczeren-sudo/liman-gunlugu-tr" target="_blank" rel="noopener">GitHub</a>
     ·
@@ -194,7 +251,7 @@
     <div class="modal-body">
       <div class="modal-main-value">{{ hava.ozet }}</div>
       <div class="modal-detail">{{ hava.detay }}</div>
-      <div class="modal-source">Kaynak: MGM (Meteoroloji Genel Müdürlüğü) · wttr.in</div>
+      <div class="modal-source">Kaynak: MGM (Meteoroloji Genel Müdürlüğü) / MeteoAlarm</div>
       <div class="modal-note">Uyarı kodları: Yeşil=Normal, Sarı=İzle, Turuncu=Hazırlıklı Ol, Kırmızı=Eylem Al</div>
     </div>
   </div>
@@ -216,8 +273,30 @@
     <div class="modal-body">
       <div class="modal-main-value">{{ bogaz.ozet }}</div>
       <div class="modal-detail">{{ bogaz.detay }}</div>
-      <div class="modal-source">Kaynak: KEGM (Kıyı Emniyeti Genel Müdürlüğü)</div>
+      <div class="modal-source">Kaynak: KEGM (Kıyı Emniyeti Genel Müdürlüğü) Navigasyon Tebliğleri</div>
       <div class="modal-note">İstanbul ve Çanakkale Boğazları için geçiş koşulları, rüzgâr/dalga limitleri ve bekleme süreleri.</div>
+    </div>
+  </div>
+</div>
+
+<div id="grev-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="grev-modal-title">
+  <div class="modal-backdrop" tabindex="-1"></div>
+  <div class="modal-content">
+    <button class="modal-close" aria-label="Kapat">×</button>
+    <div class="modal-header">
+      <div class="modal-icon" style="--icon-color: var(--w);">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z"/><path d="M9 12h6M9 16h4"/></svg>
+      </div>
+      <div>
+        <h2 id="grev-modal-title">{{ grev.baslik }}</h2>
+        <span class="pill {{ grev.seviye_class }} modal-badge">{{ grev.seviye }}</span>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-main-value">{{ grev.ozet }}</div>
+      <div class="modal-detail">{{ grev.detay }}</div>
+      <div class="modal-source">Kaynak: Son 14 günün liman/gümrük/tır/işçi grevi haberleri</div>
+      <div class="modal-note">Grev bayrağı: son 14 gündeki haberlerde liman, gümrük, tır, işçi grevi/eylemi anahtar kelimeleri taranır.</div>
     </div>
   </div>
 </div>
@@ -237,275 +316,41 @@
     </div>
     <div class="modal-body">
       <div class="modal-detail">{{ gemiler.detay }}</div>
-      <div class="modal-source">Kaynak: AIS verisi (MarineTraffic / AISHub / VesselFinder)</div>
-      <div class="modal-note">Gemiler modalında tablo kaldırıldı — detaylar için harita bölümünü kullanın.</div>
+      <div class="modal-source">Kaynak: AIS verisi (AISHub)</div>
+      <div class="modal-note">Detaylar için harita bölümünü ve aşağıdaki tabloyu kullanın.</div>
+      <div class="modal-table-wrap">
+        <table class="ship-table">
+          <thead>
+            <tr>
+              <th>Ad</th>
+              <th>Tip</th>
+              <th>Durum</th>
+              <th>Yer</th>
+              <th>Varış</th>
+              <th>AIS</th>
+              <th>Boy (m)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for ship in gemi_listesi %}
+            <tr data-type="{{ ship.tip_class }}" data-status="{{ ship.durum_class }}" onclick="highlightShip('{{ ship.ad }}')">
+              <td>{{ ship.ad }}</td>
+              <td><span class="type-badge {{ ship.tip_class }}">{{ ship.tip }}</span></td>
+              <td><span class="status-badge {{ ship.durum_class }}">{{ ship.durum }}</span></td>
+              <td>{{ ship.konum }}</td>
+              <td>{{ ship.hedef }}</td>
+              <td><span class="ais-text">{{ ship.ais }}</span></td>
+              <td>{{ ship.boy }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 </div>
 
-<script>
-/* =========================
-   MODAL & INTERACTION LOGIC
-   ========================= */
-
-function openModal(id) {
-  const modal = document.getElementById(id);
-  if (!modal) return;
-  modal.classList.add('open');
-  modal.setAttribute('aria-hidden', 'false');
-  document.body.style.overflow = 'hidden';
-  const closeBtn = modal.querySelector('.modal-close');
-  if (closeBtn) closeBtn.focus();
-}
-
-function closeModal(modal) {
-  modal.classList.remove('open');
-  modal.setAttribute('aria-hidden', 'true');
-  document.body.style.overflow = '';
-}
-
-function closeAllModals() {
-  document.querySelectorAll('.modal.open').forEach(closeModal);
-}
-
-document.querySelectorAll('.status-card[data-modal]').forEach(card => {
-  card.addEventListener('click', (e) => {
-    if (e.target.closest('a')) return;
-    const modalId = card.dataset.modal;
-    openModal(modalId);
-  });
-  card.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      const modalId = card.dataset.modal;
-      openModal(modalId);
-    }
-  });
-  card.setAttribute('tabindex', '0');
-  card.setAttribute('role', 'button');
-  card.setAttribute('aria-label', `${card.querySelector('.lbl')?.textContent} detaylarını aç`);
-});
-
-document.querySelectorAll('.modal-close').forEach(btn => {
-  btn.addEventListener('click', () => closeModal(btn.closest('.modal')));
-});
-
-document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
-  backdrop.addEventListener('click', () => closeModal(backdrop.closest('.modal')));
-});
-
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') closeAllModals();
-});
-
-document.querySelectorAll('.modal').forEach(modal => {
-  modal.addEventListener('keydown', (e) => {
-    if (e.key === 'Tab') {
-      const focusable = modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault(); last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault(); first.focus();
-      }
-    }
-  });
-});
-
-/* =========================
-   HARİTA / TABLO FİLTRELEME
-   ========================= */
-document.querySelectorAll('.chip').forEach(chip => {
-  chip.addEventListener('click', () => {
-    document.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
-    chip.classList.add('on');
-    const filter = chip.dataset.filter;
-    document.querySelectorAll('.ship-table tbody tr').forEach(row => {
-      if (filter === 'all') {
-        row.style.display = '';
-        row.style.animation = 'fadeInRow 0.3s ease';
-      } else {
-        const match = row.dataset.type === filter || row.dataset.status === filter;
-        row.style.display = match ? '' : 'none';
-        if (match) row.style.animation = 'fadeInRow 0.3s ease';
-      }
-    });
-  });
-});
-
-/* =========================
-   SMOOTH SCROLL NAV
-   ========================= */
-document.querySelectorAll('.main-nav a, .quick-links a, .btn-secondary').forEach(link => {
-  link.addEventListener('click', (e) => {
-    const href = link.getAttribute('href');
-    if (href && href.startsWith('#')) {
-      e.preventDefault();
-      const target = document.querySelector(href);
-      if (target) {
-        const headerHeight = document.querySelector('.site-header').offsetHeight;
-        const targetPos = target.getBoundingClientRect().top + window.scrollY - headerHeight - 16;
-        window.scrollTo({ top: targetPos, behavior: 'smooth' });
-        document.getElementById('nav-toggle').checked = false;
-      }
-    }
-  });
-});
-
-/* =========================
-   SCROLL REVEAL ANIMATION
-   ========================= */
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('visible');
-      observer.unobserve(entry.target);
-    }
-  });
-}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
-
-document.querySelectorAll('.card, .news-card, section > h2, .about, .map, .table-wrap, .map-section').forEach(el => {
-  el.style.opacity = '0';
-  el.style.transform = 'translateY(20px)';
-  el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
-  observer.observe(el);
-});
-
-const style = document.createElement('style');
-style.textContent = `
-  .card.visible, .news-card.visible, section > h2.visible, .about.visible, .map.visible, .table-wrap.visible, .map-section.visible {
-    opacity: 1 !important;
-    transform: translateY(0) !important;
-  }
-  @keyframes fadeInRow {
-    from { opacity: 0; transform: translateX(-10px); }
-    to { opacity: 1; transform: translateX(0); }
-  }
-`;
-document.head.appendChild(style);
-
-/* =========================
-   MOBILE MENU TOGGLE
-   ========================= */
-const navToggle = document.getElementById('nav-toggle');
-if (navToggle) {
-  navToggle.addEventListener('change', () => {
-    document.body.style.overflow = navToggle.checked ? 'hidden' : '';
-  });
-}
-
-console.log('Liman Günlüğü TR yüklendi ✓');
-
-<!-- Leaflet JS (önce yüklenmeli) -->
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-
-<script>
-/* =========================
-   LEAFLET MAP INITIALIZATION
-   ========================= */
-(function() {
-  const mapEl = document.getElementById('map');
-  if (!mapEl || !window.L) return;
-
-  // Gemiler verisini template'den al (data attribute ile)
-  const shipsData = {{ gemi_listesi | tojson }};
-
-  // Türkiye merkezli başlangıç
-  const map = L.map('map', {
-    center: [39.0, 35.0],
-    zoom: 6,
-    zoomControl: true,
-    scrollWheelZoom: true
-  });
-
-  // OpenStreetMap tile layer
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-    maxZoom: 18
-  }).addTo(map);
-
-  // Tip renkleri
-  const typeColors = {
-    tanker: '#0E7C86',
-    cargo: '#14633A',
-    other: '#6A1B9A'
-  };
-
-  // Durum ikonları (SVG marker)
-  function createShipIcon(type, status) {
-    const color = typeColors[type] || '#0E7C86';
-    const statusClass = status || '';
-    const svg = `
-      <svg class="ship-marker ${type} ${statusClass}" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M22 18.5V6a2 2 0 0 0-1.18-1.82l-6.5-2.5a2 2 0 0 0-1.64 0l-6.5 2.5A2 2 0 0 0 2 6v12.5a2 2 0 0 0 1.18 1.82l6.5 2.5a2 2 0 0 0 1.64 0l6.5-2.5A2 2 0 0 0 22 18.5z"/>
-        <path d="M6 14h12M12 10v8"/>
-      </svg>
-    `;
-    return L.divIcon({
-      className: 'ship-icon',
-      html: svg,
-      iconSize: [28, 28],
-      iconAnchor: [14, 14],
-      popupAnchor: [0, -14]
-    });
-  }
-
-  // Gemileri haritaya ekle
-  let added = 0;
-  shipsData.forEach(ship => {
-    // Lat/lon varsa kullan, yoksa konum string'inden tahmin et
-    let lat = ship.lat || ship.latitude;
-    let lon = ship.lon || ship.longitude;
-
-    // Eğer lat/lon yoksa, konum string'inden kabaca tahmin et
-    if ((!lat || !lon) && ship.konum) {
-      const loc = ship.konum.toLowerCase();
-      if (loc.includes('istanbul') || loc.includes('boğaz') || loc.includes('marmara') || loc.includes('ambarlı') || loc.includes('kumport') || loc.includes('haydarpaşa') || loc.includes('yenikapı')) {
-        lat = 41.0 + (Math.random() - 0.5) * 0.3; lon = 29.0 + (Math.random() - 0.5) * 0.3;
-      } else if (loc.includes('izmir') || loc.includes('alıağa') || loc.includes('ege') || loc.includes('körfez')) {
-        lat = 38.4 + (Math.random() - 0.5) * 0.2; lon = 26.8 + (Math.random() - 0.5) * 0.2;
-      } else if (loc.includes('mersin') || loc.includes('iskenderun') || loc.includes('akdeniz') || loc.includes('mip') || loc.includes('petkim') || loc.includes('tuzla')) {
-        lat = 36.8 + (Math.random() - 0.5) * 0.2; lon = 34.8 + (Math.random() - 0.5) * 0.2;
-      } else if (loc.includes('samsun') || loc.includes('karadeniz')) {
-        lat = 41.3 + (Math.random() - 0.5) * 0.1; lon = 36.3 + (Math.random() - 0.5) * 0.1;
-      } else if (loc.includes('tekirdağ') || loc.includes('marmara ereğlisi') || loc.includes('pendik')) {
-        lat = 40.9 + (Math.random() - 0.5) * 0.1; lon = 27.5 + (Math.random() - 0.5) * 0.1;
-      }
-    }
-
-    if (lat && lon) {
-      const marker = L.marker([parseFloat(lat), parseFloat(lon)], {
-        icon: createShipIcon(ship.tip_class, ship.durum_class)
-      });
-
-      const popupContent = `
-        <div class="ship-popup">
-          <h4>${ship.ad}</h4>
-          <div class="row"><span class="label">Tip:</span> <span class="value">${ship.tip}</span></div>
-          <div class="row"><span class="label">Durum:</span> <span class="value">${ship.durum}</span></div>
-          <div class="row"><span class="label">Konum:</span> <span class="value">${ship.konum}</span></div>
-          <div class="row"><span class="label">Hedef:</span> <span class="value">${ship.hedef}</span></div>
-          <div class="row"><span class="label">AIS:</span> <span class="value">${ship.ais}</span></div>
-          <div class="row"><span class="label">Boy:</span> <span class="value">${ship.boy} m</span></div>
-        </div>
-      `;
-      marker.bindPopup(popupContent);
-      marker.addTo(map);
-      added++;
-    }
-  });
-
-  console.log(`Haritaya ${added} gemi eklendi`);
-
-  // Eğer hiç gemi eklenmedeyse, varsayılan görünüm
-  if (added === 0) {
-    map.setView([39.0, 35.0], 6);
-  }
-
-  // Global erişim için
-  window.limanMap = map;
-})();
-</script>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
