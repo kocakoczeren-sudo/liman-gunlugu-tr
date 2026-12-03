@@ -83,6 +83,10 @@ nav a:hover{opacity:1;color:var(--acc);text-decoration:none}
 .quick-links{display:flex;gap:16px;font-size:14px;font-weight:500}
 .quick-links a{color:var(--acc)}
 
+/* SKIP LINK */
+.skip-link{position:absolute;top:-100%;left:16px;background:var(--acc);color:#fff;padding:8px 16px;border-radius:4px;z-index:1000;font-weight:600;text-decoration:none}
+.skip-link:focus{top:16px}
+
 /* GRID - Durum paneli */
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:24px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:8px}
@@ -108,8 +112,6 @@ nav a:hover{opacity:1;color:var(--acc);text-decoration:none}
 .impact-label{font-size:12px;font-weight:700;color:var(--i);text-transform:uppercase;letter-spacing:.04em}
 .impact-text{font-size:14px;color:var(--ink);line-height:1.6}
 .impact-disclaimer{font-size:11px;color:var(--mut);font-style:italic;border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
-.read-link{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:14px;color:var(--acc);text-decoration:none;padding-top:4px}
-.read-link:hover{text-decoration:underline}
 
 /* HARİTA BÖLÜMÜ */
 .section-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
@@ -129,6 +131,7 @@ nav a:hover{opacity:1;color:var(--acc);text-decoration:none}
 .ship-table th{background:var(--bg);font-weight:600;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.06em;position:sticky;top:0}
 .ship-table tbody tr:hover{background:var(--bg)}
 .ship-table tbody tr:last-child td{border-bottom:none}
+.ship-table tbody tr.highlighted{background:var(--ib);animation:highlightRow 1s ease}
 .type-badge,.status-badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;text-transform:uppercase}
 .type-badge.tanker{background:#E8F0F8;color:#0E7C86}
 .type-badge.cargo{background:#E3F4EA;color:#14633A}
@@ -138,7 +141,7 @@ nav a:hover{opacity:1;color:var(--acc);text-decoration:none}
 .status-badge.underway{background:#E8F0F8;color:#0E7C86}
 .ais-text{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:var(--mut);max-width:200px;overflow:hidden;text-overflow:ellipsis}
 
-/* HAKKINDA */
+/* HAKKINDA / NASIL HAZIRLANDI */
 .about{background:var(--hero);color:var(--ht);border-radius:12px;padding:28px;margin-top:32px}
 .about h2{color:#fff;font-size:22px;margin-bottom:12px}
 .about p{margin:0 0 12px;max-width:800px;line-height:1.7}
@@ -147,6 +150,16 @@ nav a:hover{opacity:1;color:var(--acc);text-decoration:none}
 .links{margin-top:16px;font-size:14px}
 .links a{color:var(--acc);margin-right:12px}
 .links a:last-child{margin-right:0}
+
+.prep-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin:16px 0}
+.stat{background:rgba(255,255,255,0.08);border-radius:8px;padding:16px;text-align:center}
+.stat-value{display:block;font-size:28px;font-weight:700;color:var(--acc);line-height:1.2}
+.stat-label{display:block;font-size:12px;color:var(--mut);margin-top:4px}
+.error-details{margin-top:16px;padding:12px;background:rgba(255,255,255,0.05);border-radius:8px;font-size:13px}
+.error-details summary{cursor:pointer;font-weight:600;color:var(--w);margin-bottom:8px}
+.error-details ul{margin:0;padding-left:20px}
+.error-details li{margin:4px 0}
+.prep-note{margin-top:16px;font-size:13px;color:var(--mut);font-style:italic}
 
 /* FOOTER */
 footer{border-top:1px solid var(--line);background:var(--card);font-size:13px;color:var(--mut);margin-top:40px}
@@ -192,9 +205,19 @@ footer .bar{padding-top:16px;padding-bottom:16px}
 .btn-secondary:hover{background:var(--ib);color:var(--i);text-decoration:none}
 
 /* MODAL EK STİLLER */
-.modal-icon{flex-shrink:0}
+.modal{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:20px}
+.modal.open{display:flex}
+.modal-backdrop{position:absolute;inset:0;background:rgba(0,0,0,0.5);backdrop-filter:blur(2px)}
+.modal-content{position:relative;background:var(--card);border-radius:16px;max-width:520px;width:100%;max-height:85vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.3);animation:modalIn 0.2s ease}
+@keyframes modalIn{from{opacity:0;transform:scale(0.95)}to{opacity:1;transform:scale(1)}}
+.modal-close{position:absolute;top:12px;right:16px;width:36px;height:36px;border:none;background:var(--bg);color:var(--ink);border-radius:50%;font-size:22px;line-height:1;cursor:pointer;z-index:1;transition:background .15s}
+.modal-close:hover{background:var(--line)}
+.modal-header{display:flex;align-items:flex-start;gap:16px;padding:20px 20px 0}
+.modal-icon{flex-shrink:0;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--status-icon)}
+.modal-icon svg{color:var(--icon-color)}
+.modal-header h2{margin:0 0 4px;font-size:18px;color:var(--ink)}
 .modal-badge{font-size:12px}
-.modal-body{display:flex;flex-direction:column;gap:12px}
+.modal-body{padding:0 20px 20px;display:flex;flex-direction:column;gap:12px}
 .modal-main-value{font-size:18px;font-weight:700;color:var(--ink)}
 .modal-detail{font-size:14px;color:var(--mut);line-height:1.6}
 .modal-source{font-size:12px;font-weight:600;color:var(--acc);text-transform:uppercase;letter-spacing:.04em}
@@ -205,3 +228,24 @@ footer .bar{padding-top:16px;padding-bottom:16px}
 
 /* STATUS CARD CLICK HINT */
 .click-hint{font-size:11px;color:var(--mut);align-self:flex-end;padding-top:4px}
+
+/* ANIMATIONS */
+@keyframes highlightRow{
+  0%{background:var(--ib)}
+  50%{background:var(--ib)}
+  100%{background:transparent}
+}
+@keyframes fadeInRow{
+  from{opacity:0;transform:translateX(-10px)}
+  to{opacity:1;transform:translateX(0)}
+}
+
+/* SCROLL REVEAL */
+.reveal{opacity:0;transform:translateY(20px);transition:opacity 0.6s ease, transform 0.6s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* LEAFLET OVERRIDES */
+.leaflet-container{font-family:inherit}
+.leaflet-popup-content-wrapper{border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,0.15)}
+.leaflet-popup-tip{box-shadow:0 8px 32px rgba(0,0,0,0.15)}
+.leaflet-control-attribution{font-size:11px}

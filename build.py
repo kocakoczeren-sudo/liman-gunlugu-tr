@@ -22,10 +22,13 @@ def render_template(template_path: Path, data: dict) -> str:
         key = match.group(1).strip()
         value = data.get(key)
         if isinstance(value, list):
-            return json.dumps(value, ensure_ascii=False)
+            json_str = json.dumps(value, ensure_ascii=False)
         elif isinstance(value, dict):
-            return json.dumps(value, ensure_ascii=False)
-        return str(value) if value is not None else ""
+            json_str = json.dumps(value, ensure_ascii=False)
+        else:
+            return str(value) if value is not None else ""
+        # Escape </ to <\/ to prevent breaking out of <script> tag
+        return json_str.replace("</", "<\\/")
 
     template = re.sub(r"\{\{\s*(\w+)\s*\|\s*tojson\s*\}\}", replace_tojson, template)
 
@@ -45,6 +48,64 @@ def render_template(template_path: Path, data: dict) -> str:
     template = re.sub(
         r"{% for haber in haberler %}(.*?){% endfor %}",
         replace_for_loop,
+        template,
+        flags=re.DOTALL
+    )
+
+    # Handle {% for ship in gemi_listesi %}...{% endfor %}
+    def replace_ship_loop(match):
+        loop_content = match.group(1)
+        items = data.get("gemi_listesi", [])
+        result = []
+        for item in items:
+            item_html = loop_content
+            for key, value in item.items():
+                item_html = item_html.replace(f"{{{{ ship.{key} }}}}", str(value))
+            result.append(item_html)
+        return "".join(result)
+
+    template = re.sub(
+        r"{% for ship in gemi_listesi %}(.*?){% endfor %}",
+        replace_ship_loop,
+        template,
+        flags=re.DOTALL
+    )
+
+    # Handle {% if duzeltildi %}...{% endif %}
+    def replace_if(match):
+        condition = match.group(1).strip()
+        content = match.group(2)
+        # Simple condition evaluation
+        if condition == "duzeltildi":
+            return content if data.get("duzeltildi") else ""
+        elif condition == "hazirlama.hata_detay":
+            # Check if list is non-empty
+            hata_detay = data.get("hazirlama", {}).get("hata_detay", [])
+            return content if hata_detay else ""
+        return ""
+
+    template = re.sub(
+        r"{% if ([\w.]+) %}(.*?){% endif %}",
+        replace_if,
+        template,
+        flags=re.DOTALL
+    )
+
+    # Handle {% for err in hazirlama.hata_detay %}...{% endfor %}
+    def replace_hata_loop(match):
+        loop_content = match.group(1)
+        items = data.get("hazirlama", {}).get("hata_detay", [])
+        result = []
+        for item in items:
+            item_html = loop_content
+            for key, value in item.items():
+                item_html = item_html.replace(f"{{{{ err.{key} }}}}", str(value))
+            result.append(item_html)
+        return "".join(result)
+
+    template = re.sub(
+        r"{% for err in hazirlama\.hata_detay %}(.*?){% endfor %}",
+        replace_hata_loop,
         template,
         flags=re.DOTALL
     )

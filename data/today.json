@@ -1,15 +1,15 @@
 {
-  "tarih": "2 Aralık 2026",
-  "gun": "Çarşamba",
-  "saat": "23:52",
-  "bulten_no": "336",
+  "tarih": "3 Aralık 2026",
+  "gun": "Perşembe",
+  "saat": "23:17",
+  "bulten_no": "337",
   "haber_sayisi": 3,
   "hava": {
     "baslik": "Hava Uyarıları",
-    "ozet": "Uyarı yok",
-    "seviye": "Normal",
-    "seviye_class": "ok",
-    "detay": "MGM · Aktif uyarı bulunamadı"
+    "ozet": "Karlı · Yağmurlu",
+    "seviye": "Dikkat",
+    "seviye_class": "warn",
+    "detay": "Yağmur: Antalya, Trabzon"
   },
   "bogaz": {
     "baslik": "Boğaz Geçişleri",
@@ -18,9 +18,16 @@
     "seviye_class": "ok",
     "detay": "KEGM · Aktif kısıtlama yok"
   },
+  "grev": {
+    "baslik": "Grev Bayrağı",
+    "ozet": "Grev/eylem haberi",
+    "seviye": "İzle",
+    "seviye_class": "warn",
+    "detay": "Ekonomim · Grev/eylem haberi · <a href='https://www.ekonomim.com/havacilik/10-havalimaninda-calisma-ruhsati-vardi-turk-havacilik-sirketi-faaliyetlerine-son-verdi-haberi-935243' target='_blank' rel='noopener'>Kaynak</a>"
+  },
   "gemiler": {
     "baslik": "Limandaki Gemiler",
-    "ozet": "127 gemi",
+    "ozet": "8 gemi",
     "seviye": "Normal",
     "seviye_class": "info",
     "detay": "Rıhtımda · demirde · seyirde (AIS)"
@@ -28,34 +35,37 @@
   "gemi_sayisi": "8",
   "haberler": [
     {
-      "baslik": "MED EMRE’nin kara kutusu bulundu",
-      "ozet": "İbiza açıklarında alabora olan MED EMRE tankerinin seyir veri kaydedicisine (VDR) ait yüzer kapsül denizden alındı.",
-      "link": "https://www.denizhaber.com/med-emrenin-kara-kutusu-bulundu/128003",
-      "kaynak": "Denizhaber",
+      "baslik": "Kilyos’ta Karaya Oturan Gemiye Gıda Malzemesi Gönderildi",
+      "ozet": "Kilyos’ta Karaya Oturan Gemiye Gıda Malzemesi GönderildiSarıyer’in Kilyos açıklarında fırtınada sürüklenerek karaya oturan \"Alya Beren\" adlı kargo gemisinde mahsur kalan 10 mürettebat için Kıyı Emniyeti Genel Müdürlüğü gıda malzemesi gönderdi.",
+      "link": "https://www.virahaber.com/kilyosta-karaya-oturan-gemiye-gida-malzemesi-gonderildi-77726h.htm",
+      "kaynak": "Virahaber",
       "seviye": "Yüksek",
       "seviye_class": "bad",
-      "ai_ozet": "MED EMRE’nin kara kutusu bulundu",
-      "etki_yorum": "Etkilenen geminin seferini takip edin; yükünüz o gemideyse alternatif sefer/liman rezervasyonu yapın."
+      "ai_ozet": "Kilyos’ta Karaya Oturan Gemiye Gıda Malzemesi Gönderildi",
+      "etki_yorum": "Hacim artışı/azalması depolama alanını etkiler; boş konteyner iade/çıkış planınızı gözden geçirin.",
+      "saat": "16:48"
     },
     {
-      "baslik": "Yeni Ford Ranger Raptor ile Her Yol Maceraya Açılıyor",
-      "ozet": "Ford Ranger Raptor serisinin yenilenen 3.0L AT modeli kullanıcılarıyla buluşuyor. Gücü, dayanıklılığı ve ileri teknolojileri bünyesinde harmanlayan Yeni Raptor, yüksek performans ve konfor talep eden macerasever pick-up kullanıcılarına hitap ediyor.",
-      "link": "https://www.lojiport.com/yeni-ford-ranger-raptor-ile-her-yol-maceraya-aciliyor-120474h.htm",
-      "kaynak": "Lojiport",
+      "baslik": "Turkish Cargo ve Shenzhen Havalimanı Grubu mutabakat zaptı imzaladı",
+      "ozet": "Türk Hava Yolları'nın küresel hava kargo markası Turkish Cargo ile Shenzhen Airport (Group) Co., Ltd., iş birliklerini geliştirmek ve yeni iş birliği fırsatlarını değerlendirmek üzere Mutabakat Zaptı imzaladı. Anlaşma, 30 Kasım 2026 tarihinde Shenzhe...",
+      "link": "https://lojistikhatti.com/haber/2026/12/turkish-cargo-ve-shenzhen-havalimani-grubu-mutabakat-zapti-imzaladi",
+      "kaynak": "Lojistik Hattı",
       "seviye": "Orta",
       "seviye_class": "warn",
-      "ai_ozet": "Yeni Ford Ranger Raptor ile Her Yol Maceraya Açılıyor",
-      "etki_yorum": "Haber içeriği operasyonel planlamayı etkileyebilir; detayları kaynaktan doğrulayın ve risk değerlendirmesi yapın."
+      "ai_ozet": "Turkish Cargo ve Shenzhen Havalimanı Grubu mutabakat zaptı imzaladı",
+      "etki_yorum": "Hacim artışı/azalması depolama alanını etkiler; boş konteyner iade/çıkış planınızı gözden geçirin.",
+      "saat": "15:40"
     },
     {
-      "baslik": "Google'dan 17 milyar dolarlık yeni veri merkezi yatırımı",
-      "ozet": "Google, ABD&#039;nin Georgia eyaletinde 17 milyar dolarlık yatırımla yeni bir veri merkezi kampüsü kuracağını duyurdu.",
-      "link": "https://www.ekonomim.com/ekonomi/googledan-17-milyar-dolarlik-yeni-veri-merkezi-yatirimi-haberi-934980",
+      "baslik": "Bünyamin Sürmeli İstanbul'a kar için tarih verdi: Bu ilçelerde beyaz örtü görülebilir",
+      "ozet": "Meteoroloji Editörü Bünyamin Sürmeli, İstanbul&#039;da beklenen kar yağışı için tarih verirken bazı ilçelerde ince bir beyaz örtü oluşabileceğini söyledi, kar ihtimalinin yüksek olduğu bölgeleri tek tek sıraladı.",
+      "link": "https://www.ekonomim.com/gundem/bunyamin-surmeli-istanbula-kar-icin-tarih-verdi-bu-ilcelerde-beyaz-ortu-gorulebilir-haberi-935237",
       "kaynak": "Ekonomim",
       "seviye": "Düşük",
       "seviye_class": "ok",
-      "ai_ozet": "Google'dan 17 milyar dolarlık yeni veri merkezi yatırımı",
-      "etki_yorum": "Haber içeriği operasyonel planlamayı etkileyebilir; detayları kaynaktan doğrulayın ve risk değerlendirmesi yapın."
+      "ai_ozet": "Bünyamin Sürmeli İstanbul'a kar için tarih verdi: Bu ilçelerde beyaz örtü görülebilir",
+      "etki_yorum": "Haber içeriği operasyonel planlamayı etkileyebilir; detayları kaynaktan doğrulayın ve risk değerlendirmesi yapın.",
+      "saat": "21:25"
     }
   ],
   "gemi_listesi": [
@@ -68,7 +78,9 @@
       "konum": "Ambarlı Limanı - Kumport",
       "hedef": "Gebze → Aliağa",
       "ais": "Moored at Kumport berth 12",
-      "boy": "366"
+      "boy": "366",
+      "lat": "40.95",
+      "lon": "28.95"
     },
     {
       "ad": "CMA CGM ZHENG HE",
@@ -79,7 +91,9 @@
       "konum": "Mersin Uluslararası Liman (MIP)",
       "hedef": "İskenderun → Port Said",
       "ais": "Loading at MIP berth 4",
-      "boy": "399"
+      "boy": "399",
+      "lat": "36.78",
+      "lon": "34.62"
     },
     {
       "ad": "MT GOLAR BEAR",
@@ -90,7 +104,9 @@
       "konum": "İzmir Körfezi - Aliağa",
       "hedef": "Aliağa LNG Terminali",
       "ais": "At anchor waiting for berth",
-      "boy": "294"
+      "boy": "294",
+      "lat": "38.50",
+      "lon": "26.90"
     },
     {
       "ad": "BOSPHORUS EXPRESS",
@@ -101,7 +117,9 @@
       "konum": "Marmara Denizi - Boğaz giriş",
       "hedef": "Haydarpaşa → Trieste",
       "ais": "Northbound 12.4 kn",
-      "boy": "186"
+      "boy": "186",
+      "lat": "40.90",
+      "lon": "29.10"
     },
     {
       "ad": "BULK PATRIOT",
@@ -112,7 +130,9 @@
       "konum": "İskenderun Körfezi",
       "hedef": "İskenderun → Rotterdam",
       "ais": "Waiting for loading orders",
-      "boy": "229"
+      "boy": "229",
+      "lat": "36.58",
+      "lon": "35.90"
     },
     {
       "ad": "TURKIYE MARMARA",
@@ -123,7 +143,9 @@
       "konum": "Yenikapı İskelesi",
       "hedef": "Yenikapı ↔ Bandırma",
       "ais": "Docked at Yenikapi",
-      "boy": "160"
+      "boy": "160",
+      "lat": "41.00",
+      "lon": "28.95"
     },
     {
       "ad": "SEA ROAD 1",
@@ -134,7 +156,9 @@
       "konum": "Tekirdağ - Marmara Ereğlisi",
       "hedef": "Tekirdağ → Pendik",
       "ais": "Eastbound 14.2 kn",
-      "boy": "179"
+      "boy": "179",
+      "lat": "40.98",
+      "lon": "27.50"
     },
     {
       "ad": "CRYSTAL STAR",
@@ -145,7 +169,18 @@
       "konum": "Tuzla - Petkim Limanı",
       "hedef": "Tuzla → Antwerpen",
       "ais": "Discharging at Petkim",
-      "boy": "183"
+      "boy": "183",
+      "lat": "40.82",
+      "lon": "29.35"
     }
-  ]
+  ],
+  "hazirlama": {
+    "kaynak_kontrol": 12,
+    "toplanan_haber": 42,
+    "uygun_bulunan": 3,
+    "gosterilen": 3,
+    "ozet_sayisi": 0,
+    "hata_kaynak": 2,
+    "hata_detay": []
+  }
 }
