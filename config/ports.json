@@ -1,0 +1,56 @@
+{
+  "ports": [
+    {
+      "name": "Ambarlı Limanı",
+      "code": "TRAMB",
+      "city": "İstanbul",
+      "region": "Marmara",
+      "lat": 40.95,
+      "lon": 28.95,
+      "terminals": ["Kumport", "Mardas", "Ambarlı Limanı", "DP World Yarımca"]
+    },
+    {
+      "name": "Gebze-Derince Limanı (Kocaeli)",
+      "code": "TRDER",
+      "city": "Kocaeli",
+      "region": "Marmara",
+      "lat": 40.77,
+      "lon": 29.83,
+      "terminals": ["Derince Limanı", "Gebze Limanı", "Eregli Demir Çelik"]
+    },
+    {
+      "name": "Mersin Uluslararası Liman (MIP)",
+      "code": "TRMER",
+      "city": "Mersin",
+      "region": "Akdeniz",
+      "lat": 36.78,
+      "lon": 34.62,
+      "terminals": ["MIP", "Petkim", "Mersin Serbest Bölgesi"]
+    },
+    {
+      "name": "İzmir Limanı - Aliağa",
+      "code": "TRIZM",
+      "city": "İzmir",
+      "region": "Ege",
+      "lat": 38.50,
+      "lon": 26.90,
+      "terminals": ["Aliağa Limanı", "Nemport", "Socar", "Petkim Aliağa"]
+    },
+    {
+      "name": "İskenderun Limanı",
+      "code": "TRISK",
+      "city": "Hatay",
+      "region": "Akdeniz",
+      "lat": 36.58,
+      "lon": 35.90,
+      "terminals": ["İskenderun Limanı", "LimakPort", "Borçelik"]
+    }
+  ],
+  "ais_service": {
+    "name": "AISHub",
+    "docs_url": "https://www.aishub.net/api/",
+    "daily_limit": 50,
+    "rate_limit": "10 requests/minute",
+    "notes": "Günlük limit 10-50 istek: günde en fazla 5 istek at. İlk başarılı cevabı tests/sample_response.json olarak kaydet; geliştirme ve testlerde bu dosyayı kullan, gerçek API'yi sadece --live ile çağır."
+  }
+}

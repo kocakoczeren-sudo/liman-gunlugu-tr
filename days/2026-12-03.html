@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Liman Günlüğü TR · 3 Aralık 2026</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../vendor/leaflet/leaflet.css">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🇹🇷</text></svg>">
+<style>
+  #map { height: 400px; width: 100%; border-radius: 12px; }
+  .leaflet-container { font-family: inherit; }
+  .ship-marker { background: transparent; border: none; }
+  .ship-marker.tanker { color: #0E7C86; }
+  .ship-marker.cargo { color: #14633A; }
+  .ship-marker.other { color: #6A1B9A; }
+  .ship-marker.berthed { filter: drop-shadow(0 0 2px #14633A); }
+  .ship-marker.anchored { filter: drop-shadow(0 0 2px #7A4B00); }
+  .ship-marker.underway { filter: drop-shadow(0 0 2px #0E7C86); }
+  .ship-popup { min-width: 200px; }
+  .ship-popup h4 { margin: 0 0 8px; font-size: 14px; color: #0B2545; }
+  .ship-popup .row { display: flex; justify-content: space-between; margin: 4px 0; font-size: 12px; }
+  .ship-popup .label { color: #4A5B6D; }
+  .ship-popup .value { font-weight: 600; color: #0B2545; }
+</style>
+</head>
+<body>
+<a href="#main" class="skip-link">İçeriğe geç</a>
+
+<input type="checkbox" id="nav-toggle" hidden>
+<label class="nav-overlay" for="nav-toggle" aria-hidden="true"></label>
+
+<header class="site-header">
+  <div class="wrap bar">
+    <div class="logo">
+      <svg width="32" height="32" viewBox="0 0 100 100" role="img" aria-label="Liman Günlüğü TR logo">
+        <rect x="0" y="0" width="50" height="50" fill="#FFD700"/>
+        <rect x="50" y="0" width="50" height="50" fill="#000"/>
+        <rect x="0" y="50" width="50" height="50" fill="#000"/>
+        <rect x="50" y="50" width="50" height="50" fill="#FFD700"/>
+        <rect x="50" y="0" width="50" height="100" fill="#FFD700"/>
+        <rect x="50" y="0" width="16.66" height="100" fill="#0066CC"/>
+        <rect x="83.33" y="0" width="16.67" height="100" fill="#0066CC"/>
+      </svg>
+      <span>Liman Günlüğü <b>TR</b></span>
+    </div>
+    <nav class="main-nav">
+      <a href="../index.html">Bugün</a>
+      <a href="../archive.html">Arşiv</a>
+      <a href="../about.html">Nasıl çalışır</a>
+    </nav>
+    <label class="nav-toggle-btn" for="nav-toggle" aria-label="Menüyü aç/kapat">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+    </label>
+  </div>
+  <div class="wrap meta-bar">
+    <div class="kick">Sabah özeti · No. 337</div>
+    <div class="pub-time">Yayınlandı 23:13 · Türkiye saati</div>
+    <div class="quick-links">
+      <a href="#haberler">Haberler 3</a> ·
+      <a href="#harita">Harita · 8 gemi</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap"><main id="main">
+
+<!-- DURUM PANELİ - 4 Kart -->
+<section id="durum" class="grid" aria-label="Liman durumu">
+  <article class="card status-card">
+    <div class="status-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/><circle cx="12" cy="12" r="4"/><path d="M12 8v4l2 2"/></svg>
+    </div>
+    <div class="status-content">
+      <span class="lbl">Hava Uyarıları</span>
+      <span class="val">Karlı · Yağmurlu</span>
+      <span class="pill warn">Dikkat</span>
+      <span class="src">Yağmur: Antalya, Trabzon</span>
+    </div>
+  </article>
+
+  <article class="card status-card">
+    <div class="status-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12s5-4 10-4 10 4 10 4"/><path d="M4 16s5 4 10 4 10-4 10-4"/><path d="M12 4v16"/><path d="M8 12h8"/></svg>
+    </div>
+    <div class="status-content">
+      <span class="lbl">Boğaz Geçişleri</span>
+      <span class="val">Normal</span>
+      <span class="pill ok">Normal</span>
+      <span class="src">KEGM · Aktif kısıtlama yok</span>
+    </div>
+  </article>
+
+  <article class="card status-card">
+    <div class="status-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z"/><path d="M9 12h6M9 16h4"/></svg>
+    </div>
+    <div class="status-content">
+      <span class="lbl">Grev Bayrağı</span>
+      <span class="val">Grev/eylem haberi</span>
+      <span class="pill warn">İzle</span>
+      <span class="src">Ekonomim · Grev/eylem haberi · <a href='https://www.ekonomim.com/havacilik/10-havalimaninda-calisma-ruhsati-vardi-turk-havacilik-sirketi-faaliyetlerine-son-verdi-haberi-935243' target='_blank' rel='noopener'>Kaynak</a></span>
+    </div>
+  </article>
+
+  <article class="card status-card">
+    <div class="status-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 18.5V6a2 2 0 0 0-1.18-1.82l-6.5-2.5a2 2 0 0 0-1.64 0l-6.5 2.5A2 2 0 0 0 2 6v12.5a2 2 0 0 0 1.18 1.82l6.5 2.5a2 2 0 0 0 1.64 0l6.5-2.5A2 2 0 0 0 22 18.5z"/><path d="M6 14h12M12 10v8"/></svg>
+    </div>
+    <div class="status-content">
+      <span class="lbl">Limandaki Gemiler</span>
+      <span class="val">8 gemi</span>
+      <span class="pill info">Normal</span>
+      <span class="src">Rıhtımda · demirde · seyirde (AIS)</span>
+    </div>
+  </article>
+</section>
+
+<!-- HARİTA -->
+<section id="harita" class="map-section">
+  <div class="section-header">
+    <h2>Liman haritası</h2>
+    <div class="map-meta">
+      <span class="ais-source">Veri: AIS anlık görüntüsü · 8 gemi</span>
+      <span class="map-hint">Ctrl + kaydırma ile zoom · Sürükle ile hareket · Mobilde pinch</span>
+    </div>
+  </div>
+  <div class="map-legend">
+    <span class="legend-item"><span class="legend-dot tanker"></span>Tanker</span>
+    <span class="legend-item"><span class="legend-dot cargo"></span>Kargo</span>
+    <span class="legend-item"><span class="legend-dot berthed"></span>Rıhtımda</span>
+    <span class="legend-item"><span class="legend-dot anchored"></span>Demirde</span>
+    <span class="legend-item"><span class="legend-dot underway"></span>Seyirde</span>
+  </div>
+  <div class="map" id="map"></div>
+</section>
+
+<!-- HABERLER -->
+<section id="haberler">
+  <h2>Bugünün özeti</h2>
+  <div class="news">
+    
+    <article class="card news-card">
+      <div class="news-meta">
+        <span class="pill bad">Yüksek</span>
+        <span class="src">Virahaber</span>
+        <span class="src">16:48</span>
+      </div>
+      <h3><a href="https://www.virahaber.com/kilyosta-karaya-oturan-gemiye-gida-malzemesi-gonderildi-77726h.htm" target="_blank" rel="noopener">Kilyos’ta Karaya Oturan Gemiye Gıda Malzemesi Gönderildi</a></h3>
+      <p class="news-summary">Kilyos’ta Karaya Oturan Gemiye Gıda Malzemesi GönderildiSarıyer’in Kilyos açıklarında fırtınada sürüklenerek karaya oturan "Alya Beren" adlı kargo gemisinde mahsur kalan 10 mürettebat için Kıyı Emniyeti Genel Müdürlüğü gıda malzemesi gönderdi.</p>
+      <div class="impact">
+        {% if haber.ai_ozet and haber.ai_ozet != "Sadece başlık · önem başlıktan" %}
+        <div class="impact-row">
+          <span class="impact-label">🤖 Yapay zeka özeti</span>
+          <span class="impact-text">Kilyos’ta Karaya Oturan Gemiye Gıda Malzemesi Gönderildi</span>
+        </div>
+        <div class="impact-row">
+          <span class="impact-label">📋 Planlamacılar için etkisi</span>
+          <span class="impact-text">Hacim artışı/azalması depolama alanını etkiler; boş konteyner iade/çıkış planınızı gözden geçirin.</span>
+        </div>
+        {% else %}
+        <div class="impact-row">
+          <span class="impact-label">⚠️ Özet</span>
+          <span class="impact-text">Sadece başlık · önem başlıktan</span>
+        </div>
+        {% endif %}
+        <span class="impact-disclaimer">Liman Günlüğü yorumu — haber kaynağının görüşünü yansıtmayabilir.</span>
+      </div>
+      <div class="news-actions">
+        <a href="https://www.virahaber.com/kilyosta-karaya-oturan-gemiye-gida-malzemesi-gonderildi-77726h.htm" target="_blank" rel="noopener" class="btn-primary">Kaynağı oku →</a>
+      </div>
+    </article>
+    
+    <article class="card news-card">
+      <div class="news-meta">
+        <span class="pill warn">Orta</span>
+        <span class="src">Lojistik Hattı</span>
+        <span class="src">15:40</span>
+      </div>
+      <h3><a href="https://lojistikhatti.com/haber/2026/12/turkish-cargo-ve-shenzhen-havalimani-grubu-mutabakat-zapti-imzaladi" target="_blank" rel="noopener">Turkish Cargo ve Shenzhen Havalimanı Grubu mutabakat zaptı imzaladı</a></h3>
+      <p class="news-summary">Türk Hava Yolları'nın küresel hava kargo markası Turkish Cargo ile Shenzhen Airport (Group) Co., Ltd., iş birliklerini geliştirmek ve yeni iş birliği fırsatlarını değerlendirmek üzere Mutabakat Zaptı imzaladı. Anlaşma, 30 Kasım 2026 tarihinde Shenzhe...</p>
+      <div class="impact">
+        {% if haber.ai_ozet and haber.ai_ozet != "Sadece başlık · önem başlıktan" %}
+        <div class="impact-row">
+          <span class="impact-label">🤖 Yapay zeka özeti</span>
+          <span class="impact-text">Turkish Cargo ve Shenzhen Havalimanı Grubu mutabakat zaptı imzaladı</span>
+        </div>
+        <div class="impact-row">
+          <span class="impact-label">📋 Planlamacılar için etkisi</span>
+          <span class="impact-text">Hacim artışı/azalması depolama alanını etkiler; boş konteyner iade/çıkış planınızı gözden geçirin.</span>
+        </div>
+        {% else %}
+        <div class="impact-row">
+          <span class="impact-label">⚠️ Özet</span>
+          <span class="impact-text">Sadece başlık · önem başlıktan</span>
+        </div>
+        {% endif %}
+        <span class="impact-disclaimer">Liman Günlüğü yorumu — haber kaynağının görüşünü yansıtmayabilir.</span>
+      </div>
+      <div class="news-actions">
+        <a href="https://lojistikhatti.com/haber/2026/12/turkish-cargo-ve-shenzhen-havalimani-grubu-mutabakat-zapti-imzaladi" target="_blank" rel="noopener" class="btn-primary">Kaynağı oku →</a>
+      </div>
+    </article>
+    
+    <article class="card news-card">
+      <div class="news-meta">
+        <span class="pill ok">Düşük</span>
+        <span class="src">Ekonomim</span>
+        <span class="src">21:25</span>
+      </div>
+      <h3><a href="https://www.ekonomim.com/gundem/bunyamin-surmeli-istanbula-kar-icin-tarih-verdi-bu-ilcelerde-beyaz-ortu-gorulebilir-haberi-935237" target="_blank" rel="noopener">Bünyamin Sürmeli İstanbul'a kar için tarih verdi: Bu ilçelerde beyaz örtü görülebilir</a></h3>
+      <p class="news-summary">Meteoroloji Editörü Bünyamin Sürmeli, İstanbul&#039;da beklenen kar yağışı için tarih verirken bazı ilçelerde ince bir beyaz örtü oluşabileceğini söyledi, kar ihtimalinin yüksek olduğu bölgeleri tek tek sıraladı.</p>
+      <div class="impact">
+        {% if haber.ai_ozet and haber.ai_ozet != "Sadece başlık · önem başlıktan" %}
+        <div class="impact-row">
+          <span class="impact-label">🤖 Yapay zeka özeti</span>
+          <span class="impact-text">Bünyamin Sürmeli İstanbul'a kar için tarih verdi: Bu ilçelerde beyaz örtü görülebilir</span>
+        </div>
+        <div class="impact-row">
+          <span class="impact-label">📋 Planlamacılar için etkisi</span>
+          <span class="impact-text">Haber içeriği operasyonel planlamayı etkileyebilir; detayları kaynaktan doğrulayın ve risk değerlendirmesi yapın.</span>
+        </div>
+        {% else %}
+        <div class="impact-row">
+          <span class="impact-label">⚠️ Özet</span>
+          <span class="impact-text">Sadece başlık · önem başlıktan</span>
+        </div>
+        {% endif %}
+        <span class="impact-disclaimer">Liman Günlüğü yorumu — haber kaynağının görüşünü yansıtmayabilir.</span>
+      </div>
+      <div class="news-actions">
+        <a href="https://www.ekonomim.com/gundem/bunyamin-surmeli-istanbula-kar-icin-tarih-verdi-bu-ilcelerde-beyaz-ortu-gorulebilir-haberi-935237" target="_blank" rel="noopener" class="btn-primary">Kaynağı oku →</a>
+      </div>
+    </article>
+    
+  </div>
+</section>
+
+<!-- NASIL HAZIRLANDI -->
+<section id="nasil-hazirlan" class="about">
+  <h2>Bu yayının nasıl hazırlandığı</h2>
+  <div class="prep-stats">
+    <div class="stat"><span class="stat-value">12</span><span class="stat-label">Kaynak kontrol edildi</span></div>
+    <div class="stat"><span class="stat-value">42</span><span class="stat-label">Haber toplandı</span></div>
+    <div class="stat"><span class="stat-value">3</span><span class="stat-label">Uygun bulundu</span></div>
+    <div class="stat"><span class="stat-value">3</span><span class="stat-label">Gösterilen</span></div>
+    <div class="stat"><span class="stat-value">0</span><span class="stat-label">Yapay zeka özetlendi</span></div>
+    <div class="stat"><span class="stat-value">2</span><span class="stat-label">Hata veren kaynak</span></div>
+  </div>
+  {% if hazirlama.hata_detay %}
+  <details class="error-details">
+    <summary>Hata veren kaynaklar</summary>
+    <ul>
+      {% for err in hazirlama.hata_detay %}
+      <li>{{ err.kaynak }}: {{ err.hata }}</li>
+      {% endfor %}
+    </ul>
+  </details>
+  {% endif %}
+  <p class="prep-note">Veriler sabah anlık görüntüsüdür, canlı sistem değildir. Her zaman <strong>haberin aslını kontrol edin</strong>.</p>
+</section>
+
+</main></div>
+
+<footer>
+  <div class="wrap bar">
+    <span>Bağımsız, resmî olmayan portfolyo projesi</span>
+    <span>Çerez yok · Takip yok · GitHub Pages'de barınıyor</span>
+  </div>
+</footer>
+
+<script src="../vendor/leaflet/leaflet.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>
