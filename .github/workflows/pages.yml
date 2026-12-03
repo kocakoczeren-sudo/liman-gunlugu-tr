@@ -33,10 +33,11 @@ jobs:
       - name: Collect news
         run: python collect_news.py
 
-      - name: Generate today.json
-        run: python generate_today.py
+      - name: Generate today.json (canlı API ile)
+        run: python generate_today.py --live
         env:
           AIS_API_KEY: ${{ secrets.AIS_API_KEY }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
 
       - name: Build site
         run: python build.py
