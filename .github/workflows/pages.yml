@@ -2,7 +2,7 @@ name: Deploy to GitHub Pages
 
 on:
   schedule:
-    - cron: '0 6 * * *'  # Her gün 06:00 UTC (09:00 Türkiye saati)
+    - cron: '30 3 * * *'  # Her gün 03:30 UTC (06:30 Türkiye saati)
   workflow_dispatch:      # Manuel tetikleme için
 
 permissions:
