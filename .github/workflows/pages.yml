@@ -28,7 +28,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install feedparser requests
+          pip install feedparser requests jinja2
 
       - name: Collect news
         run: python collect_news.py
