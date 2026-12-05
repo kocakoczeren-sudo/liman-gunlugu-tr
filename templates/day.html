@@ -47,6 +47,7 @@
     </div>
     <nav class="main-nav">
       <a href="../index.html">Bugün</a>
+      <a href="#tum-haberler">Tüm haberler</a>
       <a href="../archive.html">Arşiv</a>
       <a href="../about.html">Nasıl çalışır</a>
     </nav>
@@ -173,6 +174,43 @@
     </article>
     {% endfor %}
   </div>
+
+  <!-- TÜM HABERLER - Collapsible -->
+  {% if tum_haberler and tum_haberler|length > haberler|length %}
+  <details id="tum-haberler" class="all-news-collapse">
+    <summary>
+      <span>Tüm haberler ({{ tum_haberler|length }})</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+    </summary>
+    <div class="all-news-list">
+      {% for haber in tum_haberler %}
+      {% if loop.index > 3 %}
+      <article class="card news-card compact">
+        <div class="news-meta">
+          <span class="pill {{ haber.seviye_class }}">{{ haber.seviye }}</span>
+          <span class="src">{{ haber.kaynak }}</span>
+          <span class="src">{{ haber.saat }}</span>
+        </div>
+        <h4><a href="{{ haber.link }}" target="_blank" rel="noopener">{{ haber.baslik }}</a></h4>
+        {% if haber.ai_ozet and haber.ai_ozet != "Sadece başlık · önem başlıktan" %}
+        <div class="impact-row compact">
+          <span class="impact-label">🤖</span>
+          <span class="impact-text">{{ haber.ai_ozet }}</span>
+        </div>
+        <div class="impact-row compact">
+          <span class="impact-label">📋</span>
+          <span class="impact-text">{{ haber.etki_yorum }}</span>
+        </div>
+        {% endif %}
+        <div class="news-actions">
+          <a href="{{ haber.link }}" target="_blank" rel="noopener" class="btn-primary">Kaynağı oku →</a>
+        </div>
+      </article>
+      {% endif %}
+      {% endfor %}
+    </div>
+  </details>
+  {% endif %}
 </section>
 
 <!-- NASIL HAZIRLANDI -->
