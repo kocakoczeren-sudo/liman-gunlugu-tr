@@ -249,3 +249,24 @@ footer .bar{padding-top:16px;padding-bottom:16px}
 .leaflet-popup-content-wrapper{border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,0.15)}
 .leaflet-popup-tip{box-shadow:0 8px 32px rgba(0,0,0,0.15)}
 .leaflet-control-attribution{font-size:11px}
+
+/* TÜM HABERLER COLLAPSIBLE */
+.all-news-collapse{margin-top:24px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.all-news-collapse summary{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;cursor:pointer;font-weight:600;color:var(--ink);list-style:none;user-select:none}
+.all-news-collapse summary::-webkit-details-marker{display:none}
+.all-news-collapse summary svg{flex-shrink:0;width:16px;height:16px;color:var(--mut);transition:transform 0.2s}
+.all-news-collapse[open] summary svg{transform:rotate(180deg)}
+.all-news-collapse summary:hover{background:var(--bg)}
+.all-news-list{padding:0 20px 20px;display:flex;flex-direction:column;gap:12px}
+.news-card.compact{padding:14px}
+.news-card.compact h4{margin:0 0 8px;font-size:15px;font-weight:600}
+.news-card.compact .news-summary{margin:8px 0;font-size:13px;color:var(--mut)}
+.news-card.compact .impact-row.compact{display:flex;align-items:flex-start;gap:8px;margin:6px 0;font-size:12px;color:var(--mut)}
+.news-card.compact .impact-row.compact .impact-label{flex-shrink:0;font-weight:600;color:var(--i)}
+.news-card.compact .news-actions{padding-top:8px;margin-top:8px}
+
+/* MAP PLACEHOLDER / ERROR */
+.map-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:20px;text-align:center;color:var(--mut);background:var(--map);border-radius:12px}
+.map-placeholder svg{margin-bottom:12px;opacity:0.5}
+.map-placeholder p{margin:0 0 8px;font-size:16px;font-weight:600;color:var(--ink)}
+.map-placeholder small{font-size:12px;color:var(--mut)}

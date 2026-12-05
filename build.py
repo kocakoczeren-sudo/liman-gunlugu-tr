@@ -1,157 +1,95 @@
 #!/usr/bin/env python3
 """
 Build script for Liman Günlüğü TR.
-Reads data/today.json, renders templates/index.html, outputs to docs/index.html,
-and copies static/style.css to docs/style.css.
+Reads data/today.json, renders templates/index.html using Jinja2,
+outputs to docs/index.html, and copies static/style.css to docs/style.css.
+Also renders day pages from days/ folder using templates/day.html.
 """
 import json
 import shutil
 from pathlib import Path
-from string import Template
+
+from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 
 def render_template(template_path: Path, data: dict) -> str:
-    """Simple template renderer supporting {{key}}, {{obj.key}}, {{ list | tojson }} and {% for %} loops."""
-    template = template_path.read_text(encoding="utf-8")
-
-    import json
-    import re
-
-    # Handle {{ list | tojson }} - convert list to JSON
-    def replace_tojson(match):
-        key = match.group(1).strip()
-        value = data.get(key)
-        if isinstance(value, list):
-            json_str = json.dumps(value, ensure_ascii=False)
-        elif isinstance(value, dict):
-            json_str = json.dumps(value, ensure_ascii=False)
-        else:
-            return str(value) if value is not None else ""
-        # Escape </ to <\/ to prevent breaking out of <script> tag
-        return json_str.replace("</", "<\\/")
-
-    template = re.sub(r"\{\{\s*(\w+)\s*\|\s*tojson\s*\}\}", replace_tojson, template)
-
-    # Handle {% for haber in haberler %}...{% endfor %}
-    def replace_for_loop(match):
-        loop_content = match.group(1)
-        items = data.get("haberler", [])
-        result = []
-        for item in items:
-            item_html = loop_content
-            # Replace {{ haber.key }} in loop
-            for key, value in item.items():
-                item_html = item_html.replace(f"{{{{ haber.{key} }}}}", str(value))
-            result.append(item_html)
-        return "".join(result)
-
-    template = re.sub(
-        r"{% for haber in haberler %}(.*?){% endfor %}",
-        replace_for_loop,
-        template,
-        flags=re.DOTALL
+    """Render template using Jinja2."""
+    env = Environment(
+        loader=FileSystemLoader(template_path.parent),
+        autoescape=select_autoescape(['html', 'xml']),
+        trim_blocks=True,
+        lstrip_blocks=True,
     )
+    # Add custom filters if needed
+    env.filters['tojson'] = json.dumps
 
-    # Handle {% for ship in gemi_listesi %}...{% endfor %}
-    def replace_ship_loop(match):
-        loop_content = match.group(1)
-        items = data.get("gemi_listesi", [])
-        result = []
-        for item in items:
-            item_html = loop_content
-            for key, value in item.items():
-                item_html = item_html.replace(f"{{{{ ship.{key} }}}}", str(value))
-            result.append(item_html)
-        return "".join(result)
-
-    template = re.sub(
-        r"{% for ship in gemi_listesi %}(.*?){% endfor %}",
-        replace_ship_loop,
-        template,
-        flags=re.DOTALL
-    )
-
-    # Handle {% if duzeltildi %}...{% endif %}
-    def replace_if(match):
-        condition = match.group(1).strip()
-        content = match.group(2)
-        # Simple condition evaluation
-        if condition == "duzeltildi":
-            return content if data.get("duzeltildi") else ""
-        elif condition == "hazirlama.hata_detay":
-            # Check if list is non-empty
-            hata_detay = data.get("hazirlama", {}).get("hata_detay", [])
-            return content if hata_detay else ""
-        return ""
-
-    template = re.sub(
-        r"{% if ([\w.]+) %}(.*?){% endif %}",
-        replace_if,
-        template,
-        flags=re.DOTALL
-    )
-
-    # Handle {% for err in hazirlama.hata_detay %}...{% endfor %}
-    def replace_hata_loop(match):
-        loop_content = match.group(1)
-        items = data.get("hazirlama", {}).get("hata_detay", [])
-        result = []
-        for item in items:
-            item_html = loop_content
-            for key, value in item.items():
-                item_html = item_html.replace(f"{{{{ err.{key} }}}}", str(value))
-            result.append(item_html)
-        return "".join(result)
-
-    template = re.sub(
-        r"{% for err in hazirlama\.hata_detay %}(.*?){% endfor %}",
-        replace_hata_loop,
-        template,
-        flags=re.DOTALL
-    )
-
-    # Flatten nested dicts for {{ obj.key }} replacement
-    flat_data = {}
-    for key, value in data.items():
-        if isinstance(value, dict):
-            for sub_key, sub_value in value.items():
-                flat_data[f"{key}.{sub_key}"] = str(sub_value)
-        elif not isinstance(value, list):  # lists handled by tojson above
-            flat_data[key] = str(value)
-
-    # Replace all {{ key }} placeholders
-    for key, value in flat_data.items():
-        template = template.replace(f"{{{{ {key} }}}}", value)
-
-    return template
+    template = env.get_template(template_path.name)
+    return template.render(**data)
 
 
 def main():
     base_dir = Path(__file__).parent
     data_path = base_dir / "data" / "today.json"
-    template_path = base_dir / "templates" / "index.html"
+    index_template_path = base_dir / "templates" / "index.html"
+    day_template_path = base_dir / "templates" / "day.html"
     css_source = base_dir / "static" / "style.css"
     docs_dir = base_dir / "docs"
-    output_path = docs_dir / "index.html"
-    css_dest = docs_dir / "style.css"
+    days_source_dir = base_dir / "days"
+    days_output_dir = docs_dir / "days"
 
-    # Load data
+    # Load data (use today.json for all pages for demo)
     with open(data_path, "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    # Render template
-    html = render_template(template_path, data)
-
-    # Ensure docs directory exists
+    # Ensure docs directories exist
     docs_dir.mkdir(parents=True, exist_ok=True)
+    days_output_dir.mkdir(parents=True, exist_ok=True)
 
-    # Write output HTML
+    # Render index.html
+    html = render_template(index_template_path, data)
+    output_path = docs_dir / "index.html"
     output_path.write_text(html, encoding="utf-8")
     print(f"✓ Generated {output_path}")
 
+    # Render day pages from days/ folder using day template
+    if days_source_dir.exists():
+        for day_file in days_source_dir.glob("*.html"):
+            # Use day template with today's data for demo
+            html = render_template(day_template_path, data)
+            output_path = days_output_dir / day_file.name
+            output_path.write_text(html, encoding="utf-8")
+            print(f"✓ Generated {output_path}")
+
     # Copy CSS
-    shutil.copy2(css_source, css_dest)
-    print(f"✓ Copied {css_source} → {css_dest}")
+    shutil.copy2(css_source, docs_dir / "style.css")
+    print(f"✓ Copied {css_source} → {docs_dir / 'style.css'}")
+
+    # Copy vendor assets
+    vendor_source = base_dir / "static" / "vendor"
+    vendor_dest = docs_dir / "vendor"
+    if vendor_source.exists():
+        shutil.copytree(vendor_source, vendor_dest, dirs_exist_ok=True)
+        print(f"✓ Copied vendor assets")
+
+    # Copy data files (ships.json for map)
+    data_source = base_dir / "data" / "ships.json"
+    data_dest_dir = docs_dir / "data"
+    data_dest_dir.mkdir(parents=True, exist_ok=True)
+    if data_source.exists():
+        shutil.copy2(data_source, data_dest_dir / "ships.json")
+        print(f"✓ Copied {data_source} → {data_dest_dir / 'ships.json'}")
+
+    # Copy app.js from static if exists, otherwise from docs (already built)
+    app_js_source = base_dir / "static" / "app.js"
+    if not app_js_source.exists():
+        app_js_source = base_dir / "docs" / "app.js"
+    app_js_dest = docs_dir / "app.js"
+    if app_js_source.exists():
+        try:
+            shutil.copy2(app_js_source, app_js_dest)
+            print(f"✓ Copied {app_js_source} → {app_js_dest}")
+        except PermissionError:
+            print(f"⚠️  Could not copy app.js (permission error), using existing")
 
     print("\nBuild complete. Open docs/index.html in a browser to view.")
 

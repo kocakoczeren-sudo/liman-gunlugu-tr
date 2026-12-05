@@ -11,10 +11,31 @@ import os
 import sys
 import argparse
 import time
+import ssl
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 import urllib.request
 import urllib.error
+
+# SSL context for handling certificate verification issues
+def create_ssl_context(verify=True):
+    """Create SSL context with certificate verification."""
+    if verify:
+        try:
+            import certifi
+            return ssl.create_default_context(cafile=certifi.where())
+        except ImportError:
+            return ssl.create_default_context()
+    else:
+        # Unverified context for problematic endpoints
+        ctx = ssl.create_default_context()
+        ctx.check_hostname = False
+        ctx.verify_mode = ssl.CERT_NONE
+        return ctx
+
+# Global SSL contexts
+SSL_CONTEXT = create_ssl_context(verify=True)
+SSL_CONTEXT_UNVERIFIED = create_ssl_context(verify=False)
 
 
 def call_nvidia_nim(prompt: str, system_prompt: str = "", max_tokens: int = 300, temperature: float = 0.3) -> str:
@@ -57,7 +78,7 @@ def call_nvidia_nim(prompt: str, system_prompt: str = "", max_tokens: int = 300,
     )
 
     try:
-        with urllib.request.urlopen(req, timeout=30) as response:
+        with urllib.request.urlopen(req, timeout=30, context=SSL_CONTEXT) as response:
             result = json.load(response)
             choices = result.get('choices', [])
             if choices:
@@ -155,74 +176,98 @@ def generate_impact_commentary(title: str, description: str, source: str) -> tup
         if nvidia_result[0] and nvidia_result[1]:
             return nvidia_result
 
-    # Fallback: Kural tabanlı
+    # Fallback: Kural tabanlı - kelime KOMBİNASYONLARI gerektir (tek kelime yeterli değil)
     text = f"{title} {description}".lower()
 
     def has_word(text, word):
-        return bool(re.search(rf'\b{re.escape(word)}\b', text))
+        # Türkçe ekleri考虑 - kelime başında/sonunda harf/rakam olmamalı
+        # \b Türkçe karakterlerde (ğ, ü, ş, ı, ö, ç) bazen çalışmaz, basit regex kullan
+        pattern = rf'(?<![a-zA-ZğüşıöçĞÜŞİÖÇ0-9]){re.escape(word)}(?![a-zA-ZğüşıöçĞÜŞİÖÇ0-9])'
+        return bool(re.search(pattern, text, re.IGNORECASE))
+
+    def has_all_words(text, words):
+        """Tüm kelimeler metinde varsa True döndür."""
+        return all(has_word(text, w) for w in words)
 
     def has_any_word(text, words):
         return any(has_word(text, w) for w in words)
 
+    # Her kural için: (zorunlu_ana_kelimeler, destekleyici_kelimeler, baslik, yorum)
+    # Zorunlu ana kelimelerden EN AZ BİRİ + destekleyicilerden EN AZ BİRİ olmalı
+    # SIRALAMA ÖNEMLİ: Özel kurallar (sınır, gemi kazası, grev) GENERİK boğaz kuralinden ÖNCE olmalı
     rules = [
-        # Boğaz / Geçiş
-        (['boğaz', 'geçiş', 'bekliyor', 'durduruldu', 'kapalı', 'fırtına', 'rüzgâr', 'kuzey', 'güney'],
-         "Boğaz geçişi etkilenebilir",
-         "Gemiler boğazda bekliyorsa teslimat planlarınızı 12-24 saat ileri alın; alternatif liman (İzmir/Mersin) rotasını değerlendirin."),
-
-        # Liman / Rıhtım / Kapasite
-        (['liman', 'rıhtım', 'kapasite', 'doluluk', 'bekleme', 'kuyruk', 'i̇skelesi', 'terminal'],
-         "Liman bekleme süresi artabilir",
-         "Rıhtım beklemesi varsa demuraj maliyetini hesaplayın; gemiyi erken/geç çekme penceresi için liman operatörüyle iletişime geçin."),
-
-        # Konteyner / TEU / Yük
-        (['konteyner', 'teu', 'boşaltma', 'yükleme', 'tonaj', 'kargo', 'nakliye'],
-         "Konteyner işlem hacmi değişebilir",
-         "Hacim artışı/azalması depolama alanını etkiler; boş konteyner iade/çıkış planınızı gözden geçirin."),
-
-        # Gemi / Tanker / Ro-Ro / Kaza
-        (['tanker', 'ro-ro', 'karaya oturdu', 'alabora', 'kazası', 'batma', 'sürüklendi', 'gemi', 'mürettebat'],
-         "Gemi seferleri kesintiye uğrayabilir",
-         "Etkilenen geminin seferini takip edin; yükünüz o gemideyse alternatif sefer/liman rezervasyonu yapın."),
-
-        # Gümrük / Sınır / Tır
-        (['gümrük', 'sınır', 'kapıkule', 'habur', 'gürbulak', 'tır', 'kamyon', 'kapı'],
+        # Gümrük / Sınır / Tır - EN ÖNCE (spesifik: gümrük/sınır/tır/kapıkule/habur + kuyruk/bekliyor/kota)
+        (['gümrük', 'sınır', 'sınırın', 'sınırında', 'sınırdan', 'kapıkule', 'habur', 'gürbulak', 'tır', 'kamyon', 'kapı', 'sarp'],
+         ['kuyruk', 'kuyrukta', 'kuyruğu', 'bekliyor', 'bekleyen', 'geçiş', 'geçmeyi', 'gecikme', 'kota', 'kapalı', 'durduruldu', 'bekleme süresi', 'tonaj'],
          "Sınır geçiş gecikmesi riski",
          "Tır kuyruğu varsa teslimat tarihini 1-2 gün öteleyin; öncelikli geçiş (TIR carnet, AEO) seçeneklerini kontrol edin."),
 
-        # Grev / İş durması
-        (['grev', 'iş durması', 'çalışma durması', 'sendika', 'mücadele', 'lokavt'],
+        # Gemi / Tanker / Ro-Ro / Kaza - gemi/tanker/ro-ro/mürettebat + kazası/batma/alabora/karaya oturdu/kurtarıldı
+        (['tanker', 'tankeri', 'ro-ro', 'roro', 'gemi', 'gemisi', 'gemisinde', 'mürettebat', 'murettebat', 'kaptan', 'armatör', 'bulk carrier', 'konteyner gemisi'],
+         ['kazası', 'batma', 'alabora', 'karaya oturdu', 'sürüklendi', 'kurtarıldı', 'tahliye', 'yangın', 'mayın', 'mayına', 'mayine', 'çarptı', 'çarpması', 'hasar'],
+         "Gemi seferleri kesintiye uğrayabilir",
+         "Etkilenen geminin seferini takip edin; yükünüz o gemideyse alternatif sefer/liman rezervasyonu yapın."),
+
+        # Grev / İş durması - grev/eylem/sendika + liman/gümrük/tır/terminal/işçi/mürettebat
+        (['grev', 'iş durması', 'çalışma durması', 'sendika', 'mücadele', 'lokavt', 'eylem', 'boykot', 'duran'],
+         ['liman', 'gümrük', 'tır', 'terminal', 'işçi', 'mürettebat', 'ambarlı', 'kumport', 'mip', 'mersin', 'izmir', 'aliağa', 'iskenderun', 'derince', 'gebze', 'yarımca', 'petkim', 'socar', 'limak', 'borçelik', 'nemport'],
          "Operasyonel kesinti riski",
          "Grev başlarsa liman/terminal operasyonları durur; acil yükler için önceden çıkış yapın veya alternatif liman kullanın."),
 
+        # Liman / Rıhtım / Kapasite - liman/rıhtım/terminal/iskele/ambarlı/kumport/mip + kapasite/bekleme/kuyruk/mendirek/ihale
+        (['liman', 'rıhtım', 'terminal', 'iskele', 'ambarlı', 'kumport', 'mip', 'mersin', 'izmir', 'aliağa', 'iskenderun', 'derince', 'gebze', 'yarımca'],
+         ['kapasite', 'doluluk', 'bekleme', 'kuyruk', 'mendirek', 'ihale', 'proje', 'genişleme', 'yeni rıhtım', 'yeni iskele', 'yeni terminal'],
+         "Liman bekleme süresi artabilir",
+         "Rıhtım beklemesi varsa demuraj maliyetini hesaplayın; gemiyi erken/geç çekme penceresi için liman operatörüyle iletişime geçin."),
+
+        # Boğaz / Geçiş - boğaz/kegm/istanbul boğaz/çanakkale boğaz/dardaneller + bekliyor/durduruldu/kapalı/fırtına/rüzgâr/kısıtlama
+        # NOT: "geçiş" kelimesi gümrük kuralında da geçiyor, bu yüzden bu kural SONDA olmalı
+        (['boğaz', 'kegm', 'istanbul boğaz', 'çanakkale boğaz', 'dardaneller'],
+         ['bekliyor', 'durduruldu', 'kapalı', 'fırtına', 'rüzgâr', 'kuzey', 'güney', 'kısıtlama', 'geçiş yok'],
+         "Boğaz geçişi etkilenebilir",
+         "Gemiler boğazda bekliyorsa teslimat planlarınızı 12-24 saat ileri alın; alternatif liman (İzmir/Mersin) rotasını değerlendirin."),
+
+        # Konteyner / TEU / Yük
+        (['konteyner', 'teu', 'boşaltma', 'yükleme', 'tonaj', 'kargo', 'nakliye'],
+         ['artış', 'azalış', 'hacim', 'rekor', 'düşüş', 'büyüme'],
+         "Konteyner işlem hacmi değişebilir",
+         "Hacim artışı/azalması depolama alanını etkiler; boş konteyner iade/çıkış planınızı gözden geçirin."),
+
         # İhracat / İthalat / Rejim / Tebliğ
         (['ihracat', 'ithalat', 'rejim', 'gümrük vergisi', 'tebliğ', 'yönetmelik', 'resmi gazete', 'beyanname'],
+         ['değişiklik', 'yeni', 'güncelleme', 'uygulama', 'geçiş', 'kaldırıldı', 'eklendi'],
          "Gümrük/rejim değişikliği olabilir",
          "Yeni tebliğ/resmi gazete tarihi kontrol edin; beyan usulü/HS kodu değişimi varsa yazılım/ekip güncellemesi planlayın."),
 
         # Lojistik / Depo / Tedarik zinciri
         (['lojistik', 'depo', 'depolama', 'tedarik zinciri', 'multimodal', 'demiryolu', 'raylı', 'hava yolu', 'kara yolu'],
+         ['yeni', 'açılış', 'genişleme', 'hizmet', 'hat', 'terminal', 'bağlantı', 'entegrasyon'],
          "Tedarik zinciri alternatifi değerlendirin",
          "Yeni lojistik tesis/hat açılıyorsa maliyet/teslimat süresi avantajı hesaplayın; mevcut rotanızla karşılaştırın."),
 
         # Yatırım / Proje / İhale
         (['ihale', 'proje', 'yatırım', 'inşa', 'yeni liman', 'genişleme', 'açılış', 'mendirek', 'geri saha'],
+         ['milyar', 'milyon', 'tl', 'dolar', 'euro', 'finansman', 'onaylandı', 'başladı', 'tamamlandı'],
          "Orta vadeli kapasite artışı beklentisi",
          "Proje tamamlandığında (genelde 2-4 yıl) yeni kapasite gelir; uzun vadeli sözleşme/rota planlamanızda not edin."),
 
         # Petrol / LNG / Enerji / Brent
         (['petrol', 'lng', 'brent', 'ham petrol', 'bunker', 'yakıt fiyat', 'enerji'],
+         ['fiyat', 'artış', 'düşüş', 'volatilite', 'hedge', 'baf', 'kriyojenik', 'terminal'],
          "Yakıt maliyeti volatilitesi",
          "Brent/LNG fiyatı hareketi bunker ücretini etkiler; fiyat kilitleme (hedge) veya yakıt katma payı (BAF) güncellemesini takip edin."),
 
         # Kur / Döviz
-        (['dolar', 'euro', 'faiz', 'enflasyon', 'kur ', 'tl ', 'döviz'],
+        (['dolar', 'euro', 'faiz', 'enflasyon', 'kur', 'tl', 'döviz'],
+         ['artış', 'düşüş', 'rekor', 'en düşük', 'en yüksek', 'merkez bankası', 'faiz kararı'],
          "Kur riski maliyete yansır",
          "Döviz kuru dalgalanması flete/gümrük/yerel maliyetleri etkiler; faturalama kuru ve ödeme vadesini netleştirin."),
     ]
 
-    for keywords, etki_baslik, etki_yorum in rules:
-        if has_any_word(text, keywords):
+    for mandatory_words, supporting_words, etki_baslik, etki_yorum in rules:
+        has_mandatory = has_any_word(text, mandatory_words)
+        has_supporting = has_any_word(text, supporting_words)
+        if has_mandatory and has_supporting:
             return etki_baslik, etki_yorum
 
     return "Planlamacılar için etkisi", "Haber içeriği operasyonel planlamayı etkileyebilir; detayları kaynaktan doğrulayın ve risk değerlendirmesi yapın."
@@ -238,9 +283,26 @@ def generate_ai_summary(title: str, description: str) -> str:
         if nvidia_summary:
             return nvidia_summary
 
-    # Fallback: Basit ilk cümle
+    # Fallback: Basit ilk cümle - ondalık sayıları (1.000) ve yaygın kısaltmaları (Kdz., Dr., Prof.) cümle sonu sayma
     text = f"{title}. {description}".strip()
-    sentences = re.split(r'[.!?]+', text)
+    # Yaygın kısaltmaları geçici olarak koru
+    abbreviations = ['Kdz.', 'Dr.', 'Prof.', 'Doç.', 'Yrd.', 'Av.', 'Müh.', 'Mim.', 'Hek.', 'Ecz.', 'Hz.', 'Sn.', 'St.', 'Cad.', 'Blv.', 'Mah.', 'Sk.', 'No.', 'T.C.', 'T.B.M.M.', 'A.Ş.', 'Ltd.', 'Sti.']
+    protected_text = text
+    placeholders = {}
+    for i, abbr in enumerate(abbreviations):
+        if abbr in protected_text:
+            placeholder = f"__ABBR_{i}__"
+            placeholders[placeholder] = abbr
+            protected_text = protected_text.replace(abbr, placeholder)
+
+    # Split on sentence endings but not on decimal numbers (digit.digit)
+    sentences = re.split(r'(?<!\d)[.!?]+(?!\d)', protected_text)
+
+    # Placeholder'ları geri çevir
+    for i, sent in enumerate(sentences):
+        for placeholder, abbr in placeholders.items():
+            sentences[i] = sent.replace(placeholder, abbr)
+
     summary = sentences[0].strip() if sentences else text[:120]
     if len(summary) > 160:
         summary = summary[:157] + "..."
@@ -258,6 +320,33 @@ def get_turkish_date():
     return tarih_str, gun_str
 
 
+def get_bulten_no():
+    """Bülten numarasını sayaç dosyasından oku/artır (001, 002, ...)."""
+    counter_file = Path("data/bulten_counter.json")
+    today = datetime.now().strftime("%Y-%m-%d")
+
+    if counter_file.exists():
+        with open(counter_file, 'r', encoding='utf-8') as f:
+            counter = json.load(f)
+    else:
+        counter = {}
+
+    # Bugün için zaten sayaç varsa onu kullan, yoksa artır
+    if today in counter:
+        return f"{counter[today]:03d}"
+
+    # Yeni gün - son numarayı bul ve 1 artır
+    last_no = max(counter.values()) if counter else 0
+    new_no = last_no + 1
+    counter[today] = new_no
+
+    counter_file.parent.mkdir(parents=True, exist_ok=True)
+    with open(counter_file, 'w', encoding='utf-8') as f:
+        json.dump(counter, f, ensure_ascii=False, indent=2)
+
+    return f"{new_no:03d}"
+
+
 def fetch_mgm_warnings():
     """MGM resmi uyarı API'sinden (veya MeteoAlarm) Türkiye uyarılarını çek.
     MGM API: https://servis.mgm.gov.tr/ (resmi, key gerektirebilir)
@@ -265,19 +354,30 @@ def fetch_mgm_warnings():
     Fallback: RSS'ten parse et
     """
     # Önce MeteoAlarm deneyelim (key'siz, Avrupa kapsamlı)
-    try:
-        # MeteoAlarm RSS/JSON endpoint for Turkey
-        url = "https://www.meteoalarm.org/api/v1/alerts?country=TR"
-        req = urllib.request.Request(url, headers={'User-Agent': 'LimanGunluguTR/1.0'})
-        with urllib.request.urlopen(req, timeout=10) as response:
-            data = json.load(response)
+    # Doğru MeteoAlarm API endpoint
+    endpoints = [
+        "https://www.meteoalarm.org/api/v1/alerts?country=TR",
+        "https://www.meteoalarm.org/api/v1/alerts",
+        "https://feeds.meteoalarm.org/feeds/meteoalarm-legacy-atom-turkey",
+    ]
 
-        # MeteoAlarm yanıtını parse et
-        alerts = data.get('alerts', data.get('data', data.get('features', [])))
-        if alerts:
-            return parse_meteoalarm_alerts(alerts)
-    except Exception as e:
-        print(f"  ⚠️  MeteoAlarm API hatası: {e}")
+    for url in endpoints:
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': 'LimanGunluguTR/1.0'})
+            with urllib.request.urlopen(req, timeout=10, context=SSL_CONTEXT_UNVERIFIED) as response:
+                content_type = response.headers.get('Content-Type', '')
+                if 'json' in content_type:
+                    data = json.load(response)
+                    alerts = data.get('alerts', data.get('data', data.get('features', [])))
+                    if alerts:
+                        return parse_meteoalarm_alerts(alerts)
+                elif 'xml' in content_type or 'atom' in content_type:
+                    # XML/ATOM parse edilebilir
+                    content = response.read().decode('utf-8')
+                    return parse_meteoalarm_atom(content)
+        except Exception as e:
+            print(f"  ⚠️  MeteoAlarm API hatası ({url}): {e}")
+            continue
 
     # Fallback: RSS'ten parse et (eski yöntem)
     return None
@@ -345,6 +445,58 @@ def parse_meteoalarm_alerts(alerts):
     }
 
 
+def parse_meteoalarm_atom(xml_content):
+    """MeteoAlarm ATOM/XML feed'ini parse et."""
+    import re
+    # ATOM feed format: <entry><title>...</title><summary>...</summary></entry>
+    entries = []
+    for match in re.finditer(r'<entry>.*?</entry>', xml_content, re.DOTALL):
+        entry_xml = match.group(0)
+        title_match = re.search(r'<title[^>]*>(.*?)</title>', entry_xml)
+        summary_match = re.search(r'<summary[^>]*>(.*?)</summary>', entry_xml)
+        updated_match = re.search(r'<updated[^>]*>(.*?)</updated>', entry_xml)
+        cap_event_match = re.search(r'<cap:event[^>]*>(.*?)</cap:event>', entry_xml)
+        cap_severity_match = re.search(r'<cap:severity[^>]*>(.*?)</cap:severity>', entry_xml)
+        cap_areas_match = re.search(r'<cap:areaDesc[^>]*>(.*?)</cap:areaDesc>', entry_xml)
+
+        title = title_match.group(1) if title_match else ''
+        summary = summary_match.group(1) if summary_match else ''
+        event = cap_event_match.group(1) if cap_event_match else ''
+        severity = cap_severity_match.group(1) if cap_severity_match else ''
+        areas = cap_areas_match.group(1) if cap_areas_match else ''
+
+        # Clean HTML entities
+        import html
+        title = html.unescape(title)
+        summary = html.unescape(summary)
+
+        if title or summary or event:
+            entries.append({
+                'title': title,
+                'summary': summary,
+                'event': event,
+                'severity': severity,
+                'areas': areas,
+                'updated': updated_match.group(1) if updated_match else ''
+            })
+
+    if not entries:
+        return None
+
+    # Convert to alerts format for parse_meteoalarm_alerts
+    alerts = []
+    for e in entries:
+        level_map = {'Minor': 1, 'Moderate': 2, 'Severe': 3, 'Extreme': 4}
+        level = level_map.get(e.get('severity', ''), 2)
+        alerts.append({
+            'level': level,
+            'event': e.get('event', ''),
+            'area': e.get('areas', '')
+        })
+
+    return parse_meteoalarm_alerts(alerts)
+
+
 def fetch_kegm_navigational_warnings():
     """KEGM Navigasyon Tebligleri'ni çek (RSS veya web scraping).
     KEGM RSS: https://www.kegm.gov.tr/ (resmi site)
@@ -357,33 +509,39 @@ def fetch_kegm_navigational_warnings():
     ]
 
     for url in rss_urls:
-        try:
-            req = urllib.request.Request(url, headers={'User-Agent': 'LimanGunluguTR/1.0'})
-            with urllib.request.urlopen(req, timeout=10) as response:
-                content = response.read().decode('utf-8')
+        for attempt in range(2):  # 2 attempts
+            try:
+                req = urllib.request.Request(url, headers={'User-Agent': 'LimanGunluguTR/1.0'})
+                with urllib.request.urlopen(req, timeout=30, context=SSL_CONTEXT_UNVERIFIED) as response:
+                    content = response.read().decode('utf-8')
 
-            # Basit XML parse (feedparser kullanmadan)
-            # <item><title>...</title><description>...</description></item>
-            items = []
-            import re
-            for match in re.finditer(r'<item>.*?</item>', content, re.DOTALL):
-                item_xml = match.group(0)
-                title_match = re.search(r'<title><!\[CDATA\[(.*?)\]\]></title>|<title>(.*?)</title>', item_xml)
-                desc_match = re.search(r'<description><!\[CDATA\[(.*?)\]\]></description>|<description>(.*?)</description>', item_xml)
-                pub_match = re.search(r'<pubDate>(.*?)</pubDate>', item_xml)
+                # Basit XML parse (feedparser kullanmadan)
+                # <item><title>...</title><description>...</description></item>
+                items = []
+                import re
+                for match in re.finditer(r'<item>.*?</item>', content, re.DOTALL):
+                    item_xml = match.group(0)
+                    title_match = re.search(r'<title><!\[CDATA\[(.*?)\]\]></title>|<title>(.*?)</title>', item_xml)
+                    desc_match = re.search(r'<description><!\[CDATA\[(.*?)\]\]></description>|<description>(.*?)</description>', item_xml)
+                    pub_match = re.search(r'<pubDate>(.*?)</pubDate>', item_xml)
 
-                title = title_match.group(1) or title_match.group(2) if title_match else ''
-                desc = desc_match.group(1) or desc_match.group(2) if desc_match else ''
-                pub = pub_match.group(1) if pub_match else ''
+                    title = title_match.group(1) or title_match.group(2) if title_match else ''
+                    desc = desc_match.group(1) or desc_match.group(2) if desc_match else ''
+                    pub = pub_match.group(1) if pub_match else ''
 
-                if title or desc:
-                    items.append({'title': title, 'description': desc, 'pubDate': pub})
+                    if title or desc:
+                        items.append({'title': title, 'description': desc, 'pubDate': pub})
 
-            if items:
-                return parse_kegm_items(items)
-        except Exception as e:
-            print(f"  ⚠️  KEGM RSS hatası ({url}): {e}")
-            continue
+                if items:
+                    return parse_kegm_items(items)
+                break  # Success but no items, don't retry
+            except Exception as e:
+                if attempt == 0:
+                    print(f"  ⚠️  KEGM RSS deneme {attempt+1}/2 başarısız ({url}): {e}")
+                    continue
+                else:
+                    print(f"  ⚠️  KEGM RSS hatası ({url}): {e}")
+                    break
 
     return None
 
@@ -522,7 +680,8 @@ def parse_mgm_warnings(articles):
 
 
 def parse_kegm_straits(articles):
-    """KEGM boğaz geçiş durumunu parse et - önce canlı RSS, sonra RSS fallback."""
+    """KEGM boğaz geçiş durumunu parse et - önce canlı RSS, sonra RSS fallback.
+    Gerçek veri yoksa 'Veri alınamadı' döndür."""
     # 1. Canlı RSS dene
     kegm_data = fetch_kegm_navigational_warnings()
     if kegm_data:
@@ -535,10 +694,10 @@ def parse_kegm_straits(articles):
     if not kegm_articles:
         return {
             "baslik": "Boğaz Geçişleri",
-            "ozet": "Normal",
-            "seviye": "Normal",
-            "seviye_class": "ok",
-            "detay": "KEGM · Aktif kısıtlama yok"
+            "ozet": "Veri alınamadı",
+            "seviye": "Veri yok",
+            "seviye_class": "bad",
+            "detay": "KEGM Navigasyon Tebligleri RSS erişilemedi / veri yok"
         }
 
     latest = kegm_articles[0]
@@ -567,7 +726,7 @@ def parse_kegm_straits(articles):
     if 'çanakkale' in text or 'canakkale' in text or 'dardaneller' in text:
         bogazlar.append("Çanakkale")
 
-    detay = f"KEGM"
+    detay = f"KEGM RSS"
     if bogazlar:
         detay += f" · {'/'.join(bogazlar)} Boğazı"
     if kisitlama:
@@ -605,7 +764,7 @@ def fetch_general_weather():
             # wttr.in JSON format: %C=koşul, %t=sıcaklık, %w=rüzgâr, %h=nem
             url = f"https://wttr.in/{city}?format=j1"
             req = urllib.request.Request(url, headers={'User-Agent': 'curl/7.68.0'})
-            with urllib.request.urlopen(req, timeout=5) as response:
+            with urllib.request.urlopen(req, timeout=5, context=SSL_CONTEXT) as response:
                 data = json.load(response)
                 current = data.get('current_condition', [{}])[0]
                 condition = current.get('weatherDesc', [{}])[0].get('value', '').lower()
@@ -647,86 +806,65 @@ def fetch_general_weather():
 
 
 def build_weather_summary(articles):
-    """Hava durumu kartı için özet oluştur - uyarı varsa uyarı, yoksa genel durum."""
-    # Önce MGM uyarılarını kontrol et
+    """Hava durumu kartı için özet oluştur - SADECE MGM/MeteoAlarm resmi uyarıları.
+    Uyarı yoksa 'Uyarı yok' göster. Tahmin/genel hava durumu gösterme."""
+    # MGM/MeteoAlarm uyarılarını al
     mgm = parse_mgm_warnings(articles)
 
-    # Eğer aktif uyarı varsa (Normal değilse), onu döndür
-    if mgm['seviye'] != "Normal":
-        return mgm
+    # Resmi uyarı varsa (seviye Normal/Yeşil/İzle değilse), göster
+    # MeteoAlarm: 1=Yeşil(Normal), 2=Sarı(İzle), 3=Turuncu(Hazırlıklı Ol), 4=Kırmızı(Eylem Al)
+    # MGM RSS: Yeşil/Normal, Sarı/İzle, Turuncu/Hazırlıklı Ol, Kırmızı/Eylem Al
+    uyari_seviyeleri = {
+        "Sarı": "warn", "İzle": "warn",
+        "Turuncu": "bad", "Hazırlıklı Ol": "bad",
+        "Kırmızı": "bad", "Eylem Al": "bad",
+    }
 
-    # Uyarı yoksa wttr.in'den genel durumu çek
-    try:
-        weather_data = fetch_general_weather()
-        if not weather_data:
-            return mgm  # fallback
-
-        # En yaygın durumu bul
-        durum_sayac = {}
-        ruzgarlilar = []
-        yagmurlular = []
-        bulutlular = []
-
-        for w in weather_data:
-            durum = w['durum']
-            durum_sayac[durum] = durum_sayac.get(durum, 0) + 1
-            if 'Rüzgarlı' in durum or int(w['ruzgar'].replace(' km/h', '')) > 30:
-                ruzgarlilar.append(w['sehir'])
-            if 'Yağmurlu' in durum or 'Gök gürültülü' in durum:
-                yagmurlular.append(w['sehir'])
-            if 'Bulutlu' in durum or 'Parçalı bulutlu' in durum:
-                bulutlular.append(w['sehir'])
-
-        # Özet oluştur
-        ozet_parcalar = []
-        detay_parcalar = []
-
-        if yagmurlular:
-            ozet_parcalar.append("Yağmurlu")
-            detay_parcalar.append(f"Yağmur: {', '.join(yagmurlular)}")
-        if ruzgarlilar:
-            ozet_parcalar.append("Rüzgarlı")
-            detay_parcalar.append(f"Şiddetli rüzgâr: {', '.join(ruzgarlilar)}")
-        if bulutlular and not yagmurlular:
-            ozet_parcalar.append("Bulutlu")
-            detay_parcalar.append(f"Bulutlu: {', '.join(bulutlular[:3])}")
-
-        # En yaygın durumu ekle
-        if durum_sayac:
-            en_yaygin = max(durum_sayac, key=durum_sayac.get)
-            if en_yaygin not in ozet_parcalar:
-                ozet_parcalar.insert(0, en_yaygin)
-
-        ozet = " · ".join(ozet_parcalar) if ozet_parcalar else "Açık/Güneşli"
-        detay = " | ".join(detay_parcalar) if detay_parcalar else "Türkiye geneli genelge normal"
-
-        # Seviye belirle
-        if yagmurlular or ruzgarlilar:
-            seviye, seviye_class = "Dikkat", "warn"
-        else:
-            seviye, seviye_class = "Normal", "ok"
-
+    if mgm['seviye'] in uyari_seviyeleri:
+        # Resmi uyarı var - MGM/MeteoAlarm kaynağını belirt
         return {
             "baslik": "Hava Uyarıları",
-            "ozet": ozet,
-            "seviye": seviye,
-            "seviye_class": seviye_class,
-            "detay": detay
+            "ozet": mgm['ozet'],
+            "seviye": mgm['seviye'],
+            "seviye_class": mgm['seviye_class'],
+            "detay": mgm['detay']
         }
-    except Exception:
-        return mgm  # Herhangi bir hata olursa fallback
+
+    # Resmi uyarı YOK - "Uyarı yok" göster, kaynak MGM/MeteoAlarm
+    return {
+        "baslik": "Hava Uyarıları",
+        "ozet": "Uyarı yok",
+        "seviye": "Normal",
+        "seviye_class": "ok",
+        "detay": "MGM / MeteoAlarm · Aktif uyarı bulunamadı"
+    }
 
 
 def parse_grev_status(articles):
     """Son 14 günün haberlerinde grev/eylem anahtar kelimelerini tara."""
-    grev_keywords = ['grev', 'iş durması', 'çalışma durması', 'sendika', 'lokavt', 'eylem', 'mücadele', 'durdu', 'durdurdu']
-    liman_keywords = ['liman', 'gümrük', 'tır', 'kamyon', 'işçi', 'mürettebat', 'terminal', 'rıhtım', 'ambarlı', 'mersin', 'izmir', 'aliağa', 'iskenderun', 'derince', 'gebze', 'kocaeli', 'tekirdağ', 'marmara', 'yenikapı', 'haydarpaşa', 'pendik', 'tuzla', 'petkim', 'kumport', 'mardas', 'mip', 'yılport', 'evyap', 'limak', 'borçelik', 'socar', 'nemport']
+    import re
+    grev_keywords = ['grev', 'iş durması', 'çalışma durması', 'sendika', 'lokavt', 'eylem', 'mücadele', 'durdu', 'durdurdu', 'boykot', 'lokavt']
+    # Word boundaries kullan - "havalimanı" -> "liman" eşleşmesin
+    liman_keywords = [
+        r'\bliman\b', r'\bgümrük\b', r'\bgumruk\b', r'\btır\b', r'\btir\b', r'\bkamyon\b',
+        r'\bişçi\b', r'\biscı\b', r'\bmürettebat\b', r'\bmurettebat\b', r'\bterminal\b',
+        r'\brıhtım\b', r'\brihtim\b', r'\bambarlı\b', r'\bambarli\b',
+        r'\bmersin\b', r'\bizmir\b', r'\baliağa\b', r'\baliaga\b', r'\biskenderun\b',
+        r'\bderince\b', r'\bgebze\b', r'\bkocaeli\b', r'\btekirdağ\b', r'\btekirdag\b',
+        r'\bmarmara\b', r'\byenikapı\b', r'\byenikapi\b', r'\bhaydarpaşa\b', r'\bhaydarpasa\b',
+        r'\bpendik\b', r'\btuzla\b', r'\bpetkim\b', r'\bkumport\b', r'\bmardas\b',
+        r'\bmip\b', r'\byılport\b', r'\byilport\b', r'\bevyap\b', r'\blimak\b',
+        r'\bborçelik\b', r'\bborcelik\b', r'\bsocar\b', r'\bnemport\b',
+    ]
+
+    def has_word_boundary(text, pattern):
+        return bool(re.search(pattern, text))
 
     grev_haberler = []
     for a in articles:
         text = f"{a.get('title', '')} {a.get('description', '')}".lower()
         has_grev = any(kw in text for kw in grev_keywords)
-        has_liman = any(kw in text for kw in liman_keywords)
+        has_liman = any(has_word_boundary(text, kw) for kw in liman_keywords)
         if has_grev and has_liman:
             grev_haberler.append(a)
 
@@ -805,6 +943,30 @@ def load_ais_config():
             config = json.load(f)
         return config.get("ais_service", {})
     return {}
+
+
+def save_ships_json(ships, error_msg=None):
+    """Gemileri data/ships.json ve docs/data/ships.json olarak kaydet."""
+    data = {
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+        "ship_count": len(ships),
+        "ships": ships,
+        "error": error_msg
+    }
+
+    # data/ships.json
+    data_path = Path("data/ships.json")
+    data_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(data_path, 'w', encoding='utf-8') as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+    print(f"  💾 Saved {data_path}")
+
+    # docs/data/ships.json (for frontend)
+    docs_path = Path("docs/data/ships.json")
+    docs_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(docs_path, 'w', encoding='utf-8') as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+    print(f"  💾 Saved {docs_path}")
 
 
 def load_sample_response():
@@ -938,11 +1100,16 @@ def fetch_ais_ships(live=False):
 
     Args:
         live: True ise gerçek API çağrısı yap, False ise sample_response.json kullan
+
+    Returns:
+        tuple: (ships_list, error_message_or_None)
     """
     ais_config = load_ais_config()
-    service_name = ais_config.get("name", "AISHub")
-    daily_limit = ais_config.get("daily_limit", 50)
-    notes = ais_config.get("notes", "")
+    service_name = ais_config.get("name", "AIS API")
+    endpoint = ais_config.get("endpoint", "")
+    params = ais_config.get("params", {})
+    bbox = ais_config.get("bbox", "25.5,35.5,45.0,42.5")
+    max_daily_requests = 5
 
     # --live flag kontrolü
     if not live:
@@ -952,20 +1119,18 @@ def fetch_ais_ships(live=False):
             ships = parse_ais_response(sample, service_name)
             if ships:
                 print(f"  ✅ Sample'dan {len(ships)} gemi yüklendi")
-                return ships
-        print("  ⚠️  Sample response bulunamadı, dummy veri kullanılıyor")
-        return get_dummy_ships()
+                return ships, None
+        print("  ⚠️  Sample response bulunamadı")
+        return [], "Sample response bulunamadı (test modunda --live kullanın veya tests/sample_response.json oluşturun)"
 
     # Gerçek API çağrısı (--live)
     api_key = os.getenv("AIS_API_KEY")
     if not api_key:
-        print(f"  ⚠️  AIS_API_KEY ortam değişkeni yok, dummy veri kullanılıyor")
-        return get_dummy_ships()
+        return [], "AIS_API_KEY ortam değişkeni tanımlı değil"
 
     print(f"  🌐 Canlı mod: {service_name} API çağrılıyor...")
 
     # Rate limiting: günde en fazla 5 istek
-    # Basit bir günlük sayaç dosyası kullan
     counter_file = Path("data/ais_request_count.json")
     today = datetime.now().strftime("%Y-%m-%d")
 
@@ -976,27 +1141,39 @@ def fetch_ais_ships(live=False):
         counter = {}
 
     today_count = counter.get(today, 0)
-    max_daily_requests = 5  # Kullanıcı isteği: günde en fazla 5 istek
 
     if today_count >= max_daily_requests:
-        print(f"  ⚠️  Günlük istek limiti aşıldı ({today_count}/{max_daily_requests}), sample/dummy kullanılıyor")
+        print(f"  ⚠️  Günlük istek limiti aşıldı ({today_count}/{max_daily_requests}), sample kullanılıyor")
         sample = load_sample_response()
         if sample:
             ships = parse_ais_response(sample, service_name)
             if ships:
-                return ships
-        return get_dummy_ships()
+                return ships, None
+        return [], f"Günlük istek limiti aşıldı ({today_count}/{max_daily_requests})"
 
-    # AISHub API endpoint (config'e göre değişebilir)
-    # Türkiye bbox: [minLon, minLat, maxLon, maxLat]
-    bbox = "25.5,35.5,45.0,42.5"
+    # Config-driven endpoint oluştur
+    if not endpoint:
+        return [], "AIS servis endpoint config/ports.json'da tanımlı değil"
 
-    # AISHub format: https://data.aishub.net/ws.php?username=KEY&format=1&output=json&compress=0&bbox=...
-    url = f"https://data.aishub.net/ws.php?username={api_key}&format=1&output=json&compress=0&bbox={bbox}"
+    # URL parametrelerini hazırla
+    url_params = {
+        "bbox": bbox,
+        **params
+    }
+
+    # API key'i params'e ekle (config'de nasıl kullanılacaksa)
+    # Örnek: {"key_param": "username", "key_value": "{api_key}"}
+    key_param = params.get("key_param", "username")
+    key_value = params.get("key_value", "{api_key}")
+    url_params[key_param] = key_value.replace("{api_key}", api_key)
+
+    # URL oluştur
+    param_str = "&".join([f"{k}={v}" for k, v in url_params.items()])
+    url = f"{endpoint}?{param_str}"
 
     try:
         req = urllib.request.Request(url, headers={'User-Agent': 'LimanGunluguTR/1.0'})
-        with urllib.request.urlopen(req, timeout=15) as response:
+        with urllib.request.urlopen(req, timeout=15, context=SSL_CONTEXT) as response:
             data = json.load(response)
 
         # İstek sayacını artır
@@ -1014,43 +1191,28 @@ def fetch_ais_ships(live=False):
             if not sample_path.exists():
                 save_sample_response(data)
 
-            return ships
+            return ships, None
         else:
             print(f"  ⚠️  {service_name} boş yanıt döndürdü")
+            return [], f"{service_name} boş yanıt döndürdü"
 
     except urllib.error.HTTPError as e:
         if e.code == 401:
-            print(f"  ❌ {service_name} API key geçersiz (401)")
+            error_msg = f"{service_name} API key geçersiz (401)"
         elif e.code == 429:
-            print(f"  ⚠️  {service_name} rate limit (429)")
+            error_msg = f"{service_name} rate limit (429)"
         else:
-            print(f"  ⚠️  {service_name} HTTP {e.code}: {e.reason}")
+            error_msg = f"{service_name} HTTP {e.code}: {e.reason}"
+        print(f"  ❌ {error_msg}")
+        return [], error_msg
     except urllib.error.URLError as e:
-        print(f"  ⚠️  {service_name} bağlantı hatası: {e.reason}")
+        error_msg = f"{service_name} bağlantı hatası: {e.reason}"
+        print(f"  ❌ {error_msg}")
+        return [], error_msg
     except Exception as e:
-        print(f"  ⚠️  {service_name} parse hatası: {e}")
-
-    # Hata durumunda sample/dummy
-    sample = load_sample_response()
-    if sample:
-        ships = parse_ais_response(sample, service_name)
-        if ships:
-            return ships
-    return get_dummy_ships()
-
-
-def get_dummy_ships():
-    """Demo gemi listesi (API başarısız olursa fallback)."""
-    return [
-        {"ad": "MAERSK ESSEX", "tip": "Konteyner", "tip_class": "cargo", "durum": "Rıhtımda", "durum_class": "berthed", "konum": "Ambarlı Limanı - Kumport", "hedef": "Gebze → Aliağa", "ais": "Moored at Kumport berth 12", "boy": "366", "lat": "40.95", "lon": "28.95"},
-        {"ad": "CMA CGM ZHENG HE", "tip": "Konteyner", "tip_class": "cargo", "durum": "Rıhtımda", "durum_class": "berthed", "konum": "Mersin Uluslararası Liman (MIP)", "hedef": "İskenderun → Port Said", "ais": "Loading at MIP berth 4", "boy": "399", "lat": "36.78", "lon": "34.62"},
-        {"ad": "MT GOLAR BEAR", "tip": "LNG Tanker", "tip_class": "tanker", "durum": "Demirde", "durum_class": "anchored", "konum": "İzmir Körfezi - Aliağa", "hedef": "Aliağa LNG Terminali", "ais": "At anchor waiting for berth", "boy": "294", "lat": "38.50", "lon": "26.90"},
-        {"ad": "BOSPHORUS EXPRESS", "tip": "Ro-Ro", "tip_class": "cargo", "durum": "Seyirde", "durum_class": "underway", "konum": "Marmara Denizi - Boğaz giriş", "hedef": "Haydarpaşa → Trieste", "ais": "Northbound 12.4 kn", "boy": "186", "lat": "40.90", "lon": "29.10"},
-        {"ad": "BULK PATRIOT", "tip": "Bulk Carrier", "tip_class": "cargo", "durum": "Demirde", "durum_class": "anchored", "konum": "İskenderun Körfezi", "hedef": "İskenderun → Rotterdam", "ais": "Waiting for loading orders", "boy": "229", "lat": "36.58", "lon": "35.90"},
-        {"ad": "TURKIYE MARMARA", "tip": "Yolcu/Feribot", "tip_class": "other", "durum": "Rıhtımda", "durum_class": "berthed", "konum": "Yenikapı İskelesi", "hedef": "Yenikapı ↔ Bandırma", "ais": "Docked at Yenikapi", "boy": "160", "lat": "41.00", "lon": "28.95"},
-        {"ad": "SEA ROAD 1", "tip": "Ro-Ro", "tip_class": "cargo", "durum": "Seyirde", "durum_class": "underway", "konum": "Tekirdağ - Marmara Ereğlisi", "hedef": "Tekirdağ → Pendik", "ais": "Eastbound 14.2 kn", "boy": "179", "lat": "40.98", "lon": "27.50"},
-        {"ad": "CRYSTAL STAR", "tip": "Kimya Tanker", "tip_class": "tanker", "durum": "Rıhtımda", "durum_class": "berthed", "konum": "Tuzla - Petkim Limanı", "hedef": "Tuzla → Antwerpen", "ais": "Discharging at Petkim", "boy": "183", "lat": "40.82", "lon": "29.35"},
-    ]
+        error_msg = f"{service_name} parse hatası: {e}"
+        print(f"  ❌ {error_msg}")
+        return [], error_msg
 
 
 def select_diverse_news(articles, max_count=3):
@@ -1121,58 +1283,118 @@ def select_diverse_news(articles, max_count=3):
     return [s['article'] for s in selected[:3]]
 
 
-def is_turkey_relevant(title: str, description: str) -> bool:
+def is_turkey_relevant(title: str, description: str, source: str = "") -> bool:
     """Haberin Türkiye limanları/boğazları/lojistiği ile alakalı olup olmadığını kontrol et.
     İki aşamalı filtre:
-    1. Keyword-based hızlı filtre (pozitif/negatif anahtar kelimeler)
+    1. Keyword-based hızlı filtre: HEM Türkiye lokasyonu HEM denizcilik/lojistik kelimesi gerektirir
+       (Kaynak tabanlı filtre KALDIRILDI - içerik kontrolü yeterli)
     2. LLM-based ikinci aşama (NVIDIA_API_KEY varsa) - keyword filtresinden geçenler için
     """
     text = f"{title} {description}".lower()
+    source_lower = source.lower()
 
-    # Pozitif anahtar kelimeler (Türkiye'ye özgü)
-    tr_keywords = [
-        'türkiye', 'turkiye', 'türk', 'turk', 'istanbul', 'izmir', 'mersin', 'ankara', 'antalya',
+    # Türkiye lokasyon anahtar kelimeleri
+    tr_location_keywords = [
+        'türkiye', 'turkiye', 'istanbul', 'izmir', 'mersin', 'ankara', 'antalya',
         'ambarlı', 'ambarli', 'kumport', 'mardas', 'yarımca', 'yarimca', 'derince', 'gebze', 'kocaeli',
-        'tekirdağ', 'tekirdag', 'marmara ereğlisi', 'marmara ereglisi', 'pendik', 'tuzla', 'petkim',
-        'haydarpaşa', 'haydarpasa', 'yenikapı', 'yenikapi', 'marmara', 'boğaz', 'bogaz', 'istanbul boğazı',
+        'tekirdağ', 'tekirdag', 'marmara', 'boğaz', 'bogaz', 'istanbul boğazı',
         'çanakkale', 'canakkale', 'dardaneller', 'kegm', 'mgm', 'meteoalarm',
         'aliağa', 'aliaga', 'izmir körfezi', 'izmir korfezi', 'nemport', 'socar',
         'iskenderun', 'iskenderun körfezi', 'iskenderun korfezi', 'limak', 'borçelik', 'borcelik',
         'mersin uluslararası liman', 'mersin uluslararasi liman', 'mip', 'serbest bölge', 'serbest bolge',
         'samsun', 'karadeniz', 'ereğli', 'eregli', 'zonguldak', 'bartın', 'bartin', 'ordu', 'giresun',
         'trabzon', 'rize', 'hopa', 'sarpi', 'kapıkule', 'kapikule', 'habur', 'gürbulak', 'gurbulak',
-        'sınır kapısı', 'sinir kapi', 'gümrük', 'gumruk', 'tır', 'tir', 'kamyon', 'ro-ro', 'ro-ro gemisi',
-        'konteyner', 'teu', 'kargo', 'nakliye', 'lojistik', 'tedarik zinciri', 'multimodal',
-        'demiryolu', 'raylı', 'hava yolu', 'kara yolu', 'depo', 'depolama',
-        'ihracat', 'ithalat', 'ithal', 'ihraç', 'beyaz eşya', 'beyaz esya', 'otomotiv', 'kimyasal',
-        'petrol', 'lng', 'lng terminali', 'kriyojenik', 'bunker', 'brent',
-        'gemi', 'tanker', 'bulk carrier', 'genel kargo', 'konteyner gemisi', 'ro-ro gemisi',
-        'mürettebat', 'murettebat', 'denizci', 'liman işletmesi', 'liman isletmesi', 'liman müdürlüğü', 'liman mudurlugu',
-        'deniz ticareti', 'amar', 'iskele', 'yük', 'yuk', 'boşaltma', 'bosaltma', 'yükleme', 'yukleme'
+        'sınır kapısı', 'sinir kapi', 'gümrük', 'gumruk', 'tuzla', 'bodrum', 'pendik', 'haydarpaşa', 'haydarpasa',
+        'yenikapı', 'yenikapi', 'marmara ereğlisi', 'marmara ereglisi', 'petkim', 'sarp',
+        'sarıyer', 'sariyer', 'kilyos', 'kısırkaya', 'kisirkaya', 'kısırkaya', 'yassıada', 'yassiada',
+        'sivriada', 'marmara adaları', 'marmara adalari', 'avşa', 'avsa', 'mar mara', 'paşalimanı', 'pasalimani',
+        'kabataş', 'kabatas', 'beşiktaş', 'besiktas', 'karaköy', 'karakoy', 'eminönü', 'eminonu',
+        'harem', 'Üsküdar', 'uskudar', 'kadıköy', 'kadikoy', 'bostancı', 'bostanci', 'kartal', 'pendik', 'tuzla',
+        'gebze', 'dilovası', 'dilovasi', 'hereke', 'korfez', 'körfez', 'izmit', 'izmit körfezi', 'izmit korfezi',
+        'yarımca', 'yarimca', 'alıaga', 'aliaga', 'çandarlı', 'candarli', 'foça', 'foca', 'dıkılı', 'dikili',
+        'çeşme', 'cesme', 'urla', 'seferihisar', 'mordoğan', 'mordogan', 'karaburun',
+        'dikili', 'bergama', 'kinik', 'soma', 'kirkağaç', 'kirakagac', 'akhisar', 'gölmarmara', 'göl marmara',
+        'bandırma', 'bandirma', 'erkek', 'manyas', 'gönen', 'gonen', 'biga', 'çan', 'can', 'yenice', 'gelibolu',
+        'ezine', 'ayvacık', 'ayvacik', 'bayramiç', 'bayramic', 'lapseki', 'biga', 'çanakkale boğazı', 'canakkale bogazi',
+        'tekirdağ', 'tekirdag', 'çorlu', 'corlu', 'malkara', 'hayrabolu', 'süleymanpaşa', 'suleymanpasa',
+        'marmara ereğlisi', 'marmara ereglisi', 'marmaraereğlisi', 'marmaraereglisi',
+        'şarköy', 'sarkoy', 'marmara', 'gümüşyaka', 'gumusyaka', 'kumburgaz', 'silivri', 'çatalca', 'catalca',
+        'büyükçekmece', 'buyukcekmece', 'küçükçekmece', 'kucukcekmece', 'avcılar', 'avcilar', 'beylikdüzü', 'beylikduzu',
+        'büyükada', 'buyukada', 'heybeliada', 'burgazada', 'kınalıada', 'kinaliada', 'sedef adası', 'sedef adasi',
     ]
 
-    # Negatif anahtar kelimeler (alakasız)
+    # Denizcilik/Lojistik anahtar kelimeleri - SADECE somut denizcilik/lojistik terimleri
+    maritime_keywords = [
+        # Liman ve terminaller
+        'liman', 'terminal', 'iskele', 'rıhtım', 'rihtim', 'ambarlı', 'ambarli', 'kumport', 'mip', 'mardas', 'yarımca', 'yarimca',
+        'derince', 'gebze', 'kocaeli', 'tekirdağ', 'tekirdag', 'marmara', 'bodrum', 'pendik', 'haydarpaşa', 'haydarpasa',
+        'yenikapı', 'yenikapi', 'harem', 'Üsküdar', 'uskudar', 'kadıköy', 'kadikoy', 'bostancı', 'bostanci', 'kartal', 'tuzla',
+        'dilovası', 'dilovasi', 'hereke', 'korfez', 'körfez', 'izmit', 'izmit körfezi', 'izmit korfezi',
+        'alıaga', 'aliaga', 'çandarlı', 'candarli', 'foça', 'foca', 'dıkılı', 'dikili', 'çeşme', 'cesme', 'urla', 'seferihisar',
+        'mordoğan', 'mordogan', 'karaburun', 'dikili', 'bergama', 'bandırma', 'bandirma', 'erkek', 'manyas', 'gönen', 'gonen',
+        'biga', 'çan', 'can', 'yenice', 'gelibolu', 'ezine', 'ayvacık', 'ayvacik', 'bayramiç', 'bayramic', 'lapseki',
+        'samsun', 'karadeniz', 'ereğli', 'eregli', 'zonguldak', 'bartın', 'bartin', 'ordu', 'giresun',
+        'trabzon', 'rize', 'hopa', 'sarpi', 'petkim', 'socar', 'limak', 'borçelik', 'borcelik', 'nemport',
+        'mersin', 'iskenderun', 'iskenderun körfezi', 'iskenderun korfezi', 'mip', 'serbest bölge', 'serbest bolge',
+        'kapıkule', 'kapikule', 'habur', 'gürbulak', 'gurbulak', 'sarp', 'sınır kapısı', 'sinir kapi', 'gümrük', 'gumruk',
+        # Boğaz ve geçiş
+        'boğaz', 'bogaz', 'istanbul boğazı', 'istanbul bogazi', 'çanakkale boğazı', 'canakkale bogazi', 'dardaneller', 'kegm', 'mgm', 'meteoalarm',
+        'geçiş', 'gecis', 'kısıtlama', 'kisitlama', 'kapalı', 'kapali', 'durduruldu', 'bekliyor', 'geçiş yok', 'gecis yok',
+        'fırtına', 'firtina', 'rüzgâr', 'ruzgar', 'dalga', 'şiddetli rüzgâr', 'siddetli ruzgar',
+        # Gemiler ve denizcilik
+        'gemi', 'tanker', 'ro-ro', 'roro', 'bulk', 'konteyner gemisi', 'bulk carrier', 'kruvaziyer', 'mürettebat', 'murettebat',
+        'denizci', 'kaptan', 'armatör', 'armator', 'karaya oturdu', 'alabora', 'batma', 'sürüklendi', 'suruklendi',
+        'tahliye', 'kurtarma', 'kurtarıldı', 'kurtarildi', 'mayın', 'mayin', 'yangın', 'yangin', 'petrol tankeri', 'lng gemisi',
+        'denetim', 'eksiklik', 'alıkonulma', 'alikonulma', 'sicil',
+        # Yük ve lojistik
+        'konteyner', 'teu', 'kargo', 'nakliye', 'lojistik', 'yük', 'yuk', 'boşaltma', 'bosaltma', 'yükleme', 'yukleme',
+        'boş konteyner', 'bos konteyner', 'demuraj', 'rıhtım bekleme', 'rihtim bekleme', 'bekleme süresi', 'bekleme suresi',
+        'tedarik zinciri', 'multimodal', 'demiryolu', 'raylı', 'hava yolu', 'kara yolu',
+        'depo', 'depolama', 'serbest liman', 'ro-ro terminali', 'konteyner terminali',
+        # Sınır ve gümrük
+        'tır', 'tir', 'kamyon', 'kapıkule', 'habur', 'gürbulak', 'kapı', 'kota', 'kuyruk', 'geçiş gecikme', 'gecis gecikme',
+        # Enerji ve yakıt (liman bağlamında)
+        'bunker', 'brent', 'lng terminali', 'kriyojenik', 'petrol', 'yakit', 'yakıt',
+        # Kurumsal (sadece denizcilik bağlamında)
+        'kıyı emniyeti', 'kiyı emniyeti', 'kegm', 'deniz ticareti',
+        'liman işletmesi', 'liman isletmesi', 'liman müdürlüğü', 'liman mudurlugu', 'liman işletmecisi', 'liman isletmecisi',
+    ]
+
+    # Çok spesifik negatif anahtar kelimeler (sadece açıkça alakasız içerikler)
     negative_keywords = [
-        'arktik', 'arktic', 'scania', 'ford', 'ranger', 'raptor', 'otomotiv tanıtım', 'otomotiv tanitim',
-        'avrupa borsas', 'borsa', 'hisse', 'dolar', 'euro', 'kur ', 'faiz', 'enflasyon', 'ekonomi bülten',
-        'google', 'veri merkezi', 'data center', 'yapay zeka', 'ai ', 'teknoloji yatırım', 'teknoloji yatirim',
-        'startup', 'girişim', 'girisim', 'fintech', 'kripto', 'bitcoin', 'ethereum',
         'spor', 'futbol', 'basketbol', 'voleybol', 'tenis', 'formula 1', 'f1', 'moto gp',
         'magazin', 'sürpriz', 'surpriz', 'hayat', 'yaşam', 'yasam', 'sağlık', 'saglik', 'eğitim', 'egitim',
-        'yazılım', 'yazilim', 'uygulama', 'app ', 'mobil', 'oyun', 'game ', 'e-spor', 'e-spor',
-        'sinema', 'film', 'dizi', 'netflix', 'disney', 'spotify', 'youtube', 'instagram', 'twitter', 'x.com'
+        'sinema', 'film', 'dizi', 'netflix', 'disney', 'spotify', 'youtube', 'instagram', 'twitter', 'x.com',
+        'kripto', 'bitcoin', 'ethereum', 'fintech',
+        'diploma', 'üniversite', 'universite', 'imamoğlu', 'imamoglu', 'ekrem',
+        'gss', 'sigorta', 'prim', 'borç', 'borc', 'af ', 'meclis', 'tbmm', 'kanun', 'teklif',
+        'togg', 'varlık fonu', 'varlik fonu', 'anadolu grubu', 'vestel', 'hissedar', 'devir',
+        'milyarder', 'yatırım rotası', 'yatirim rotasi', 'borsadan',
+        'uygulama', 'app ', 'mobil', 'oyun', 'game ', 'e-spor', 'e-spor',
+        'yazılım', 'yazilim', 'startup', 'girişim', 'girisim',
+        'google', 'veri merkezi', 'data center', 'yapay zeka', 'ai ', 'teknoloji yatırım', 'teknoloji yatirim',
+        # Arktik/uluslararası deniz rotaları (Türkiye'ye özel değil)
+        'arktik', 'arktic', 'arktik deniz', 'arktik rotas', 'buzulların erimesi', 'buzullarin erimesi',
+        'avrupa-asya', 'ekosistem', 'bölge ekosistemi', 'bolge ekosistemi',
+        # Orman/çevre/köy/baraj (lojistikle ilgisiz)
+        'orman arazisi', 'orman arazisi', 'izin kurallari', 'izin kuralları', 'orman yasasi', 'orman yasası',
+        'baraj gölü', 'baraj golu', 'köy', 'koy', 'balıkçı', 'balikci', 'balık', 'balik', 'i̇hraç', 'ihrac', 'satış', 'satis',
+        'tarım', 'tarim', 'çiftçi', 'ciftci', 'hasat', 'ekim', 'toprak', 'sülama', 'sulama',
+        'çevre', 'cevre', 'doğa koruma', 'doga koruma', 'millî park', 'milli park', 'yaban hayat', 'yabanhayat',
     ]
 
     # Aşama 1: Keyword-based hızlı filtre
-    has_tr = any(kw in text for kw in tr_keywords)
+    # HEM lokasyon HEM denizcilik kelimesi olmalı
+    has_tr_location = any(kw in text for kw in tr_location_keywords)
+    has_maritime = any(kw in text for kw in maritime_keywords)
     has_negative = any(kw in text for kw in negative_keywords)
 
     # Negatif anahtar kelime varsa hemen el
     if has_negative:
         return False
 
-    # Pozitif anahtar kelime yoksa el
-    if not has_tr:
+    # İkisi de yoksa el
+    if not (has_tr_location and has_maritime):
         return False
 
     # Aşama 2: LLM-based ikinci aşama (NVIDIA_API_KEY varsa)
@@ -1191,7 +1413,7 @@ def select_diverse_news(articles, max_count=3):
         return []
 
     # Önce Türkiye'ye alakalı olanları filtrele
-    tr_articles = [a for a in articles if is_turkey_relevant(a.get('title', ''), a.get('description', ''))]
+    tr_articles = [a for a in articles if is_turkey_relevant(a.get('title', ''), a.get('description', ''), a.get('source', ''))]
 
     # Eğer hiç Turkey-relevant yoksa, en azından liman/denizcilik anahtar kelimesi olanları al
     if not tr_articles:
@@ -1298,11 +1520,47 @@ def main():
     uygun_bulunan = len(selected_articles)
     gosterilen = len(selected_articles)
 
+    # Tüm filtrelenmiş haberler (Tüm haberler bölümü için)
+    tr_articles = [a for a in articles if is_turkey_relevant(a.get('title', ''), a.get('description', ''), a.get('source', ''))]
+    if not tr_articles:
+        maritime_keywords = ['liman', 'gemi', 'boğaz', 'bogaz', 'konteyner', 'kargo', 'nakliye', 'lojistik', 'tanker', 'ro-ro', 'bulk', 'mip', 'kumport', 'ambarlı', 'ambarli', 'dersince', 'dersince', 'alıağa', 'aliaga', 'iskenderun', 'kegm', 'mgm', 'grev', 'tır', 'tir', 'gümrük', 'gumruk', 'sınır', 'sinir']
+        tr_articles = [a for a in articles if any(kw in f"{a.get('title', '')} {a.get('description', '')}".lower() for kw in maritime_keywords)]
+    if not tr_articles:
+        tr_articles = articles
+    # Tümünü template formatına çevir
+    tum_haberler = []
+    for a in tr_articles:
+        seviye, seviye_class = map_source_to_level(a.get('source', ''))
+        etki_baslik, etki_yorum = generate_impact_commentary(
+            a.get('title', ''),
+            a.get('description', ''),
+            a.get('source', '')
+        )
+        ai_ozet = generate_ai_summary(a.get('title', ''), a.get('description', ''))
+        haber_saati = ""
+        if a.get('published_at'):
+            try:
+                pub_dt = datetime.fromisoformat(a['published_at'].replace('Z', '+00:00'))
+                haber_saati = pub_dt.astimezone().strftime("%H:%M")
+            except:
+                pass
+        tum_haberler.append({
+            "baslik": a.get('title', ''),
+            "ozet": a.get('description', '')[:250] + ("..." if len(a.get('description', '')) > 250 else ""),
+            "link": a.get('link', '#'),
+            "kaynak": map_source_to_display(a.get('source', '')),
+            "seviye": seviye,
+            "seviye_class": seviye_class,
+            "ai_ozet": ai_ozet,
+            "etki_yorum": etki_yorum,
+            "saat": haber_saati
+        })
+
     # Tarih
     tarih_str, gun_str = get_turkish_date()
     now = datetime.now()
     saat_str = now.strftime("%H:%M")
-    bulten_no = now.strftime("%j")
+    bulten_no = get_bulten_no()
 
     # Haberleri template formatına çevir
     haberler = []
@@ -1341,10 +1599,13 @@ def main():
             "saat": haber_saati
         })
 
-    # Gemileri çek (AIS API -> sample_response.json -> fallback dummy)
+    # Gemileri çek (AIS API -> sample_response.json -> hata mesajı)
     print("  🚢 Gemiler çekiliyor...")
-    gemi_listesi = fetch_ais_ships(live=args.live)
+    gemi_listesi, ais_error = fetch_ais_ships(live=args.live)
     gemi_sayisi = str(len(gemi_listesi))
+
+    # Gemileri JSON olarak kaydet (frontend için)
+    save_ships_json(gemi_listesi, ais_error)
 
     # Hazırlama istatistikleri
     hazirlama = {
@@ -1359,7 +1620,13 @@ def main():
 
     # Dinamik durumları al (gemi sayısını güncelle)
     dynamic_status = get_dynamic_status(articles)
-    dynamic_status["gemiler"]["ozet"] = f"{gemi_sayisi} gemi"
+    if ais_error:
+        dynamic_status["gemiler"]["ozet"] = f"Veri alınamadı"
+        dynamic_status["gemiler"]["seviye"] = "Veri yok"
+        dynamic_status["gemiler"]["seviye_class"] = "bad"
+        dynamic_status["gemiler"]["detay"] = f"AIS hatası: {ais_error}"
+    else:
+        dynamic_status["gemiler"]["ozet"] = f"{gemi_sayisi} gemi"
 
     # today.json oluştur
     today_data = {
@@ -1371,6 +1638,7 @@ def main():
         **dynamic_status,
         "gemi_sayisi": gemi_sayisi,
         "haberler": haberler,
+        "tum_haberler": tum_haberler,
         "gemi_listesi": gemi_listesi,
         "hazirlama": hazirlama
     }

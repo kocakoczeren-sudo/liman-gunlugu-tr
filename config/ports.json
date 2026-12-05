@@ -47,10 +47,13 @@
     }
   ],
   "ais_service": {
-    "name": "AISHub",
-    "docs_url": "https://www.aishub.net/api/",
+    "name": "AIS API",
+    "docs_url": "",
     "daily_limit": 50,
-    "rate_limit": "10 requests/minute",
-    "notes": "Günlük limit 10-50 istek: günde en fazla 5 istek at. İlk başarılı cevabı tests/sample_response.json olarak kaydet; geliştirme ve testlerde bu dosyayı kullan, gerçek API'yi sadece --live ile çağır."
+    "rate_limit": "5 requests/day",
+    "endpoint": "",
+    "params": {},
+    "bbox": "25.5,35.5,45.0,42.5",
+    "notes": "Config-driven AIS servisi. endpoint, params, response format config ile tanımlanır. Günlük limit 50, günde en fazla 5 istek. İlk başarılı cevap tests/sample_response.json olarak kaydedilir; geliştirme/testte bu dosya kullanılır, gerçek API sadece --live ile çağrılır. Hata durumunda sahte veri YOK, hata mesajı gösterilir."
   }
 }
