@@ -7,6 +7,8 @@ Also renders day pages from days/ folder using templates/day.html.
 """
 import json
 import shutil
+import sys
+import traceback
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
@@ -29,6 +31,7 @@ def render_template(template_path: Path, data: dict) -> str:
 
 def main():
     base_dir = Path(__file__).parent
+    print(f"📁 Base dir: {base_dir}")
     data_path = base_dir / "data" / "today.json"
     index_template_path = base_dir / "templates" / "index.html"
     day_template_path = base_dir / "templates" / "day.html"
@@ -37,9 +40,16 @@ def main():
     days_source_dir = base_dir / "days"
     days_output_dir = docs_dir / "days"
 
+    print(f"📄 Data: {data_path} (exists: {data_path.exists()})")
+    print(f"📄 Index template: {index_template_path} (exists: {index_template_path.exists()})")
+    print(f"📄 Day template: {day_template_path} (exists: {day_template_path.exists()})")
+    print(f"📄 CSS: {css_source} (exists: {css_source.exists()})")
+    print(f"📄 Days source: {days_source_dir} (exists: {days_source_dir.exists()})")
+
     # Load data (use today.json for all pages for demo)
     with open(data_path, "r", encoding="utf-8") as f:
         data = json.load(f)
+    print(f"📰 Loaded today.json: {data.get('tarih', 'unknown')}, bulten: {data.get('bulten_no', 'unknown')}, haberler: {len(data.get('haberler', []))}")
 
     # Ensure docs directories exist
     docs_dir.mkdir(parents=True, exist_ok=True)
@@ -95,4 +105,9 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as e:
+        print(f"\n❌ Build failed: {e}", file=sys.stderr)
+        traceback.print_exc()
+        sys.exit(1)
