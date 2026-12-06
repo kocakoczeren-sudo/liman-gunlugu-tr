@@ -29,6 +29,43 @@ def render_template(template_path: Path, data: dict) -> str:
     return template.render(**data)
 
 
+def safe_copy(src: Path, dst: Path, label: str = "") -> bool:
+    """Copy file only if source and destination are different files.
+    Returns True if copied, False if skipped (same file or missing)."""
+    if not src.exists():
+        return False
+    try:
+        if src.resolve() == dst.resolve():
+            print(f"⏭️  Skipped {label or src.name}: source and destination are the same file")
+            return False
+    except Exception:
+        # If resolve() fails (e.g., broken symlink), proceed with copy
+        pass
+    try:
+        shutil.copy2(src, dst)
+        print(f"✓ Copied {label or src} → {dst}")
+        return True
+    except PermissionError:
+        print(f"⚠️  Could not copy {label or src} (permission error), using existing")
+        return False
+    except shutil.SameFileError:
+        print(f"⏭️  Skipped {label or src.name}: SameFileError")
+        return False
+
+
+def safe_copytree(src: Path, dst: Path, label: str = "") -> bool:
+    """Copy directory tree, skipping if source doesn't exist."""
+    if not src.exists():
+        return False
+    try:
+        shutil.copytree(src, dst, dirs_exist_ok=True)
+        print(f"✓ Copied {label or src} → {dst}")
+        return True
+    except Exception as e:
+        print(f"⚠️  Could not copy {label or src}: {e}")
+        return False
+
+
 def main():
     base_dir = Path(__file__).parent
     print(f"📁 Base dir: {base_dir}")
@@ -71,35 +108,26 @@ def main():
             print(f"✓ Generated {output_path}")
 
     # Copy CSS
-    shutil.copy2(css_source, docs_dir / "style.css")
-    print(f"✓ Copied {css_source} → {docs_dir / 'style.css'}")
+    safe_copy(css_source, docs_dir / "style.css", "style.css")
 
     # Copy vendor assets
     vendor_source = base_dir / "static" / "vendor"
     vendor_dest = docs_dir / "vendor"
-    if vendor_source.exists():
-        shutil.copytree(vendor_source, vendor_dest, dirs_exist_ok=True)
-        print(f"✓ Copied vendor assets")
+    safe_copytree(vendor_source, vendor_dest, "vendor assets")
 
     # Copy data files (ships.json for map)
     data_source = base_dir / "data" / "ships.json"
     data_dest_dir = docs_dir / "data"
     data_dest_dir.mkdir(parents=True, exist_ok=True)
-    if data_source.exists():
-        shutil.copy2(data_source, data_dest_dir / "ships.json")
-        print(f"✓ Copied {data_source} → {data_dest_dir / 'ships.json'}")
+    safe_copy(data_source, data_dest_dir / "ships.json", "ships.json")
 
-    # Copy app.js from static if exists, otherwise from docs (already built)
+    # Copy app.js from static if exists (don't fall back to docs/app.js - that's the destination)
     app_js_source = base_dir / "static" / "app.js"
-    if not app_js_source.exists():
-        app_js_source = base_dir / "docs" / "app.js"
     app_js_dest = docs_dir / "app.js"
     if app_js_source.exists():
-        try:
-            shutil.copy2(app_js_source, app_js_dest)
-            print(f"✓ Copied {app_js_source} → {app_js_dest}")
-        except PermissionError:
-            print(f"⚠️  Could not copy app.js (permission error), using existing")
+        safe_copy(app_js_source, app_js_dest, "app.js")
+    else:
+        print(f"ℹ️  static/app.js not found, skipping copy (docs/app.js will be served as-is or generated separately)")
 
     print("\nBuild complete. Open docs/index.html in a browser to view.")
 
