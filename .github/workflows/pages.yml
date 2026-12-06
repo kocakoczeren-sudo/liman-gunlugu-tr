@@ -3,7 +3,13 @@ name: Deploy to GitHub Pages
 on:
   schedule:
     - cron: '30 3 * * *'  # Her gün 03:30 UTC (06:30 Türkiye saati)
-  workflow_dispatch:      # Manuel tetikleme için
+  workflow_dispatch:
+    inputs:
+      run_ais:
+        description: 'Run live AIS API calls (true/false)'
+        type: boolean
+        default: true
+        required: false
 
 permissions:
   contents: read
@@ -33,8 +39,8 @@ jobs:
       - name: Collect news
         run: python collect_news.py
 
-      - name: Generate today.json (canlı API ile)
-        run: python generate_today.py --live
+      - name: Generate today.json
+        run: python generate_today.py ${{ github.event.inputs.run_ais == 'true' && '--live' || '' }}
         env:
           AIS_API_KEY: ${{ secrets.AIS_API_KEY }}
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
