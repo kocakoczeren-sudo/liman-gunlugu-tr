@@ -354,7 +354,11 @@ def fetch_mgm_warnings():
     """MGM resmi uyarı API'sinden (veya MeteoAlarm) Türkiye uyarılarını çek.
     MGM API: https://servis.mgm.gov.tr/ (resmi, key gerektirebilir)
     MeteoAlarm: https://www.meteoalarm.org/api/ ( Avrupa kapsamlı, Türkiye dahil)
-    Fallback: RSS'ten parse et
+    Returns:
+        tuple: (data_dict_or_None, error_message_or_None)
+        - data_dict: parsed alert data if successful
+        - error_message: string if API failed (network error, 404, etc.)
+        - (None, None) if API succeeded but no alerts
     """
     # Önce MeteoAlarm deneyelim (key'siz, Avrupa kapsamlı)
     # Doğru MeteoAlarm API endpoint
@@ -364,6 +368,7 @@ def fetch_mgm_warnings():
         "https://feeds.meteoalarm.org/feeds/meteoalarm-legacy-atom-turkey",
     ]
 
+    last_error = None
     for url in endpoints:
         try:
             req = urllib.request.Request(url, headers={'User-Agent': 'LimanGunluguTR/1.0'})
@@ -373,17 +378,29 @@ def fetch_mgm_warnings():
                     data = json.load(response)
                     alerts = data.get('alerts', data.get('data', data.get('features', [])))
                     if alerts:
-                        return parse_meteoalarm_alerts(alerts)
+                        return parse_meteoalarm_alerts(alerts), None
+                    else:
+                        # API başarılı ama uyarı yok
+                        return None, None
                 elif 'xml' in content_type or 'atom' in content_type:
                     # XML/ATOM parse edilebilir
                     content = response.read().decode('utf-8')
-                    return parse_meteoalarm_atom(content)
+                    return parse_meteoalarm_atom(content), None
+        except urllib.error.HTTPError as e:
+            last_error = f"HTTP {e.code}: {e.reason}"
+            print(f"  ⚠️  MeteoAlarm API hatası ({url}): {last_error}")
+            continue
+        except urllib.error.URLError as e:
+            last_error = f"Bağlantı hatası: {e.reason}"
+            print(f"  ⚠️  MeteoAlarm API hatası ({url}): {last_error}")
+            continue
         except Exception as e:
-            print(f"  ⚠️  MeteoAlarm API hatası ({url}): {e}")
+            last_error = f"Parse hatası: {e}"
+            print(f"  ⚠️  MeteoAlarm API hatası ({url}): {last_error}")
             continue
 
-    # Fallback: RSS'ten parse et (eski yöntem)
-    return None
+    # Tüm endpoint'ler başarısız
+    return None, last_error or "Bilinmeyen hata"
 
 
 def parse_meteoalarm_alerts(alerts):
@@ -600,26 +617,41 @@ def parse_kegm_items(items):
 
 
 def parse_mgm_warnings(articles):
-    """MGM uyarılarını parse et - önce canlı API, sonra RSS fallback."""
+    """MGM uyarılarını parse et - önce canlı API, sonra RSS fallback.
+    API başarısız olursa (network hatası) "Veri alınamadı" döndür.
+    API başarılı ama uyarı yoksa "Uyarı yok" döndür.
+    """
     # 1. Canlı API dene (MeteoAlarm)
-    mgm_data = fetch_mgm_warnings()
+    mgm_data, api_error = fetch_mgm_warnings()
     if mgm_data:
         print("  ✅ MGM uyarıları: MeteoAlarm API'den alındı")
         return mgm_data
 
-    # 2. RSS fallback
+    # API çağrısı başarısız oldu (network hatası, 404, vb.) - "Veri alınamadı" göster
+    if api_error:
+        print(f"  ❌ MGM uyarıları: API başarısız - {api_error}")
+        return {
+            "baslik": "Hava Uyarıları",
+            "ozet": "Veri alınamadı",
+            "seviye": "Veri yok",
+            "seviye_class": "bad",
+            "detay": f"MeteoAlarm API erişilemedi: {api_error}"
+        }
+
+    # 2. API başarılı ama uyarı yok - RSS fallback dene
     mgm_articles = [a for a in articles if 'MGM' in a.get('source', '')]
 
     if not mgm_articles:
+        # RSS'de de MGM haberi yok - API başarılı oldu ama uyarı yok
         return {
             "baslik": "Hava Uyarıları",
             "ozet": "Uyarı yok",
             "seviye": "Normal",
             "seviye_class": "ok",
-            "detay": "MGM/MeteoAlarm · Aktif uyarı bulunamadı"
+            "detay": "MGM / MeteoAlarm · Aktif uyarı bulunamadı"
         }
 
-    # En son uyarıyı al
+    # En son uyarıyı al (RSS'ten)
     latest = mgm_articles[0]
     title = latest.get('title', '')
     desc = latest.get('description', '')
@@ -669,7 +701,7 @@ def parse_mgm_warnings(articles):
         if il in text:
             iller.append(il.title())
 
-    detay = f"MGM · {ozet_detay}"
+    detay = f"MGM RSS · {ozet_detay}"
     if iller:
         detay += f" · {', '.join(set(iller))}"
 
@@ -810,9 +842,20 @@ def fetch_general_weather():
 
 def build_weather_summary(articles):
     """Hava durumu kartı için özet oluştur - SADECE MGM/MeteoAlarm resmi uyarıları.
+    API başarısız olursa 'Veri alınamadı' göster.
     Uyarı yoksa 'Uyarı yok' göster. Tahmin/genel hava durumu gösterme."""
     # MGM/MeteoAlarm uyarılarını al
     mgm = parse_mgm_warnings(articles)
+
+    # API hatası varsa (seviye_class == "bad" ve seviye == "Veri yok") -> "Veri alınamadı" göster
+    if mgm.get('seviye') == "Veri yok" and mgm.get('seviye_class') == "bad":
+        return {
+            "baslik": "Hava Uyarıları",
+            "ozet": "Veri alınamadı",
+            "seviye": "Veri yok",
+            "seviye_class": "bad",
+            "detay": mgm.get('detay', 'MeteoAlarm API erişilemedi')
+        }
 
     # Resmi uyarı varsa (seviye Normal/Yeşil/İzle değilse), göster
     # MeteoAlarm: 1=Yeşil(Normal), 2=Sarı(İzle), 3=Turuncu(Hazırlıklı Ol), 4=Kırmızı(Eylem Al)
@@ -915,14 +958,25 @@ def parse_grev_status(articles):
     }
 
 
-def get_dynamic_status(articles):
+def get_dynamic_status(articles, ships=None):
     """RSS verilerinden dinamik durum kartları üret."""
     hava = build_weather_summary(articles)
     bogaz = parse_kegm_straits(articles)
     grev = parse_grev_status(articles)
 
-    # Gemiler kartı - AIS verisi varsa gerçek sayıyı, yoksa "Veri yok"
-    gemi_sayisi = 8  # Bu generate_today.py'de fetch_vesselfinder_ships'tan gelecek
+    # Gemiler kartı - liman başına sayım
+    if ships:
+        gemi_sayisi = len(ships)
+        # Liman başına sayım
+        port_counts = {}
+        for s in ships:
+            port = s.get('konum', 'Bilinmiyor')
+            port_counts[port] = port_counts.get(port, 0) + 1
+        port_summary = " · ".join([f"{port}: {count}" for port, count in sorted(port_counts.items())])
+        detay = f"Rıhtımda · demirde · seyirde (VesselAPI) | {port_summary}"
+    else:
+        gemi_sayisi = 8  # Varsayılan
+        detay = "Rıhtımda · demirde · seyirde (VesselAPI)"
 
     return {
         "hava": hava,
@@ -933,7 +987,7 @@ def get_dynamic_status(articles):
             "ozet": f"{gemi_sayisi} gemi",
             "seviye": "Normal",
             "seviye_class": "info",
-            "detay": "Rıhtımda · demirde · seyirde (AIS)"
+            "detay": detay
         }
     }
 
@@ -948,13 +1002,24 @@ def load_ais_config():
     return {}
 
 
+def load_ports_config():
+    """Liman konfigürasyonunu config/ports.json'dan yükle (bbox'lar için)."""
+    config_path = Path("config/ports.json")
+    if config_path.exists():
+        with open(config_path, 'r', encoding='utf-8') as f:
+            config = json.load(f)
+        return config.get("ports", [])
+    return []
+
+
 def save_ships_json(ships, error_msg=None):
     """Gemileri data/ships.json ve docs/data/ships.json olarak kaydet."""
     data = {
         "updated_at": datetime.now(timezone.utc).isoformat(),
         "ship_count": len(ships),
         "ships": ships,
-        "error": error_msg
+        "error": error_msg,
+        "source": "VesselAPI"
     }
 
     # data/ships.json
@@ -990,96 +1055,125 @@ def save_sample_response(data):
     print(f"  💾 Sample response kaydedildi: {sample_path}")
 
 
-def parse_ais_response(data, service_name="AISHub"):
-    """AIS servis yanıtını standart gemi formatına çevir."""
-    vessels = data.get('vessels', data.get('data', data.get('results', data.get('ships', []))))
+def load_api_usage():
+    """data/api_usage.json'dan aylık istek sayacını yükle."""
+    usage_path = Path("data/api_usage.json")
+    if usage_path.exists():
+        with open(usage_path, 'r', encoding='utf-8') as f:
+            return json.load(f)
+    return {}
+
+
+def save_api_usage(usage):
+    """data/api_usage.json'a aylık istek sayacını kaydet."""
+    usage_path = Path("data/api_usage.json")
+    usage_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(usage_path, 'w', encoding='utf-8') as f:
+        json.dump(usage, f, ensure_ascii=False, indent=2)
+
+
+def parse_vesselapi_response(data, port_name="Liman"):
+    """VesselAPI yanıtını standart gemi formatına çevir.
+
+    VesselAPI response format:
+    {
+        "vessels": [
+            {
+                "mmsi": 123456789,
+                "imo": 9876543,
+                "vessel_name": "SHIP NAME",
+                "latitude": 40.95,
+                "longitude": 28.95,
+                "sog": 0.0,
+                "cog": 0.0,
+                "heading": 0,
+                "nav_status": 5,
+                "timestamp": "2026-12-03T06:30:00Z",
+                "processed_timestamp": "2026-12-03T06:31:00Z"
+            }
+        ],
+        "nextToken": "..."
+    }
+    """
+    vessels = data.get('vessels', [])
     if not vessels:
         return []
 
     ships = []
-    for v in vessels[:20]:  # Max 20 gemi
-        # Yaygın alan isimlerini dene (AISHub, VesselFinder, MarineTraffic formatları)
-        name = v.get('SHIPNAME', v.get('name', v.get('vessel_name', v.get('SHIP_NAME', 'Bilinmiyor'))))
-        mmsi = v.get('MMSI', v.get('mmsi', v.get('MMSI_NUMBER', '')))
-        imo = v.get('IMO', v.get('imo', v.get('IMO_NUMBER', '')))
-        lat = v.get('LAT', v.get('lat', v.get('latitude', v.get('LATITUDE'))))
-        lon = v.get('LON', v.get('lon', v.get('longitude', v.get('LONGITUDE'))))
-        course = v.get('COURSE', v.get('course', v.get('heading', v.get('HEADING'))))
-        speed = v.get('SPEED', v.get('speed', v.get('sog', v.get('SPEED_KNOTS'))))
-        ship_type = v.get('TYPE_NAME', v.get('type_name', v.get('shiptype', v.get('SHIP_TYPE', 'Bilinmiyor'))))
-        length = v.get('LENGTH', v.get('length', v.get('loa', v.get('LENGTH_M'))))
-        draught = v.get('DRAUGHT', v.get('draught', v.get('draft', v.get('DRAUGHT_M'))))
-        destination = v.get('DESTINATION', v.get('destination', v.get('next_port', v.get('DESTINATION_PORT', ''))))
-        eta = v.get('ETA', v.get('eta', v.get('ETA_DATE', '')))
-        status = v.get('NAVSTATUS', v.get('navstatus', v.get('status', v.get('NAV_STATUS', ''))))
-        timestamp = v.get('TIMESTAMP', v.get('timestamp', v.get('last_pos', v.get('TIMESTAMP_UTC', ''))))
+    for v in vessels[:50]:  # Max 50 gemi per port (page size)
+        # VesselAPI alanları
+        name = v.get('vessel_name', v.get('name', 'Bilinmiyor'))
+        mmsi = str(v.get('mmsi', ''))
+        imo = str(v.get('imo', '')) if v.get('imo') else ''
+        lat = v.get('latitude')
+        lon = v.get('longitude')
+        speed = v.get('sog')  # Speed over ground in knots
+        course = v.get('cog')  # Course over ground in degrees
+        heading = v.get('heading')
+        nav_status = v.get('nav_status')
+        timestamp = v.get('timestamp', v.get('processed_timestamp', ''))
 
-        # Tip sınıflandırma
-        type_lower = str(ship_type).lower()
-        if 'tanker' in type_lower or 'oil' in type_lower or 'chemical' in type_lower or 'lng' in type_lower or 'lpg' in type_lower:
+        # Tip sınıflandırma - VesselAPI'da ship_type alanı yok, isimden/IMOdien tahmin
+        # Nav status'tan durum belirle (0=underway, 1=anchor, 5=moored)
+        type_lower = str(name).lower()
+        if any(kw in type_lower for kw in ['tanker', 'tank', 'oil', 'chemical', 'lng', 'lpg', 'gas']):
             tip, tip_class = "Tanker", "tanker"
-        elif 'cargo' in type_lower or 'container' in type_lower or 'bulk' in type_lower or 'freight' in type_lower:
+        elif any(kw in type_lower for kw in ['container', 'cargo', 'bulk', 'carrier', 'freight']):
             tip, tip_class = "Kargo", "cargo"
-        elif 'passenger' in type_lower or 'ferry' in type_lower or 'ro-ro' in type_lower or 'roro' in type_lower:
+        elif any(kw in type_lower for kw in ['ro-ro', 'roro', 'ferry', 'passenger', 'pax']):
             tip, tip_class = "Ro-Ro", "cargo"
-        elif 'fishing' in type_lower:
+        elif any(kw in type_lower for kw in ['fishing', 'trawler']):
             tip, tip_class = "Balıkçı", "other"
-        elif 'tug' in type_lower or 'towing' in type_lower:
+        elif any(kw in type_lower for kw in ['tug', 'towing', 'supply', 'anchor handling']):
             tip, tip_class = "Römork", "other"
         else:
-            tip, tip_class = "Diğer", "other"
+            # nav_status'tan da ipucu al
+            if nav_status == 5:  # moored - genellikle limandaki gemiler kargo/tanker
+                tip, tip_class = "Diğer", "other"
+            else:
+                tip, tip_class = "Diğer", "other"
 
-        # Durum sınıflandırma
-        status_lower = str(status).lower()
-        if 'moored' in status_lower or 'berthed' in status_lower or 'docked' in status_lower or 'alongside' in status_lower or status_lower == '5':
+        # Durum sınıflandırma - VesselAPI nav_status: 0=underway, 1=anchor, 5=moored
+        if nav_status == 5 or nav_status == '5':
             durum, durum_class = "Rıhtımda", "berthed"
-        elif 'anchor' in status_lower or status_lower == '1':
+        elif nav_status == 1 or nav_status == '1':
             durum, durum_class = "Demirde", "anchored"
-        elif 'underway' in status_lower or 'sailing' in status_lower or 'steaming' in status_lower or 'using_engine' in status_lower or status_lower == '0':
+        elif nav_status == 0 or nav_status == '0':
             durum, durum_class = "Seyirde", "underway"
         else:
-            durum, durum_class = "Bilinmiyor", "berthed"
+            # Hız ve nav_status yoksa hızdan tahmin et
+            if speed is not None and float(speed) > 1.0:
+                durum, durum_class = "Seyirde", "underway"
+            elif speed is not None and float(speed) > 0.1:
+                durum, durum_class = "Demirde", "anchored"
+            else:
+                durum, durum_class = "Rıhtımda", "berthed"
 
-        # Konum tahmini (lat/lon'dan liman ismi)
-        konum = "Koordinatlarda"
-        if lat and lon:
-            try:
-                lat_f, lon_f = float(lat), float(lon)
-                # Basit liman eşleştirme
-                if 28.5 <= lon_f <= 29.5 and 40.5 <= lat_f <= 41.5:
-                    konum = "İstanbul Boğazı / Marmara"
-                elif 26.5 <= lon_f <= 27.5 and 38.0 <= lat_f <= 39.0:
-                    konum = "İzmir Körfezi / Aliağa"
-                elif 34.5 <= lon_f <= 35.5 and 36.5 <= lat_f <= 37.0:
-                    konum = "Mersin / İskenderun"
-                elif 30.0 <= lon_f <= 31.0 and 41.0 <= lat_f <= 42.0:
-                    konum = "Samsun / Karadeniz"
-                elif 28.0 <= lon_f <= 29.0 and 40.8 <= lat_f <= 41.2:
-                    konum = "Tekirdağ / Marmara Ereğlisi"
-                elif 29.0 <= lon_f <= 30.0 and 40.5 <= lat_f <= 41.0:
-                    konum = "Ambarlı / Kocaeli"
-                else:
-                    konum = f"Lat: {lat_f:.2f}, Lon: {lon_f:.2f}"
-            except:
-                pass
+        # Konum - liman ismi verilen port_name'den gelsin
+        konum = port_name
 
         # AIS mesajı
         ais_parts = []
-        if speed:
+        if speed is not None:
             try:
                 ais_parts.append(f"{float(speed):.1f} kn")
             except:
                 pass
-        if course:
+        if course is not None:
             try:
                 ais_parts.append(f"Kurs {int(float(course))}°")
             except:
                 pass
-        if destination:
-            ais_parts.append(f"→ {destination}")
+        if heading is not None and heading != course:
+            try:
+                ais_parts.append(f"Baş {int(float(heading))}°")
+            except:
+                pass
         if timestamp:
-            ais_parts.append(f"({timestamp[:16]})")
-        ais_msg = " | ".join(ais_parts) if ais_parts else "AIS verisi alındı"
+            # ISO format'ten sadece tarih-saat
+            ts_short = timestamp.replace('T', ' ').replace('Z', '')[:16]
+            ais_parts.append(f"({ts_short})")
+        ais_msg = " | ".join(ais_parts) if ais_parts else "AIS verisi (VesselAPI)"
 
         ships.append({
             "ad": name,
@@ -1088,54 +1182,65 @@ def parse_ais_response(data, service_name="AISHub"):
             "durum": durum,
             "durum_class": durum_class,
             "konum": konum,
-            "hedef": destination or "—",
+            "hedef": "—",  # VesselAPI destination vermiyor
             "ais": ais_msg,
-            "boy": str(int(float(length))) if length and str(length).replace('.','').replace('-','').isdigit() else "—",
-            "lat": str(lat) if lat else None,
-            "lon": str(lon) if lon else None
+            "boy": "—",
+            "lat": str(lat) if lat is not None else None,
+            "lon": str(lon) if lon is not None else None,
+            "mmsi": mmsi,
+            "imo": imo,
+            "nav_status": nav_status
         })
 
     return ships
 
 
-def fetch_ais_ships(live=False):
-    """AIS servisinden gemileri çek (config'e göre).
-
-    Args:
-        live: True ise gerçek API çağrısı yap, False ise sample_response.json kullan
+def fetch_vesselapi_port(port, api_key, live=False):
+    """Tek bir liman için VesselAPI bounding box sorgusu yap.
 
     Returns:
-        tuple: (ships_list, error_message_or_None)
+        tuple: (ships_list, error_message_or_None, request_count)
     """
     ais_config = load_ais_config()
-    service_name = ais_config.get("name", "AIS API")
-    endpoint = ais_config.get("endpoint", "")
-    params = ais_config.get("params", {})
-    bbox = ais_config.get("bbox", "25.5,35.5,45.0,42.5")
-    max_daily_requests = 5
+    service_name = ais_config.get("name", "VesselAPI")
+    base_url = ais_config.get("base_url", "https://api.vesselapi.com/v1/location/vessels/bounding-box")
+    max_page_size = ais_config.get("max_page_size", 50)
+    max_bbox_span = ais_config.get("max_bbox_span", 4.0)
+    monthly_limit = ais_config.get("monthly_limit", 150)
 
-    # --live flag kontrolü
+    # Liman bbox'ı al
+    bbox = port.get("ais_bbox")
+    if not bbox:
+        return [], f"{port['name']}: ais_bbox config'de tanımlı değil", 0
+
+    # Bbox span kontrolü
+    lat_span = abs(bbox['lat_top'] - bbox['lat_bottom'])
+    lon_span = abs(bbox['lon_right'] - bbox['lon_left'])
+    if lat_span + lon_span > max_bbox_span:
+        return [], f"{port['name']}: bbox span ({lat_span + lon_span:.1f}°) > max ({max_bbox_span}°)", 0
+
+    # Test modu
     if not live:
-        print(f"  📋 Test modu: {service_name} sample_response.json kullanılıyor")
         sample = load_sample_response()
         if sample:
-            ships = parse_ais_response(sample, service_name)
+            ships = parse_vesselapi_response(sample, port['name'])
             if ships:
-                print(f"  ✅ Sample'dan {len(ships)} gemi yüklendi")
-                return ships, None
-        print("  ⚠️  Sample response bulunamadı")
-        return [], "Sample response bulunamadı (test modunda --live kullanın veya tests/sample_response.json oluşturun)"
+                print(f"  ✅ {port['name']}: Sample'dan {len(ships)} gemi yüklendi")
+                return ships, None, 0
+        return [], f"{port['name']}: Sample response bulunamadı", 0
 
-    # Gerçek API çağrısı (--live)
-    api_key = os.getenv("AIS_API_KEY")
-    if not api_key:
-        return [], "AIS_API_KEY ortam değişkeni tanımlı değil"
+    # Aylık limit kontrolü
+    usage = load_api_usage()
+    current_month = datetime.now().strftime("%Y-%m")
+    month_usage = usage.get(current_month, {"count": 0, "ports": {}})
 
-    print(f"  🌐 Canlı mod: {service_name} API çağrılıyor...")
+    if month_usage["count"] >= monthly_limit:
+        return [], f"Aylık limit doldu ({month_usage['count']}/{monthly_limit})", 0
 
-    # Rate limiting: günde en fazla 5 istek
+    # Günlük limit kontrolü (data/ais_request_count.json)
     counter_file = Path("data/ais_request_count.json")
     today = datetime.now().strftime("%Y-%m-%d")
+    daily_limit = ais_config.get("daily_limit", 3)
 
     if counter_file.exists():
         with open(counter_file, 'r') as f:
@@ -1144,78 +1249,163 @@ def fetch_ais_ships(live=False):
         counter = {}
 
     today_count = counter.get(today, 0)
+    if today_count >= daily_limit:
+        return [], f"Günlük limit doldu ({today_count}/{daily_limit})", 0
 
-    if today_count >= max_daily_requests:
-        print(f"  ⚠️  Günlük istek limiti aşıldı ({today_count}/{max_daily_requests}), sample kullanılıyor")
-        sample = load_sample_response()
-        if sample:
-            ships = parse_ais_response(sample, service_name)
-            if ships:
-                return ships, None
-        return [], f"Günlük istek limiti aşıldı ({today_count}/{max_daily_requests})"
-
-    # Config-driven endpoint oluştur
-    if not endpoint:
-        return [], "AIS servis endpoint config/ports.json'da tanımlı değil"
-
-    # URL parametrelerini hazırla
+    # API çağrısı - VesselAPI formatı
     url_params = {
-        "bbox": bbox,
-        **params
+        "filter.lonLeft": bbox['lon_left'],
+        "filter.lonRight": bbox['lon_right'],
+        "filter.latBottom": bbox['lat_bottom'],
+        "filter.latTop": bbox['lat_top'],
+        "pagination.limit": max_page_size,
     }
 
-    # API key'i params'e ekle (config'de nasıl kullanılacaksa)
-    # Örnek: {"key_param": "username", "key_value": "{api_key}"}
-    key_param = params.get("key_param", "username")
-    key_value = params.get("key_value", "{api_key}")
-    url_params[key_param] = key_value.replace("{api_key}", api_key)
-
-    # URL oluştur
     param_str = "&".join([f"{k}={v}" for k, v in url_params.items()])
-    url = f"{endpoint}?{param_str}"
+    url = f"{base_url}?{param_str}"
+
+    print(f"  🌐 {port['name']}: VesselAPI çağrılıyor (bbox: {bbox['lon_left']},{bbox['lat_bottom']}-{bbox['lon_right']},{bbox['lat_top']})...")
+
+    req = urllib.request.Request(
+        url,
+        headers={
+            'Authorization': f'Bearer {api_key}',
+            'User-Agent': 'LimanGunluguTR/1.0',
+            'Accept': 'application/json'
+        },
+        method='GET'
+    )
 
     try:
-        req = urllib.request.Request(url, headers={'User-Agent': 'LimanGunluguTR/1.0'})
-        with urllib.request.urlopen(req, timeout=15, context=SSL_CONTEXT) as response:
+        with urllib.request.urlopen(req, timeout=20, context=SSL_CONTEXT) as response:
+            # Rate limit header'larını logla
+            rate_limit_remaining = response.headers.get('X-RateLimit-Remaining', 'N/A')
+            rate_limit_limit = response.headers.get('X-RateLimit-Limit', 'N/A')
+            retry_after = response.headers.get('Retry-After', None)
+            if retry_after:
+                print(f"    ⚠️  Retry-After: {retry_after}s")
+            print(f"    📊 Rate limit: {rate_limit_remaining}/{rate_limit_limit} remaining")
+
             data = json.load(response)
 
-        # İstek sayacını artır
+        # Sayaçları artır
         counter[today] = today_count + 1
         counter_file.parent.mkdir(parents=True, exist_ok=True)
         with open(counter_file, 'w') as f:
             json.dump(counter, f)
 
-        ships = parse_ais_response(data, service_name)
-        if ships:
-            print(f"  ✅ {service_name}'den {len(ships)} gemi alındı (günlük: {counter[today]}/{max_daily_requests})")
+        month_usage["count"] = month_usage.get("count", 0) + 1
+        month_usage["ports"][port['name']] = month_usage["ports"].get(port['name'], 0) + 1
+        usage[current_month] = month_usage
+        save_api_usage(usage)
 
-            # İlk başarılı cevabı sample olarak kaydet (eğer yoksa)
-            sample_path = Path("tests/sample_response.json")
-            if not sample_path.exists():
-                save_sample_response(data)
+        ships = parse_vesselapi_response(data, port['name'])
+        vessel_count = len(data.get('vessels', []))
+        has_more = 'nextToken' in data and data['nextToken']
 
-            return ships, None
-        else:
-            print(f"  ⚠️  {service_name} boş yanıt döndürdü")
-            return [], f"{service_name} boş yanıt döndürdü"
+        print(f"  ✅ {port['name']}: {vessel_count} gemi alındı (ilk sayfa, limit={max_page_size})" +
+              (f", DEVAM VAR (nextToken)" if has_more else "") +
+              f" | Günlük: {counter[today]}/{daily_limit} | Aylık: {month_usage['count']}/{monthly_limit}")
+
+        # İlk başarılı cevabı sample olarak kaydet (eğer yoksa)
+        sample_path = Path("tests/sample_response.json")
+        if not sample_path.exists():
+            save_sample_response(data)
+
+        return ships, None, 1
 
     except urllib.error.HTTPError as e:
+        error_body = ""
+        try:
+            error_body = e.read().decode('utf-8')
+        except:
+            pass
+
         if e.code == 401:
-            error_msg = f"{service_name} API key geçersiz (401)"
+            error_msg = f"{port['name']}: API key geçersiz (401) - {error_body}"
+        elif e.code == 402:
+            error_msg = f"{port['name']}: Abonelik gerekli / kota tüketildi (402) - {error_body}"
         elif e.code == 429:
-            error_msg = f"{service_name} rate limit (429)"
+            retry_after = e.headers.get('Retry-After', 'bilinmiyor')
+            error_msg = f"{port['name']}: Rate limit (429), Retry-After: {retry_after}s - {error_body}"
+        elif e.code == 400:
+            error_msg = f"{port['name']}: Geçersiz istek (400) - {error_body}"
         else:
-            error_msg = f"{service_name} HTTP {e.code}: {e.reason}"
+            error_msg = f"{port['name']}: HTTP {e.code}: {e.reason} - {error_body}"
+
         print(f"  ❌ {error_msg}")
-        return [], error_msg
+        return [], error_msg, 0
+
     except urllib.error.URLError as e:
-        error_msg = f"{service_name} bağlantı hatası: {e.reason}"
+        error_msg = f"{port['name']}: Bağlantı hatası: {e.reason}"
         print(f"  ❌ {error_msg}")
-        return [], error_msg
+        return [], error_msg, 0
     except Exception as e:
-        error_msg = f"{service_name} parse hatası: {e}"
+        error_msg = f"{port['name']}: Parse hatası: {e}"
         print(f"  ❌ {error_msg}")
-        return [], error_msg
+        return [], error_msg, 0
+
+
+def fetch_ais_ships(live=False):
+    """VesselAPI'den 3 liman (Ambarlı, Gebze-Derince, Mersin) için gemileri çek.
+
+    Args:
+        live: True ise gerçek API çağrısı yap, False ise sample_response.json kullan
+
+    Returns:
+        tuple: (combined_ships_list, error_message_or_None)
+    """
+    ais_config = load_ais_config()
+    service_name = ais_config.get("name", "VesselAPI")
+    ports_to_query = ais_config.get("ports_to_query", ["Ambarlı Limanı", "Gebze-Derince Limanı (Kocaeli)", "Mersin Uluslararası Liman (MIP)"])
+
+    all_ports = load_ports_config()
+    target_ports = [p for p in all_ports if p['name'] in ports_to_query]
+
+    if not target_ports:
+        return [], "Hiçbir hedef liman config'de bulunamadı"
+
+    # --live flag kontrolü
+    if not live:
+        print(f"  📋 Test modu: {service_name} sample_response.json kullanılıyor")
+        sample = load_sample_response()
+        if sample:
+            # Sample tek liman için, her liman için aynıyı kullan (test için)
+            combined = []
+            for port in target_ports:
+                ships = parse_vesselapi_response(sample, port['name'])
+                combined.extend(ships)
+            print(f"  ✅ Sample'dan toplam {len(combined)} gemi yüklendi ({len(target_ports)} liman x {len(ships)})")
+            return combined, None
+        print("  ⚠️  Sample response bulunamadı")
+        return [], "Sample response bulunamadı (test modunda --live kullanın veya tests/sample_response.json oluşturun)"
+
+    # Gerçek API çağrısı (--live)
+    api_key = os.getenv("AIS_API_KEY")
+    if not api_key:
+        return [], "AIS_API_KEY ortam değişkeni tanımlı değil"
+
+    print(f"  🌐 Canlı mod: {service_name} - {len(target_ports)} liman sorgulanıyor...")
+
+    all_ships = []
+    all_errors = []
+    total_requests = 0
+
+    for port in target_ports:
+        ships, error, req_count = fetch_vesselapi_port(port, api_key, live=True)
+        total_requests += req_count
+        if error:
+            all_errors.append(error)
+        else:
+            all_ships.extend(ships)
+
+    # Özet
+    if all_errors:
+        print(f"  ⚠️  Bazı limanlarda hata: {'; '.join(all_errors)}")
+
+    print(f"  📊 Toplam: {len(all_ships)} gemi, {total_requests} istek harcandı")
+
+    return all_ships, ("; ".join(all_errors) if all_errors else None)
 
 
 def select_diverse_news(articles, max_count=3):
@@ -1622,14 +1812,12 @@ def main():
     }
 
     # Dinamik durumları al (gemi sayısını güncelle)
-    dynamic_status = get_dynamic_status(articles)
+    dynamic_status = get_dynamic_status(articles, ships=gemi_listesi)
     if ais_error:
         dynamic_status["gemiler"]["ozet"] = f"Veri alınamadı"
         dynamic_status["gemiler"]["seviye"] = "Veri yok"
         dynamic_status["gemiler"]["seviye_class"] = "bad"
         dynamic_status["gemiler"]["detay"] = f"AIS hatası: {ais_error}"
-    else:
-        dynamic_status["gemiler"]["ozet"] = f"{gemi_sayisi} gemi"
 
     # today.json oluştur
     today_data = {

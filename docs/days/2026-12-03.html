@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Liman Günlüğü TR · 3 Aralık 2026</title>
+<title>Liman Günlüğü TR · 6 Aralık 2026</title>
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="../vendor/leaflet/leaflet.css">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🇹🇷</text></svg>">
@@ -47,6 +47,7 @@
     </div>
     <nav class="main-nav">
       <a href="../index.html">Bugün</a>
+      <a href="#tum-haberler">Tüm haberler</a>
       <a href="../archive.html">Arşiv</a>
       <a href="../about.html">Nasıl çalışır</a>
     </nav>
@@ -55,11 +56,11 @@
     </label>
   </div>
   <div class="wrap meta-bar">
-    <div class="kick">Sabah özeti · No. 337</div>
-    <div class="pub-time">Yayınlandı 23:13 · Türkiye saati</div>
+    <div class="kick">Sabah özeti · No. 002</div>
+    <div class="pub-time">Yayınlandı 13:57 · Türkiye saati</div>
     <div class="quick-links">
       <a href="#haberler">Haberler 3</a> ·
-      <a href="#harita">Harita · 8 gemi</a>
+      <a href="#harita">Harita · 24 gemi</a>
     </div>
   </div>
 </header>
@@ -74,9 +75,9 @@
     </div>
     <div class="status-content">
       <span class="lbl">Hava Uyarıları</span>
-      <span class="val">Karlı · Yağmurlu</span>
-      <span class="pill warn">Dikkat</span>
-      <span class="src">Yağmur: Antalya, Trabzon</span>
+      <span class="val">Veri alınamadı</span>
+      <span class="pill bad">Veri yok</span>
+      <span class="src">MeteoAlarm API erişilemedi: HTTP 404: Not Found</span>
     </div>
   </article>
 
@@ -86,9 +87,9 @@
     </div>
     <div class="status-content">
       <span class="lbl">Boğaz Geçişleri</span>
-      <span class="val">Normal</span>
-      <span class="pill ok">Normal</span>
-      <span class="src">KEGM · Aktif kısıtlama yok</span>
+      <span class="val">Veri alınamadı</span>
+      <span class="pill bad">Veri yok</span>
+      <span class="src">KEGM Navigasyon Tebligleri RSS erişilemedi / veri yok</span>
     </div>
   </article>
 
@@ -98,9 +99,9 @@
     </div>
     <div class="status-content">
       <span class="lbl">Grev Bayrağı</span>
-      <span class="val">Grev/eylem haberi</span>
-      <span class="pill warn">İzle</span>
-      <span class="src">Ekonomim · Grev/eylem haberi · <a href='https://www.ekonomim.com/havacilik/10-havalimaninda-calisma-ruhsati-vardi-turk-havacilik-sirketi-faaliyetlerine-son-verdi-haberi-935243' target='_blank' rel='noopener'>Kaynak</a></span>
+      <span class="val">Aktif grev yok</span>
+      <span class="pill ok">Normal</span>
+      <span class="src">Son 14 günde liman/gümrük/tır/işçi grevi haberi bulunamadı</span>
     </div>
   </article>
 
@@ -110,9 +111,9 @@
     </div>
     <div class="status-content">
       <span class="lbl">Limandaki Gemiler</span>
-      <span class="val">8 gemi</span>
+      <span class="val">24 gemi</span>
       <span class="pill info">Normal</span>
-      <span class="src">Rıhtımda · demirde · seyirde (AIS)</span>
+      <span class="src">Rıhtımda · demirde · seyirde (VesselAPI) | Ambarlı Limanı: 8 · Gebze-Derince Limanı (Kocaeli): 8 · Mersin Uluslararası Liman (MIP): 8</span>
     </div>
   </article>
 </section>
@@ -122,7 +123,7 @@
   <div class="section-header">
     <h2>Liman haritası</h2>
     <div class="map-meta">
-      <span class="ais-source">Veri: AIS anlık görüntüsü · 8 gemi</span>
+      <span class="ais-source">Veri: VesselAPI anlık görüntüsü · 24 gemi</span>
       <span class="map-hint">Ctrl + kaydırma ile zoom · Sürükle ile hareket · Mobilde pinch</span>
     </div>
   </div>
@@ -134,107 +135,114 @@
     <span class="legend-item"><span class="legend-dot underway"></span>Seyirde</span>
   </div>
   <div class="map" id="map"></div>
+  <p class="map-disclaimer">AIS anlık görüntüsü, kapsama dışı gemiler olabilir; AIS konumdur, yük veya varış bilgisi değildir. Kaynak: VesselAPI</p>
 </section>
 
 <!-- HABERLER -->
 <section id="haberler">
   <h2>Bugünün özeti</h2>
   <div class="news">
-    
     <article class="card news-card">
       <div class="news-meta">
         <span class="pill bad">Yüksek</span>
-        <span class="src">Virahaber</span>
-        <span class="src">16:48</span>
+        <span class="src">Dosya Haber</span>
+        <span class="src">00:28</span>
       </div>
-      <h3><a href="https://www.virahaber.com/kilyosta-karaya-oturan-gemiye-gida-malzemesi-gonderildi-77726h.htm" target="_blank" rel="noopener">Kilyos’ta Karaya Oturan Gemiye Gıda Malzemesi Gönderildi</a></h3>
-      <p class="news-summary">Kilyos’ta Karaya Oturan Gemiye Gıda Malzemesi GönderildiSarıyer’in Kilyos açıklarında fırtınada sürüklenerek karaya oturan "Alya Beren" adlı kargo gemisinde mahsur kalan 10 mürettebat için Kıyı Emniyeti Genel Müdürlüğü gıda malzemesi gönderdi.</p>
+      <h3><a href="https://dosyahaber.com/post/grimaldi-turkiye-ile-italya-arasinda-iki-yeni-ro-ro-hatti-aciyor-1796506081" target="_blank" rel="noopener">Grimaldi, Türkiye ile İtalya Arasında İki Yeni Ro-Ro Hattı Açıyor</a></h3>
+      <p class="news-summary">Grimaldi Group, Ocak 2027 itibarıyla Ambarlı ve Mersin&#39;i İtalya&#39;ya bağlayacak iki yeni Ro-Ro hattını devreye almaya hazırlanıyor.</p>
       <div class="impact">
-        {% if haber.ai_ozet and haber.ai_ozet != "Sadece başlık · önem başlıktan" %}
-        <div class="impact-row">
-          <span class="impact-label">🤖 Yapay zeka özeti</span>
-          <span class="impact-text">Kilyos’ta Karaya Oturan Gemiye Gıda Malzemesi Gönderildi</span>
-        </div>
-        <div class="impact-row">
-          <span class="impact-label">📋 Planlamacılar için etkisi</span>
-          <span class="impact-text">Hacim artışı/azalması depolama alanını etkiler; boş konteyner iade/çıkış planınızı gözden geçirin.</span>
-        </div>
-        {% else %}
         <div class="impact-row">
           <span class="impact-label">⚠️ Özet</span>
           <span class="impact-text">Sadece başlık · önem başlıktan</span>
         </div>
-        {% endif %}
         <span class="impact-disclaimer">Liman Günlüğü yorumu — haber kaynağının görüşünü yansıtmayabilir.</span>
       </div>
       <div class="news-actions">
-        <a href="https://www.virahaber.com/kilyosta-karaya-oturan-gemiye-gida-malzemesi-gonderildi-77726h.htm" target="_blank" rel="noopener" class="btn-primary">Kaynağı oku →</a>
+        <a href="https://dosyahaber.com/post/grimaldi-turkiye-ile-italya-arasinda-iki-yeni-ro-ro-hatti-aciyor-1796506081" target="_blank" rel="noopener" class="btn-primary">Kaynağı oku →</a>
       </div>
     </article>
-    
-    <article class="card news-card">
-      <div class="news-meta">
-        <span class="pill warn">Orta</span>
-        <span class="src">Lojistik Hattı</span>
-        <span class="src">15:40</span>
-      </div>
-      <h3><a href="https://lojistikhatti.com/haber/2026/12/turkish-cargo-ve-shenzhen-havalimani-grubu-mutabakat-zapti-imzaladi" target="_blank" rel="noopener">Turkish Cargo ve Shenzhen Havalimanı Grubu mutabakat zaptı imzaladı</a></h3>
-      <p class="news-summary">Türk Hava Yolları'nın küresel hava kargo markası Turkish Cargo ile Shenzhen Airport (Group) Co., Ltd., iş birliklerini geliştirmek ve yeni iş birliği fırsatlarını değerlendirmek üzere Mutabakat Zaptı imzaladı. Anlaşma, 30 Kasım 2026 tarihinde Shenzhe...</p>
-      <div class="impact">
-        {% if haber.ai_ozet and haber.ai_ozet != "Sadece başlık · önem başlıktan" %}
-        <div class="impact-row">
-          <span class="impact-label">🤖 Yapay zeka özeti</span>
-          <span class="impact-text">Turkish Cargo ve Shenzhen Havalimanı Grubu mutabakat zaptı imzaladı</span>
-        </div>
-        <div class="impact-row">
-          <span class="impact-label">📋 Planlamacılar için etkisi</span>
-          <span class="impact-text">Hacim artışı/azalması depolama alanını etkiler; boş konteyner iade/çıkış planınızı gözden geçirin.</span>
-        </div>
-        {% else %}
-        <div class="impact-row">
-          <span class="impact-label">⚠️ Özet</span>
-          <span class="impact-text">Sadece başlık · önem başlıktan</span>
-        </div>
-        {% endif %}
-        <span class="impact-disclaimer">Liman Günlüğü yorumu — haber kaynağının görüşünü yansıtmayabilir.</span>
-      </div>
-      <div class="news-actions">
-        <a href="https://lojistikhatti.com/haber/2026/12/turkish-cargo-ve-shenzhen-havalimani-grubu-mutabakat-zapti-imzaladi" target="_blank" rel="noopener" class="btn-primary">Kaynağı oku →</a>
-      </div>
-    </article>
-    
     <article class="card news-card">
       <div class="news-meta">
         <span class="pill ok">Düşük</span>
-        <span class="src">Ekonomim</span>
-        <span class="src">21:25</span>
+        <span class="src">Dünya</span>
+        <span class="src">12:53</span>
       </div>
-      <h3><a href="https://www.ekonomim.com/gundem/bunyamin-surmeli-istanbula-kar-icin-tarih-verdi-bu-ilcelerde-beyaz-ortu-gorulebilir-haberi-935237" target="_blank" rel="noopener">Bünyamin Sürmeli İstanbul'a kar için tarih verdi: Bu ilçelerde beyaz örtü görülebilir</a></h3>
-      <p class="news-summary">Meteoroloji Editörü Bünyamin Sürmeli, İstanbul&#039;da beklenen kar yağışı için tarih verirken bazı ilçelerde ince bir beyaz örtü oluşabileceğini söyledi, kar ihtimalinin yüksek olduğu bölgeleri tek tek sıraladı.</p>
+      <h3><a href="https://www.dunya.com/video-galeri/gundem/istanbulda-kar-yagisi-etkisini-artirdi-catalca-ve-silivri-beyaza-burundu-video-850040" target="_blank" rel="noopener">İstanbul&#39;da kar yağışı etkisini artırdı: Çatalca ve Silivri beyaza büründü</a></h3>
+      <p class="news-summary">Meteoroloji&amp;#039;nin uyarılarının ardından İstanbul&amp;#039;da etkili olan soğuk ve yağışlı hava, kentin batısında yerini kara bıraktı. Çatalca ve Silivri&amp;#039;nin yüksek kesimleri beyaza bürünürken bazı ilçelerde sağanak ve dolu yağışı etkili oldu.</p>
       <div class="impact">
-        {% if haber.ai_ozet and haber.ai_ozet != "Sadece başlık · önem başlıktan" %}
-        <div class="impact-row">
-          <span class="impact-label">🤖 Yapay zeka özeti</span>
-          <span class="impact-text">Bünyamin Sürmeli İstanbul'a kar için tarih verdi: Bu ilçelerde beyaz örtü görülebilir</span>
-        </div>
-        <div class="impact-row">
-          <span class="impact-label">📋 Planlamacılar için etkisi</span>
-          <span class="impact-text">Haber içeriği operasyonel planlamayı etkileyebilir; detayları kaynaktan doğrulayın ve risk değerlendirmesi yapın.</span>
-        </div>
-        {% else %}
         <div class="impact-row">
           <span class="impact-label">⚠️ Özet</span>
           <span class="impact-text">Sadece başlık · önem başlıktan</span>
         </div>
-        {% endif %}
         <span class="impact-disclaimer">Liman Günlüğü yorumu — haber kaynağının görüşünü yansıtmayabilir.</span>
       </div>
       <div class="news-actions">
-        <a href="https://www.ekonomim.com/gundem/bunyamin-surmeli-istanbula-kar-icin-tarih-verdi-bu-ilcelerde-beyaz-ortu-gorulebilir-haberi-935237" target="_blank" rel="noopener" class="btn-primary">Kaynağı oku →</a>
+        <a href="https://www.dunya.com/video-galeri/gundem/istanbulda-kar-yagisi-etkisini-artirdi-catalca-ve-silivri-beyaza-burundu-video-850040" target="_blank" rel="noopener" class="btn-primary">Kaynağı oku →</a>
       </div>
     </article>
-    
+    <article class="card news-card">
+      <div class="news-meta">
+        <span class="pill ok">Düşük</span>
+        <span class="src">Dünya</span>
+        <span class="src">11:21</span>
+      </div>
+      <h3><a href="https://www.dunya.com/ekonomi/turkiye-turizmde-italyayi-geride-birakti-dunyada-4-siraya-yukseldi-haberi-850033" target="_blank" rel="noopener">Türkiye turizmde İtalya&#39;yı geride bıraktı: Dünyada 4. sıraya yükseldi</a></h3>
+      <p class="news-summary">2000 yılında dünyanın en fazla turist ağırlayan ilk 15 ülkesi arasında bulunmayan Türkiye, 2025&amp;#039;te 62 milyon uluslararası ziyaretçiyle dördüncü sıraya yükseldi. Uzmanlar, turizm gelirlerinin 100 milyar dolara ulaşması için ziyaretçi başına harca...</p>
+      <div class="impact">
+        <div class="impact-row">
+          <span class="impact-label">⚠️ Özet</span>
+          <span class="impact-text">Sadece başlık · önem başlıktan</span>
+        </div>
+        <span class="impact-disclaimer">Liman Günlüğü yorumu — haber kaynağının görüşünü yansıtmayabilir.</span>
+      </div>
+      <div class="news-actions">
+        <a href="https://www.dunya.com/ekonomi/turkiye-turizmde-italyayi-geride-birakti-dunyada-4-siraya-yukseldi-haberi-850033" target="_blank" rel="noopener" class="btn-primary">Kaynağı oku →</a>
+      </div>
+    </article>
   </div>
+
+  <!-- TÜM HABERLER - Collapsible -->
+  <details id="tum-haberler" class="all-news-collapse">
+    <summary>
+      <span>Tüm haberler (6)</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+    </summary>
+    <div class="all-news-list">
+      <article class="card news-card compact">
+        <div class="news-meta">
+          <span class="pill bad">Yüksek</span>
+          <span class="src">Dosya Haber</span>
+          <span class="src">00:28</span>
+        </div>
+        <h4><a href="https://dosyahaber.com/post/grimaldi-turkiye-ile-italya-arasinda-iki-yeni-ro-ro-hatti-aciyor-1796506081" target="_blank" rel="noopener">Grimaldi, Türkiye ile İtalya Arasında İki Yeni Ro-Ro Hattı Açıyor</a></h4>
+        <div class="news-actions">
+          <a href="https://dosyahaber.com/post/grimaldi-turkiye-ile-italya-arasinda-iki-yeni-ro-ro-hatti-aciyor-1796506081" target="_blank" rel="noopener" class="btn-primary">Kaynağı oku →</a>
+        </div>
+      </article>
+      <article class="card news-card compact">
+        <div class="news-meta">
+          <span class="pill bad">Yüksek</span>
+          <span class="src">Denizhaber</span>
+          <span class="src">00:03</span>
+        </div>
+        <h4><a href="https://www.denizhaber.com/190-kisinin-sag-kurtuldugu-kazanin-kaptanina-abdden-madalya/128059" target="_blank" rel="noopener">190 kişinin sağ kurtulduğu kazanın kaptanına ABD’den madalya</a></h4>
+        <div class="news-actions">
+          <a href="https://www.denizhaber.com/190-kisinin-sag-kurtuldugu-kazanin-kaptanina-abdden-madalya/128059" target="_blank" rel="noopener" class="btn-primary">Kaynağı oku →</a>
+        </div>
+      </article>
+      <article class="card news-card compact">
+        <div class="news-meta">
+          <span class="pill bad">Yüksek</span>
+          <span class="src">Denizhaber</span>
+          <span class="src">14:38</span>
+        </div>
+        <h4><a href="https://www.denizhaber.com/alya-berenin-ambarlari-suyla-doldu/128057" target="_blank" rel="noopener">ALYA BEREN’in ambarları suyla doldu</a></h4>
+        <div class="news-actions">
+          <a href="https://www.denizhaber.com/alya-berenin-ambarlari-suyla-doldu/128057" target="_blank" rel="noopener" class="btn-primary">Kaynağı oku →</a>
+        </div>
+      </article>
+    </div>
+  </details>
 </section>
 
 <!-- NASIL HAZIRLANDI -->
@@ -242,22 +250,12 @@
   <h2>Bu yayının nasıl hazırlandığı</h2>
   <div class="prep-stats">
     <div class="stat"><span class="stat-value">12</span><span class="stat-label">Kaynak kontrol edildi</span></div>
-    <div class="stat"><span class="stat-value">42</span><span class="stat-label">Haber toplandı</span></div>
+    <div class="stat"><span class="stat-value">41</span><span class="stat-label">Haber toplandı</span></div>
     <div class="stat"><span class="stat-value">3</span><span class="stat-label">Uygun bulundu</span></div>
     <div class="stat"><span class="stat-value">3</span><span class="stat-label">Gösterilen</span></div>
-    <div class="stat"><span class="stat-value">0</span><span class="stat-label">Yapay zeka özetlendi</span></div>
+    <div class="stat"><span class="stat-value">3</span><span class="stat-label">Yapay zeka özetlendi</span></div>
     <div class="stat"><span class="stat-value">2</span><span class="stat-label">Hata veren kaynak</span></div>
   </div>
-  {% if hazirlama.hata_detay %}
-  <details class="error-details">
-    <summary>Hata veren kaynaklar</summary>
-    <ul>
-      {% for err in hazirlama.hata_detay %}
-      <li>{{ err.kaynak }}: {{ err.hata }}</li>
-      {% endfor %}
-    </ul>
-  </details>
-  {% endif %}
   <p class="prep-note">Veriler sabah anlık görüntüsüdür, canlı sistem değildir. Her zaman <strong>haberin aslını kontrol edin</strong>.</p>
 </section>
 

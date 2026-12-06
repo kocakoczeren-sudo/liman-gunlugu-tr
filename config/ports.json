@@ -7,7 +7,13 @@
       "region": "Marmara",
       "lat": 40.95,
       "lon": 28.95,
-      "terminals": ["Kumport", "Mardas", "Ambarlı Limanı", "DP World Yarımca"]
+      "terminals": ["Kumport", "Mardas", "Ambarlı Limanı", "DP World Yarımca"],
+      "ais_bbox": {
+        "lon_left": 28.6,
+        "lon_right": 29.3,
+        "lat_bottom": 40.7,
+        "lat_top": 41.1
+      }
     },
     {
       "name": "Gebze-Derince Limanı (Kocaeli)",
@@ -16,7 +22,13 @@
       "region": "Marmara",
       "lat": 40.77,
       "lon": 29.83,
-      "terminals": ["Derince Limanı", "Gebze Limanı", "Eregli Demir Çelik"]
+      "terminals": ["Derince Limanı", "Gebze Limanı", "Eregli Demir Çelik"],
+      "ais_bbox": {
+        "lon_left": 29.5,
+        "lon_right": 30.2,
+        "lat_bottom": 40.5,
+        "lat_top": 41.0
+      }
     },
     {
       "name": "Mersin Uluslararası Liman (MIP)",
@@ -25,7 +37,13 @@
       "region": "Akdeniz",
       "lat": 36.78,
       "lon": 34.62,
-      "terminals": ["MIP", "Petkim", "Mersin Serbest Bölgesi"]
+      "terminals": ["MIP", "Petkim", "Mersin Serbest Bölgesi"],
+      "ais_bbox": {
+        "lon_left": 34.3,
+        "lon_right": 35.0,
+        "lat_bottom": 36.4,
+        "lat_top": 37.0
+      }
     },
     {
       "name": "İzmir Limanı - Aliağa",
@@ -34,7 +52,13 @@
       "region": "Ege",
       "lat": 38.50,
       "lon": 26.90,
-      "terminals": ["Aliağa Limanı", "Nemport", "Socar", "Petkim Aliağa"]
+      "terminals": ["Aliağa Limanı", "Nemport", "Socar", "Petkim Aliağa"],
+      "ais_bbox": {
+        "lon_left": 26.6,
+        "lon_right": 27.2,
+        "lat_bottom": 38.2,
+        "lat_top": 38.8
+      }
     },
     {
       "name": "İskenderun Limanı",
@@ -43,17 +67,23 @@
       "region": "Akdeniz",
       "lat": 36.58,
       "lon": 35.90,
-      "terminals": ["İskenderun Limanı", "LimakPort", "Borçelik"]
+      "terminals": ["İskenderun Limanı", "LimakPort", "Borçelik"],
+      "ais_bbox": {
+        "lon_left": 35.6,
+        "lon_right": 36.2,
+        "lat_bottom": 36.3,
+        "lat_top": 36.8
+      }
     }
   ],
   "ais_service": {
-    "name": "AIS API",
-    "docs_url": "",
-    "daily_limit": 50,
-    "rate_limit": "5 requests/day",
-    "endpoint": "",
-    "params": {},
-    "bbox": "25.5,35.5,45.0,42.5",
-    "notes": "Config-driven AIS servisi. endpoint, params, response format config ile tanımlanır. Günlük limit 50, günde en fazla 5 istek. İlk başarılı cevap tests/sample_response.json olarak kaydedilir; geliştirme/testte bu dosya kullanılır, gerçek API sadece --live ile çağrılır. Hata durumunda sahte veri YOK, hata mesajı gösterilir."
+    "name": "VesselAPI",
+    "docs_url": "https://vesselapi.com/docs",
+    "base_url": "https://api.vesselapi.com/v1/location/vessels/bounding-box",
+    "monthly_limit": 150,
+    "daily_limit": 3,
+    "max_bbox_span": 4.0,
+    "max_page_size": 50,
+    "notes": "VesselAPI (vesselapi.com). Bounding box endpoint. Free tier: 150 req/month. Max 3 ports/day (Ambarlı, Gebze-Derince, Mersin). Uses AIS_API_KEY env var (Bearer token). No retries on 401/402/429. Pagination: only first page with max page size. Attribution required: AIS data from AIS Commons, EMSA sources."
   }
 }

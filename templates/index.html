@@ -133,7 +133,7 @@
   <div class="section-header">
     <h2>Liman haritası</h2>
     <div class="map-meta">
-      <span class="ais-source">Veri: AIS anlık görüntüsü · {{ gemi_sayisi }} gemi</span>
+      <span class="ais-source">Veri: VesselAPI anlık görüntüsü · {{ gemi_sayisi }} gemi</span>
       <span class="map-hint">Ctrl + kaydırma ile zoom · Sürükle ile hareket · Mobilde pinch</span>
     </div>
   </div>
@@ -145,6 +145,7 @@
     <span class="legend-item"><span class="legend-dot underway"></span>Seyirde</span>
   </div>
   <div class="map" id="map"></div>
+  <p class="map-disclaimer">AIS anlık görüntüsü, kapsama dışı gemiler olabilir; AIS konumdur, yük veya varış bilgisi değildir. Kaynak: VesselAPI</p>
 </section>
 
 <!-- HABERLER - 3 farklı öncelik -->
@@ -251,9 +252,16 @@
 <!-- PROJE HAKKINDA -->
 <section id="nasil" class="about">
   <h2>Bu proje hakkında</h2>
-  <p>Liman Günlüğü TR, halka açık kaynakları (RSS, AIS, MGM, KEGM) her sabah tarayan, yapay zekâ ile özetleyen bağımsız bir portfolyo projesidir. Hiçbir liman işletmesi, kamu kurumu veya lojistik şirketiyle bağlantısı yoktur.</p>
+  <p>Liman Günlüğü TR, halka açık kaynakları (RSS, VesselAPI AIS, MGM, KEGM) her sabah tarayan, yapay zekâ ile özetleyen bağımsız bir portfolyo projesidir. Hiçbir liman işletmesi, kamu kurumu veya lojistik şirketiyle bağlantısı yoktur.</p>
   <p>Özetler ve etkiler otomatik üretilir, her zaman <strong>haberin aslını kontrol edin</strong>. Veriler gecikmeli veya eksik olabilir. Sabah anlık görüntüsü, canlı sistem değil.</p>
   <p><strong>İlham:</strong> <a href="https://havendaily.nl/" target="_blank" rel="noopener">Haven Daily</a> (Leonardo Neirotti)</p>
+  <h3>Veri kaynakları ve atıflar</h3>
+  <ul class="attribution-list">
+    <li><strong>VesselAPI AIS:</strong> AIS data in part from AIS Commons, a community exchange of AIS data. <a href="https://vesselapi.com/disclaimer#sources" target="_blank" rel="noopener">vesselapi.com/disclaimer#sources</a></li>
+    <li><strong>MGM Hava Uyarıları:</strong> Meteoroloji Genel Müdürlüğü resmi uyarı RSS/servisleri</li>
+    <li><strong>KEGM Navigasyon Tebliğleri:</strong> Kıyı Emniyeti Genel Müdürlüğü resmi tebligler</li>
+    <li><strong>Haber Kaynakları:</strong> Dosya Haber, Denizhaber, Virahaber, Lojistik Gündem, Lojiport, Dünya, Sözcü, Ekonomim, Gazete Duvar (RSS)</li>
+  </ul>
   <div class="links">
     <a href="https://github.com/kocakoczeren-sudo/liman-gunlugu-tr" target="_blank" rel="noopener">GitHub</a>
     ·
