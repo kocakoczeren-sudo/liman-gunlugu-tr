@@ -1013,28 +1013,75 @@ def load_ports_config():
 
 
 def save_ships_json(ships, error_msg=None):
-    """Gemileri data/ships.json ve docs/data/ships.json olarak kaydet."""
-    data = {
-        "updated_at": datetime.now(timezone.utc).isoformat(),
-        "ship_count": len(ships),
-        "ships": ships,
-        "error": error_msg,
-        "source": "VesselAPI"
-    }
+    """Gemileri data/ships.json ve docs/data/ships.json olarak kaydet.
+
+    Hata durumunda (boş liste veya error_msg varsa) SON BAŞARILI VERİYİ KORUR.
+    last_success_at ve last_error alanları eklenir.
+    """
+    data_path = Path("data/ships.json")
+    docs_path = Path("docs/data/ships.json")
+
+    # Mevcut başarılı veriyi yükle (varsa)
+    existing_data = None
+    if data_path.exists():
+        try:
+            with open(data_path, 'r', encoding='utf-8') as f:
+                existing_data = json.load(f)
+        except:
+            pass
+
+    now_utc = datetime.now(timezone.utc).isoformat()
+    now_tr = datetime.now(timezone.utc).astimezone().isoformat()  # Local time for display
+
+    # Başarılı veri varsa (gemi listesi dolu ve hata yok) -> güncelle
+    if ships and not error_msg:
+        data = {
+            "updated_at": now_utc,
+            "ship_count": len(ships),
+            "ships": ships,
+            "error": None,
+            "source": "VesselAPI",
+            "last_success_at": now_utc,
+            "last_success_at_local": now_tr
+        }
+    else:
+        # Hata veya boş veri -> son başarılı veriyi koru, sadece hata bilgisini ekle
+        if existing_data and existing_data.get("ships"):
+            # Son başarılı veriyi koru
+            data = existing_data.copy()
+            data["updated_at"] = now_utc
+            data["last_error"] = error_msg or "Veri alınamadı"
+            data["last_error_at"] = now_utc
+            # ship_count ve ships KORUNUR
+        else:
+            # Hiç başarılı veri yoksa (ilk çalışma) -> boş yap ama hata yaz
+            data = {
+                "updated_at": now_utc,
+                "ship_count": 0,
+                "ships": [],
+                "error": error_msg or "Veri alınamadı",
+                "source": "VesselAPI",
+                "last_success_at": None,
+                "last_success_at_local": None,
+                "last_error": error_msg or "Veri alınamadı",
+                "last_error_at": now_utc
+            }
 
     # data/ships.json
-    data_path = Path("data/ships.json")
     data_path.parent.mkdir(parents=True, exist_ok=True)
     with open(data_path, 'w', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
-    print(f"  💾 Saved {data_path}")
+
+    status = "GÜNCELLENDİ" if ships and not error_msg else ("KORUNDU" if existing_data and existing_data.get("ships") else "BOŞ (ilk hata)")
+    if error_msg:
+        print(f"  ⚠️  Ships.json {status} (hata: {error_msg}) | Son başarılı: {data.get('last_success_at_local', 'yok')}")
+    else:
+        print(f"  ✅ Ships.json {status} ({len(ships)} gemi) | Son başarılı: {data.get('last_success_at_local', now_tr)}")
 
     # docs/data/ships.json (for frontend)
-    docs_path = Path("docs/data/ships.json")
     docs_path.parent.mkdir(parents=True, exist_ok=True)
     with open(docs_path, 'w', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
-    print(f"  💾 Saved {docs_path}")
 
 
 def load_sample_response():
@@ -1195,6 +1242,27 @@ def parse_vesselapi_response(data, port_name="Liman"):
     return ships
 
 
+def get_today_tr():
+    """Europe/Istanbul saat diliminde bugünün tarihini döndür (YYYY-MM-DD)."""
+    try:
+        from zoneinfo import ZoneInfo
+        tz = ZoneInfo("Europe/Istanbul")
+        return datetime.now(tz).strftime("%Y-%m-%d")
+    except Exception:
+        # Fallback: UTC (eski davranış)
+        return datetime.now().strftime("%Y-%m-%d")
+
+
+def get_current_month_tr():
+    """Europe/Istanbul saat diliminde bu ayın tarihini döndür (YYYY-MM)."""
+    try:
+        from zoneinfo import ZoneInfo
+        tz = ZoneInfo("Europe/Istanbul")
+        return datetime.now(tz).strftime("%Y-%m")
+    except Exception:
+        return datetime.now().strftime("%Y-%m")
+
+
 def fetch_vesselapi_port(port, api_key, live=False):
     """Tek bir liman için VesselAPI bounding box sorgusu yap.
 
@@ -1206,7 +1274,7 @@ def fetch_vesselapi_port(port, api_key, live=False):
     base_url = ais_config.get("base_url", "https://api.vesselapi.com/v1/location/vessels/bounding-box")
     max_page_size = ais_config.get("max_page_size", 50)
     max_bbox_span = ais_config.get("max_bbox_span", 4.0)
-    monthly_limit = ais_config.get("monthly_limit", 150)
+    monthly_limit = ais_config.get("monthly_limit", 120)  # Cap at 120
 
     # Liman bbox'ı al
     bbox = port.get("ais_bbox")
@@ -1229,17 +1297,17 @@ def fetch_vesselapi_port(port, api_key, live=False):
                 return ships, None, 0
         return [], f"{port['name']}: Sample response bulunamadı", 0
 
-    # Aylık limit kontrolü
+    # Aylık limit kontrolü (Europe/Istanbul timezone)
     usage = load_api_usage()
-    current_month = datetime.now().strftime("%Y-%m")
+    current_month = get_current_month_tr()
     month_usage = usage.get(current_month, {"count": 0, "ports": {}})
 
     if month_usage["count"] >= monthly_limit:
         return [], f"Aylık limit doldu ({month_usage['count']}/{monthly_limit})", 0
 
-    # Günlük limit kontrolü (data/ais_request_count.json)
+    # Günlük limit kontrolü (data/ais_request_count.json) - Europe/Istanbul timezone
     counter_file = Path("data/ais_request_count.json")
-    today = datetime.now().strftime("%Y-%m-%d")
+    today = get_today_tr()
     daily_limit = ais_config.get("daily_limit", 3)
 
     if counter_file.exists():
@@ -1683,6 +1751,7 @@ def select_diverse_news(articles, max_count=3):
 def main():
     parser = argparse.ArgumentParser(description="Liman Günlüğü TR - today.json generator")
     parser.add_argument("--live", action="store_true", help="Gerçek AIS API çağrısı yap (sample/dummy yerine)")
+    parser.add_argument("--skip-ais", action="store_true", help="AIS toplama adımını tamamen atla (ships.json'a dokunma)")
     args = parser.parse_args()
 
     news_raw_path = Path("data/news_raw.json")
@@ -1793,12 +1862,31 @@ def main():
         })
 
     # Gemileri çek (AIS API -> sample_response.json -> hata mesajı)
-    print("  🚢 Gemiler çekiliyor...")
-    gemi_listesi, ais_error = fetch_ais_ships(live=args.live)
-    gemi_sayisi = str(len(gemi_listesi))
+    if args.skip_ais:
+        print("  ⏭️  AIS toplama atlandı (--skip-ais)")
+        gemi_listesi = []
+        ais_error = None
+        gemi_sayisi = "0"
+        # Mevcut ships.json'dan gemi sayısını oku (varsa)
+        ships_path = Path("data/ships.json")
+        if ships_path.exists():
+            try:
+                with open(ships_path, 'r', encoding='utf-8') as f:
+                    existing = json.load(f)
+                    gemi_listesi = existing.get("ships", [])
+                    gemi_sayisi = str(len(gemi_listesi))
+                    if existing.get("last_error"):
+                        ais_error = f"Son hata: {existing['last_error']}"
+                    print(f"  📋 Mevcut ships.json kullanılıyor: {gemi_sayisi} gemi")
+            except:
+                pass
+    else:
+        print("  🚢 Gemiler çekiliyor...")
+        gemi_listesi, ais_error = fetch_ais_ships(live=args.live)
+        gemi_sayisi = str(len(gemi_listesi))
 
-    # Gemileri JSON olarak kaydet (frontend için)
-    save_ships_json(gemi_listesi, ais_error)
+        # Gemileri JSON olarak kaydet (frontend için)
+        save_ships_json(gemi_listesi, ais_error)
 
     # Hazırlama istatistikleri
     hazirlama = {

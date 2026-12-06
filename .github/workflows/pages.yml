@@ -40,7 +40,12 @@ jobs:
         run: python collect_news.py
 
       - name: Generate today.json
-        run: python generate_today.py ${{ github.event.inputs.run_ais == 'true' && '--live' || '' }}
+        run: |
+          if [ "${{ github.event.inputs.run_ais }}" = "true" ]; then
+            python generate_today.py --live
+          else
+            python generate_today.py --skip-ais
+          fi
         env:
           AIS_API_KEY: ${{ secrets.AIS_API_KEY }}
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}

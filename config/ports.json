@@ -80,10 +80,10 @@
     "name": "VesselAPI",
     "docs_url": "https://vesselapi.com/docs",
     "base_url": "https://api.vesselapi.com/v1/location/vessels/bounding-box",
-    "monthly_limit": 150,
+    "monthly_limit": 120,
     "daily_limit": 3,
     "max_bbox_span": 4.0,
     "max_page_size": 50,
-    "notes": "VesselAPI (vesselapi.com). Bounding box endpoint. Free tier: 150 req/month. Max 3 ports/day (Ambarlı, Gebze-Derince, Mersin). Uses AIS_API_KEY env var (Bearer token). No retries on 401/402/429. Pagination: only first page with max page size. Attribution required: AIS data from AIS Commons, EMSA sources."
+    "notes": "VesselAPI (vesselapi.com). Bounding box endpoint. Free tier: 150 req/month. Cap at 120 for safety. Max 3 ports/day (Ambarlı, Gebze-Derince, Mersin). Uses AIS_API_KEY env var (Bearer token). No retries on 401/402/429. Pagination: only first page with max page size. Attribution required: AIS data from AIS Commons, EMSA sources. Daily counter resets at midnight Europe/Istanbul."
   }
 }
