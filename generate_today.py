@@ -43,9 +43,11 @@ def call_nvidia_nim(prompt: str, system_prompt: str = "", max_tokens: int = 300,
 
     NVIDIA_API_KEY ortam değişkeni gereklidir.
     Model: meta/llama-3.1-8b-instruct (veya mevcut NIM model)
+    429 hatasında en fazla 2 kez tekrar dener (exponential backoff).
     """
     api_key = os.getenv("NVIDIA_API_KEY")
     if not api_key:
+        print("  ℹ️  NVIDIA_API_KEY tanımlı değil, AI özet/etki atlanıyor")
         return None
 
     # NVIDIA NIM endpoint (self-hosted veya NVIDIA cloud)
@@ -77,24 +79,39 @@ def call_nvidia_nim(prompt: str, system_prompt: str = "", max_tokens: int = 300,
         method='POST'
     )
 
-    try:
-        with urllib.request.urlopen(req, timeout=30, context=SSL_CONTEXT) as response:
-            result = json.load(response)
-            choices = result.get('choices', [])
-            if choices:
-                content = choices[0].get('message', {}).get('content', '').strip()
-                return content
-    except urllib.error.HTTPError as e:
-        if e.code == 401:
-            print(f"  ❌ NVIDIA NIM API key geçersiz (401)")
-        elif e.code == 429:
-            print(f"  ⚠️  NVIDIA NIM rate limit (429)")
-        else:
-            print(f"  ⚠️  NVIDIA NIM HTTP {e.code}: {e.reason}")
-    except urllib.error.URLError as e:
-        print(f"  ⚠️  NVIDIA NIM bağlantı hatası: {e.reason}")
-    except Exception as e:
-        print(f"  ⚠️  NVIDIA NIM hata: {e}")
+    max_retries = 2
+    base_delay = 2  # saniye
+
+    for attempt in range(max_retries + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=30, context=SSL_CONTEXT) as response:
+                result = json.load(response)
+                choices = result.get('choices', [])
+                if choices:
+                    content = choices[0].get('message', {}).get('content', '').strip()
+                    return content
+        except urllib.error.HTTPError as e:
+            if e.code == 401:
+                print(f"  ❌ NVIDIA NIM API key geçersiz (401)")
+                return None
+            elif e.code == 429:
+                if attempt < max_retries:
+                    delay = base_delay * (2 ** attempt)  # 2s, 4s
+                    print(f"  ⚠️  NVIDIA NIM rate limit (429), {delay}s bekleyip tekrar deneniyor ({attempt + 1}/{max_retries})...")
+                    time.sleep(delay)
+                    continue
+                else:
+                    print(f"  ⚠️  NVIDIA NIM rate limit (429), en fazla {max_retries} deneme sonrası başarısız")
+                    return None
+            else:
+                print(f"  ⚠️  NVIDIA NIM HTTP {e.code}: {e.reason}")
+                return None
+        except urllib.error.URLError as e:
+            print(f"  ⚠️  NVIDIA NIM bağlantı hatası: {e.reason}")
+            return None
+        except Exception as e:
+            print(f"  ⚠️  NVIDIA NIM hata: {e}")
+            return None
 
     return None
 
@@ -168,13 +185,16 @@ def map_source_to_display(source: str) -> str:
 
 def generate_impact_commentary(title: str, description: str, source: str) -> tuple:
     """Haven Daily tarzı: Planlamacılar için somut, eyleme geçirilebilir etki analizi.
-    NVIDIA_API_KEY varsa NVIDIA NIM kullan, yoksa kural tabanlı fallback.
+    NVIDIA_API_KEY varsa NVIDIA NIM kullan (429'da 2 retry), yoksa/başarısız olursa kural tabanlı fallback.
+    AI ve kural tabanlı da başarısız olursa: ("Sadece başlık · önem başlıktan", "") döndür.
     """
     # Önce NVIDIA NIM dene
     if os.getenv("NVIDIA_API_KEY"):
         nvidia_result = generate_impact_commentary_nvidia(title, description, source)
         if nvidia_result[0] and nvidia_result[1]:
             return nvidia_result
+        # NVIDIA API key var ama 429/başarısız oldu
+        print(f"  ⚠️  AI etki yorumu üretilemedi, kural tabanlı fallback deneniyor: {title[:50]}...")
 
     # Fallback: Kural tabanlı - kelime KOMBİNASYONLARI gerektir (tek kelime yeterli değil)
     text = f"{title} {description}".lower()
@@ -270,43 +290,26 @@ def generate_impact_commentary(title: str, description: str, source: str) -> tup
         if has_mandatory and has_supporting:
             return etki_baslik, etki_yorum
 
-    return "Planlamacılar için etkisi", "Haber içeriği operasyonel planlamayı etkileyebilir; detayları kaynaktan doğrulayın ve risk değerlendirmesi yapın."
+    # Hiçbir kural eşleşmedi - sadece başlık göster
+    return "Sadece başlık · önem başlıktan", ""
 
 
 def generate_ai_summary(title: str, description: str) -> str:
     """Haven Daily tarzı: 1-2 cümlelik kısa AI özeti.
-    NVIDIA_API_KEY varsa NVIDIA NIM kullan, yoksa basit fallback.
+    NVIDIA_API_KEY varsa NVIDIA NIM kullan (429'da 2 retry), yoksa/başarısız olursa fallback.
+    AI başarısız olursa: "Sadece başlık · önem başlıktan" döndür.
     """
     # Önce NVIDIA NIM dene
     if os.getenv("NVIDIA_API_KEY"):
         nvidia_summary = generate_ai_summary_nvidia(title, description)
         if nvidia_summary:
             return nvidia_summary
+        # NVIDIA API key var ama 429/başarısız oldu
+        print(f"  ⚠️  AI özet üretilemedi, fallback kullanılıyor: {title[:50]}...")
+        return "Sadece başlık · önem başlıktan"
 
-    # Fallback: Basit ilk cümle - ondalık sayıları (1.000) ve yaygın kısaltmaları (Kdz., Dr., Prof.) cümle sonu sayma
-    text = f"{title}. {description}".strip()
-    # Yaygın kısaltmaları geçici olarak koru
-    abbreviations = ['Kdz.', 'Dr.', 'Prof.', 'Doç.', 'Yrd.', 'Av.', 'Müh.', 'Mim.', 'Hek.', 'Ecz.', 'Hz.', 'Sn.', 'St.', 'Cad.', 'Blv.', 'Mah.', 'Sk.', 'No.', 'T.C.', 'T.B.M.M.', 'A.Ş.', 'Ltd.', 'Sti.']
-    protected_text = text
-    placeholders = {}
-    for i, abbr in enumerate(abbreviations):
-        if abbr in protected_text:
-            placeholder = f"__ABBR_{i}__"
-            placeholders[placeholder] = abbr
-            protected_text = protected_text.replace(abbr, placeholder)
-
-    # Split on sentence endings but not on decimal numbers (digit.digit)
-    sentences = re.split(r'(?<!\d)[.!?]+(?!\d)', protected_text)
-
-    # Placeholder'ları geri çevir
-    for i, sent in enumerate(sentences):
-        for placeholder, abbr in placeholders.items():
-            sentences[i] = sent.replace(placeholder, abbr)
-
-    summary = sentences[0].strip() if sentences else text[:120]
-    if len(summary) > 160:
-        summary = summary[:157] + "..."
-    return summary
+    # NVIDIA_API_KEY yok
+    return "Sadece başlık · önem başlıktan"
 
 
 def get_turkish_date():
