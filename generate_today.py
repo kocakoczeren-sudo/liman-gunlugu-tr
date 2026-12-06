@@ -17,6 +17,20 @@ from pathlib import Path
 import urllib.request
 import urllib.error
 
+# Load .env for local development (GitHub Actions sets env vars directly)
+def load_dotenv():
+    """Load .env file into environment variables."""
+    env_path = Path(".env")
+    if env_path.exists():
+        with open(env_path, 'r', encoding='utf-8') as f:
+            for line in f:
+                line = line.strip()
+                if line and not line.startswith("#") and "=" in line:
+                    key, value = line.split("=", 1)
+                    os.environ.setdefault(key, value)
+
+load_dotenv()
+
 # SSL context for handling certificate verification issues
 def create_ssl_context(verify=True):
     """Create SSL context with certificate verification."""
@@ -1883,7 +1897,27 @@ def main():
     else:
         print("  🚢 Gemiler çekiliyor...")
         gemi_listesi, ais_error = fetch_ais_ships(live=args.live)
-        gemi_sayisi = str(len(gemi_listesi))
+
+        # Başarılıysa gemi sayısını kullan, hata varsa ships.json'dan korunan veriyi oku
+        if ais_error:
+            # Hata durumunda: ships.json'daki korunan gemileri kullan (varsa)
+            ships_path = Path("data/ships.json")
+            preserved_ships = []
+            if ships_path.exists():
+                try:
+                    with open(ships_path, 'r', encoding='utf-8') as f:
+                        existing = json.load(f)
+                        preserved_ships = existing.get("ships", [])
+                except:
+                    pass
+            if preserved_ships:
+                gemi_listesi = preserved_ships
+                gemi_sayisi = str(len(gemi_listesi))
+                print(f"  📋 Hata oluştu, ships.json'dan {gemi_sayisi} gemi korunuyor")
+            else:
+                gemi_sayisi = "0"
+        else:
+            gemi_sayisi = str(len(gemi_listesi))
 
         # Gemileri JSON olarak kaydet (frontend için)
         save_ships_json(gemi_listesi, ais_error)

@@ -1,7 +1,7 @@
 {
   "tarih": "6 Aralık 2026",
   "gun": "Pazar",
-  "saat": "14:57",
+  "saat": "15:09",
   "bulten_no": "002",
   "haber_sayisi": 3,
   "hava": {
@@ -27,10 +27,10 @@
   },
   "gemiler": {
     "baslik": "Limandaki Gemiler",
-    "ozet": "24 gemi",
-    "seviye": "Normal",
-    "seviye_class": "info",
-    "detay": "Rıhtımda · demirde · seyirde (VesselAPI) | Ambarlı Limanı: 8 · Gebze-Derince Limanı (Kocaeli): 8 · Mersin Uluslararası Liman (MIP): 8"
+    "ozet": "Veri alınamadı",
+    "seviye": "Veri yok",
+    "seviye_class": "bad",
+    "detay": "AIS hatası: Günlük limit doldu (3/3); Günlük limit doldu (3/3); Günlük limit doldu (3/3)"
   },
   "gemi_sayisi": "24",
   "haberler": [
